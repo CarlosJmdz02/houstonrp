@@ -231,6 +231,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 <script src="assets/auth.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
 let session = null, userId = null, userName = null;
 
 const CRIMES = {
@@ -420,8 +421,8 @@ async function deductFromOffender(robloxUsername, amount){
 }
 
 async function emitFine(){
-  const name=$('fine-name').value.trim();
-  const roblox=$('fine-roblox').value.trim();
+  const name=decodeStr($('fine-name').value.trim());
+  const roblox=decodeStr($('fine-roblox').value.trim());
   const details=$('fine-details').value.trim();
   const msg=$('fine-msg');
   if(!name||!roblox){msg.textContent='⚠️ Complete los campos obligatorios';msg.style.color='var(--accent-red)';return}

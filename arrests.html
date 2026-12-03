@@ -256,6 +256,7 @@
 <script src="assets/criminal-codes.js"></script>
 <script>
   const $ = id => document.getElementById(id);
+  const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
   let session = null, userId = null, userName = null;
     const CRIMES = {
     "CP-101": { name: "Homicidio en Primer Grado", cat: "Homicidio", prison: 60, fine: 12000 },
@@ -480,8 +481,8 @@
     let _ok = false;
     try { if (typeof hrpHasPoliceRole === 'function') _ok = await hrpHasPoliceRole(); } catch (_) { _ok = false; }
     if (!_ok) { showToast('⛔ No tienes permiso de Policía para registrar arrestos', 'error'); return; }
-    const name = $('arrest-name').value.trim();
-    const roblox = $('arrest-roblox').value.trim();
+    const name = decodeStr($('arrest-name').value.trim());
+    const roblox = decodeStr($('arrest-roblox').value.trim());
     const details = $('arrest-details').value.trim();
     const msg = $('arrest-msg');
     const btn = $('btn-arrest');
