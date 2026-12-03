@@ -94,6 +94,10 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 #fine-summary .s-row{display:flex;justify-content:space-between;padding:3px 0}
 #fine-summary .s-label{color:var(--text-dim)}
 #fine-summary .s-value{color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:12px}
+.crime-info{margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.22);font-size:12px;color:var(--text-secondary,#c7d2e0);line-height:1.5;display:none}
+.crime-info.show{display:block}
+.crime-info .ci-title{font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:var(--accent-cyan,#38bdf8);margin-bottom:3px}
+.crime-info .ci-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent-gold,#fbbf24);margin-bottom:4px;letter-spacing:.2px}
 </style>
 <link rel="stylesheet" href="assets/responsive.css">
 <link rel="stylesheet" href="assets/hrp-dock.css">
@@ -188,9 +192,10 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
           </div>
           <div class="field">
             <label>Delito <span class="req">*</span></label>
-<select id="fine-crime">
+<select id="fine-crime" onchange="updateFineCrimeInfo()">
               <option value="">— Seleccione —</option>
             </select>
+            <div class="crime-info" id="fine-crime-info"></div>
           </div>
         </div>
         <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -222,6 +227,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 
 <div class="toast" id="toast"><span id="toast-text"></span></div>
 
+<script src="assets/criminal-codes.js"></script>
 <script src="assets/auth.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -310,6 +316,12 @@ const CRIMES = {
   "CP-910":{name:"Lenguaje Ofensivo en Público",cat:"Otros",prison:0,fine:200},
   "CP-911":{name:"Venta de Alcohol a Menores",cat:"Otros",prison:6,fine:1200},
 };
+if (window.HRP_CRIMES) {
+  Object.keys(CRIMES).forEach(k => {
+    const shared = window.HRP_CRIMES[k];
+    if (shared && shared.desc) CRIMES[k].desc = shared.desc;
+  });
+}
 const WEBHOOK_URL = 'https://discord.com/api/webhooks/1520733812001210458/85wg66oMWahaLU9MGc-p__ebvrqPv90-rXynmxTILUtbb1Yf-UuFu4Jyc0ENpSBmWVn-';
 
 function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
@@ -325,6 +337,18 @@ function switchTab(tab){
 
 const selectedFineCrimes = [];
 
+function updateFineCrimeInfo(){
+  const box=$('fine-crime-info');
+  const sel=$('fine-crime');
+  if(!box||!sel)return;
+  const code=sel.value;
+  const c=code&&CRIMES[code];
+  if(!c){box.innerHTML='';box.classList.remove('show');return}
+  const bits=[c.cat,c.prison?c.prison+' meses de prisión':'',c.fine?'$'+c.fine.toLocaleString():''].filter(Boolean).join(' · ');
+  box.innerHTML=`<div class="ci-title">⚖️ ${code} — ${esc(c.name)}</div><div class="ci-meta">${esc(bits)}</div>${c.desc?`<div>${esc(c.desc)}</div>`:''}`;
+  box.classList.add('show');
+}
+
 function updateFineCrimes(){
   const cat=$('fine-category').value;
   const sel=$('fine-crime');sel.innerHTML='<option value="">— Seleccione —</option>';
@@ -332,6 +356,7 @@ function updateFineCrimes(){
   const crimes=Object.entries(CRIMES).filter(([,c])=>c.cat===cat);
   crimes.forEach(([code,c])=>{const o=document.createElement('option');o.value=code;o.textContent=`${code} — ${c.name} ($${c.fine.toLocaleString()})`;sel.appendChild(o)});
   updateFineSummary();
+  updateFineCrimeInfo();
 }
 
 function updateFineSummary(){

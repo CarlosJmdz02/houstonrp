@@ -98,6 +98,19 @@
   to = "/radio-communications.html"
   status = 200
 
+# Unificar la ruta de gestión de turnos (evita el duplicado /manage)
+[[redirects]]
+  from = "/manage"
+  to = "/manages.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/manage.html"
+  to = "/manages.html"
+  status = 301
+  force = true
+
 # Proxy API calls to Netlify Functions
 [[redirects]]
   from = "/api/erlc/check/*"

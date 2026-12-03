@@ -128,6 +128,10 @@
   .toast.show { transform: translateY(0); opacity: 1; }
   .toast.error { border-color: var(--accent-red); }
   .hidden { display: none !important; }
+.crime-info{margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.22);font-size:12px;color:var(--text-secondary,#c7d2e0);line-height:1.5;display:none}
+.crime-info.show{display:block}
+.crime-info .ci-title{font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:var(--accent-cyan,#38bdf8);margin-bottom:3px}
+.crime-info .ci-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent-gold,#fbbf24);margin-bottom:4px;letter-spacing:.2px}
 </style>
 <link rel="stylesheet" href="assets/responsive.css">
 <link rel="stylesheet" href="assets/hrp-dock.css">
@@ -217,9 +221,10 @@
           </div>
           <div class="field">
             <label>Delito <span class="req">*</span></label>
-            <select id="arrest-crime">
+            <select id="arrest-crime" onchange="updateArrestCrimeInfo()">
               <option value="">— Seleccione categoría primero —</option>
             </select>
+            <div class="crime-info" id="arrest-crime-info"></div>
           </div>
         </div>
         <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -248,6 +253,7 @@
   </div>
 </main>
 <div class="toast" id="toast"><span id="toast-text"></span></div>
+<script src="assets/criminal-codes.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   let session = null, userId = null, userName = null;
@@ -334,6 +340,12 @@
     "CP-910": { name: "Lenguaje Ofensivo en Público", cat: "Otros", prison: 0, fine: 200 },
     "CP-911": { name: "Venta de Alcohol a Menores", cat: "Otros", prison: 6, fine: 1200 },
   };
+  if (window.HRP_CRIMES) {
+    Object.keys(CRIMES).forEach(k => {
+      const shared = window.HRP_CRIMES[k];
+      if (shared && shared.desc) CRIMES[k].desc = shared.desc;
+    });
+  }
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP';
   function populateCrimeSelect() {
     const cat = $('arrest-category').value;
@@ -345,6 +357,19 @@
       const c = CRIMES[k];
       sel.innerHTML += `<option value="${k}">${k} — ${c.name}</option>`;
     });
+    updateArrestCrimeInfo();
+  }
+
+  function updateArrestCrimeInfo() {
+    const box = $('arrest-crime-info');
+    const sel = $('arrest-crime');
+    if (!box || !sel) return;
+    const code = sel.value;
+    const c = code && CRIMES[code];
+    if (!c) { box.innerHTML = ''; box.classList.remove('show'); return; }
+    const bits = [c.cat, c.prison ? c.prison + ' meses de prisión' : '', c.fine ? '$' + c.fine.toLocaleString() : ''].filter(Boolean).join(' · ');
+    box.innerHTML = `<div class="ci-title">⚖️ ${code} — ${esc(c.name)}</div><div class="ci-meta">${esc(bits)}</div>${c.desc ? `<div>${esc(c.desc)}</div>` : ''}`;
+    box.classList.add('show');
   }
 
   const selectedArrestCrimes = [];
@@ -454,7 +479,7 @@
   async function registerArrest() {
     let _ok = false;
     try { if (typeof hrpHasPoliceRole === 'function') _ok = await hrpHasPoliceRole(); } catch (_) { _ok = false; }
-    if (!_ok) { showToast('? No tienes permiso de Policia para registrar arrestos', 'error'); return; }
+    if (!_ok) { showToast('⛔ No tienes permiso de Policía para registrar arrestos', 'error'); return; }
     const name = $('arrest-name').value.trim();
     const roblox = $('arrest-roblox').value.trim();
     const details = $('arrest-details').value.trim();
@@ -519,6 +544,8 @@ await deductArrestFine(roblox, totalFine);
       $('arrest-roblox').value = '';
       $('arrest-category').value = '';
       $('arrest-crime').innerHTML = '<option value="">— Seleccione categoría primero —</option>';
+      $('arrest-crime-info').innerHTML = '';
+      $('arrest-crime-info').classList.remove('show');
       $('arrest-details').value = '';
       $('arrest-summary').classList.add('hidden');
       selectedArrestCrimes.length = 0;

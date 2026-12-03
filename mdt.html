@@ -49,7 +49,7 @@
  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
  ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
- /* òÉòÉòÉ FIXED TOP BAR (always visible) òÉòÉòÉ */
+ /* ═══ FIXED TOP BAR (always visible) ═══ */
  .tablet-top {
  flex-shrink: 0;
  background: linear-gradient(180deg, #1a1a1a, #121212);
@@ -68,7 +68,7 @@
 
  .top-user { display: flex; align-items: center; gap: 10px; margin-left: 4px; }
 
- /* öÇöÇ CAD UNIT STRIP öÇöÇ */
+ /* ── CAD UNIT STRIP ── */
  .cad-strip {
  display: flex;
  align-items: stretch;
@@ -85,7 +85,7 @@
  .cad-led.on { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); animation: cadPulse 1.6s ease-in-out infinite; }
  @keyframes cadPulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 
- /* öÇöÇ QUERY TAGS (etiquetas de consulta tipo CAD) öÇöÇ */
+ /* ── QUERY TAGS (etiquetas de consulta tipo CAD) ── */
  .qtag {
  display: inline-flex;
  align-items: center;
@@ -246,7 +246,7 @@
 
  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-  /* òÉòÉòÉ SCROLLING MAIN òÉòÉòÉ */
+  /* ═══ SCROLLING MAIN ═══ */
   .tablet-main { 
     flex: 1 1 auto; 
     min-height: 0; 
@@ -254,7 +254,7 @@
     overflow-x: hidden; 
     padding: 22px 18px 40px; 
     background: #121212 !important;
-    scroll-behavior: smooth;
+    overflow-anchor: none;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -263,7 +263,7 @@
  .page-title span { color: var(--accent-amber); }
  .page-head { margin-bottom: 18px; }
 
- /* òÉòÉòÉ DATABASE TABLET òÉòÉòÉ */
+ /* ═══ DATABASE TABLET ═══ */
  .tab-panel {
  background: linear-gradient(180deg, #1f1f1f, #1a1a1a);
  border: 1px solid var(--border-strong);
@@ -419,11 +419,7 @@
  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
  .fade-in { animation: fadeIn 0.3s ease both; }
 
- /* òÉòÉòÉ 
-
-
-
-OPERATIONS MODULES òÉòÉòÉ */
+ /* ═══ OPERATIONS MODULES ═══ */
  .mods-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 16px; }
  .mods-head .page-eyebrow { margin-bottom: 0; }
 
@@ -443,7 +439,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .mod-card-title { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-primary); }
  .mod-card-label { font-size: 11px; color: var(--text-dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
- /* òÉòÉòÉ ACCESS OVERLAY òÉòÉòÉ */
+ /* ═══ ACCESS OVERLAY ═══ */
  .access-overlay { position: fixed; inset: 0; z-index: 99999; background: #121212; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 40px; }
  .access-overlay.hidden { display: none; }
  .access-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
@@ -453,13 +449,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  .access-desc { font-size: 14px; color: var(--text-secondary); text-align: center; max-width: 420px; line-height: 1.5; }
  .access-overlay .btn { padding: 12px 30px; font-size: 14px; }
 
- /* öÇöÇ TOAST öÇöÇ */
+ /* ── TOAST ── */
  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px); display: flex; align-items: center; gap: 10px; padding: 13px 22px; background: var(--bg-card); border: 1px solid var(--accent-green); border-radius: 10px; color: var(--text-primary); font-size: 13px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); opacity: 0; transition: all 0.25s; z-index: 1000; pointer-events: none; max-width: 92vw; }
  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
  .toast.error { border-color: var(--accent-red); }
  .toast.warn { border-color: var(--accent-amber); }
 
- /* öÇöÇ OFFICERS ON SERVICE öÇöÇ */
+ /* ── OFFICERS ON SERVICE ── */
  .on-duty-panel { background: var(--bg-card); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px 16px 14px; margin-bottom: 18px; box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
  .on-duty-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
  .on-duty-title { display: flex; align-items: center; gap: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; color: var(--text-primary); }
@@ -481,7 +477,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .on-duty-status.live { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
  .on-duty-status.break { background: var(--accent-amber); }
 
- /* öÇöÇ CASE VIEW öÇöÇ */
+ /* ── CASE VIEW ── */
  .case-container { display: none; }
  .case-loading, .case-empty { text-align: center; padding: 44px 16px; color: var(--text-dim); font-size: 13px; }
  .case-card { background: var(--bg-card); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 18px; margin-top: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
@@ -501,8 +497,26 @@ OPERATIONS MODULES òÉòÉòÉ */
  .case-actions .btn { font-size: 12px; }
  .case-related { margin-top: 12px; }
  .case-related .record-item { cursor: pointer; }
+ .case-charges { margin: 10px 0; }
+ .case-charges-label { font-size: 10px; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+ .case-charge { display: flex; align-items: flex-start; gap: 10px; background: #1f1f1f; border: 1px solid rgba(148,163,184,0.14); border-radius: 8px; padding: 9px 11px; margin-bottom: 6px; }
+ .case-charge:last-child { margin-bottom: 0; }
+ .case-charge-code { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent-cyan); background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); padding: 2px 7px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+ .case-charge-body { flex: 1; min-width: 0; }
+ .case-charge-name { font-size: 12.5px; color: var(--text-primary); font-weight: 600; }
+ .case-charge-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; line-height: 1.45; }
+ .case-charge-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent-amber); flex-shrink: 0; margin-top: 2px; }
+ .case-totals { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+ .search-result.compact-result { padding: 0; background: transparent; border: none; margin-top: 10px; }
+ .search-hit { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; padding: 12px 14px; border-radius: 10px; background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.28); color: var(--text-primary); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; transition: all 0.15s; }
+ .search-hit:hover { background: rgba(56,189,248,0.13); border-color: rgba(56,189,248,0.55); transform: translateX(2px); }
+ .search-hit .search-hit-arrow { margin-left: auto; color: var(--accent-cyan); font-size: 13px; font-weight: 700; }
+ .crime-preview { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.22); font-size: 12px; color: var(--text-secondary); line-height: 1.5; display: none; }
+ .crime-preview.show { display: block; }
+ .crime-preview .cp-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; color: var(--accent-cyan); margin-bottom: 3px; }
+ .crime-preview .cp-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent-amber); margin-bottom: 4px; letter-spacing: 0.2px; }
 
- /* òÉòÉòÉ RESPONSIVE òÉòÉòÉ */
+ /* ═══ RESPONSIVE ═══ */
 
  /* Tablet / notebook */
  @media (max-width: 900px) {
@@ -527,7 +541,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .search-hint { font-size: 9.5px; }
  }
 
- /* M│vil */
+ /* Móvil */
  @media (max-width: 640px) {
  .top-clock, .live-indicator { display: none; }
  .brand-name { font-size: 15px; }
@@ -579,7 +593,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .history-tabs { flex-wrap: wrap; }
  }
 
- /* M│viles muy peque▒os */
+ /* Móviles muy pequeños */
  @media (max-width: 400px) {
  .brand-sub { display: none; }
  .cad-led { display: none; }
@@ -589,7 +603,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .page-title { font-size: 21px; }
  }
 
- /* òÉòÉòÉ HISTORY PANEL òÉòÉòÉ */
+ /* ═══ HISTORY PANEL ═══ */
  #history-panel { display: none; }
  #history-panel.active { display: block; animation: fadeIn 0.3s ease both; }
 
@@ -726,7 +740,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .history-loading svg { animation: spin 1s linear infinite; }
  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
- /* òÉòÉòÉ BOLO (Be On the Lookout) òÉòÉòÉ */
+ /* ═══ BOLO (Be On the Lookout) ═══ */
  #bolo-panel { display: none; }
  #bolo-panel.active { display: block; animation: fadeIn 0.3s ease both; }
 
@@ -797,13 +811,25 @@ OPERATIONS MODULES òÉòÉòÉ */
  display: none; align-items: center; justify-content: center; z-index: 300; padding: 20px;
  }
  .bolo-edit-modal.active { display: flex; }
- .bolo-edit-box { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 16px; padding: 22px 24px; width: min(560px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
- .bolo-edit-box h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px; color: var(--text-primary); margin-bottom: 16px; }
- .bolo-edit-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+ .bolo-edit-box { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 16px; width: min(620px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+ .bolo-edit-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 15px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-panel); z-index: 2; border-radius: 16px 16px 0 0; }
+ .bolo-edit-head .be-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); flex-shrink: 0; }
+ .bolo-edit-head h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 19px; color: var(--text-primary); margin: 0; }
+ .bolo-edit-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--text-dim); line-height: 1.45; }
+ .bolo-edit-close { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-size: 14px; line-height: 1; transition: all 0.15s; }
+ .bolo-edit-close:hover { border-color: var(--accent-red); color: var(--accent-red); background: rgba(239,68,68,0.1); }
+ .bolo-edit-body { padding: 16px 22px 6px; display: flex; flex-direction: column; gap: 14px; }
+ .bolo-edit-body .bolo-form-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+ .bolo-edit-body .bolo-field { flex: 1; min-width: 180px; }
+ .bolo-edit-box .bolo-input { width: 100%; padding: 11px 12px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
+ .bolo-edit-box .bolo-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.12); }
+ .bolo-edit-box textarea.bolo-input { resize: vertical; min-height: 110px; line-height: 1.5; }
+ .bolo-edit-count { margin-top: 5px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-dim); }
+ .bolo-edit-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; padding: 14px 22px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 
  .bolo-nav-badge { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; background: rgba(239,68,68,0.2); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.4); padding: 1px 7px; border-radius: 20px; }
 
- /* òÉòÉòÉ RECORD DRAWER (Arresto / Multa dentro del MDT) òÉòÉòÉ */
+ /* ═══ RECORD DRAWER (Arresto / Multa dentro del MDT) ═══ */
  .drawer-overlay {
  position: fixed; inset: 0; background: rgba(4,8,16,0.6); backdrop-filter: blur(3px);
  opacity: 0; visibility: hidden; transition: opacity 0.28s ease, visibility 0.28s ease; z-index: 400;
@@ -848,10 +874,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  .drawer { width: 100vw; }
  .bolo-grid { grid-template-columns: 1fr; }
  .bolo-form-row { flex-direction: column; }
+ .bolo-edit-body .bolo-form-row { flex-direction: column; }
+ .bolo-edit-body .bolo-field { min-width: 0; max-width: none !important; }
+ .bolo-edit-box { max-height: calc(100vh - 24px); }
  .bolo-top { flex-direction: column; align-items: flex-start; }
  }
 
- /* òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ RADIO TüCTICA òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ */
+ /* ══════════════ RADIO TÁCTICA ══════════════ */
  .btn-radio {
  display: inline-flex; align-items: center; gap: 7px;
  padding: 9px 14px; border-radius: 10px; cursor: pointer;
@@ -923,7 +952,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .radio-hint { display: none; }
  .btn-radio { padding: 9px 12px; }
  }
- /* öÇöÇ Radio: layout de 2 columnas + mini sidebar de conectados öÇöÇ */
+ /* ── Radio: layout de 2 columnas + mini sidebar de conectados ── */
  .radio-main { display: flex; gap: 0; align-items: stretch; }
  .radio-controls { flex: 1 1 auto; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
  .radio-roster-box {
@@ -972,7 +1001,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .radio-roster-box { flex: 1 1 auto; border-left: none; border-top: 1px solid var(--border); }
  .radio-roster { max-height: 110px; }
  }
- /* öÇöÇ Qui⌐n estí al aire en el roster öÇöÇ */
+ /* ── Quién está al aire en el roster ── */
  .roster-row.talking { background: rgba(33,197,93,.14); }
  .roster-row.talking .roster-dot {
  background: var(--accent-green);
@@ -985,7 +1014,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  letter-spacing: .1em; text-transform: uppercase;
  color: var(--accent-green);
  }
- /* òÉòÉòÉòÉòÉòÉòÉòÉòÉ RADIO TüCTICA - look HPD TAC (compacta) òÉòÉòÉòÉòÉòÉòÉòÉòÉ */
+ /* ═════════ RADIO TÁCTICA - look HPD TAC (compacta) ═════════ */
  .radio-panel.tac {
  width: 364px;
  background: linear-gradient(180deg, #1a1a1a 0%, #121212 100%);
@@ -1076,7 +1105,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .tac-controls { grid-template-columns: 1fr; }
  .tac-lcd-title { font-size: 18px; }
  }
- /* öÇöÇ Puerta de entrada: elegir canal 1-5 öÇöÇ */
+ /* ── Puerta de entrada: elegir canal 1-5 ── */
  .tac-gate {
  position: absolute; inset: 0; z-index: 20;
  background: linear-gradient(180deg, #1a1a1a, #121212);
@@ -1126,7 +1155,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  .tac-gate-btns button:hover { background: rgba(59,130,246,.3); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(59,130,246,.35); }
  .tac-gate-err { font-size: 11px; color: #f87171; min-height: 14px; font-family: 'JetBrains Mono', monospace; }
 
- /* öÇöÇ LLAMADAS 911 • secci│n en la pantalla principal öÇöÇ */
+ /* ── LLAMADAS 911 • sección en la pantalla principal ── */
  .calls-inline { margin: 22px 0 4px; }
  .calls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
  .calls-head-title { display: flex; align-items: center; gap: 9px; }
@@ -1201,7 +1230,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 </head>
 <body class="mdt-page">
 
-<!-- òÉòÉòÉ FIXED TOP BAR òÉòÉòÉ -->
+<!-- ═══ FIXED TOP BAR ═══ -->
 <header class="tablet-top">
  <div class="top-main">
  <div class="top-brand">
@@ -1286,7 +1315,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="codes-bar" id="codes-bar" style="width:100%;">
  <div class="codes-label">
  <div class="code-current" id="code-current">
- <span style="color:var(--text-dim);">Sin Codigo</span>
+ <span style="color:var(--text-dim);">Sin Código</span>
  </div>
  </div>
  <div class="codes-row" id="code-grid"></div>
@@ -1294,7 +1323,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
 </header>
 
-<!-- òÉòÉòÉ SCROLLING MAIN òÉòÉòÉ -->
+<!-- ═══ SCROLLING MAIN ═══ -->
 <main class="tablet-main" id="tablet-main">
 
  <div id="access-loading" class="access-overlay">
@@ -1325,12 +1354,12 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  <div id="mdt-content" style="display:none;">
 
- <!-- öÇöÇ DATABASE: MAIN SCREEN öÇöÇ -->
+ <!-- ── DATABASE: MAIN SCREEN ── -->
  <div class="page-head">
  <div class="page-title">Base de <span>Datos</span> Policial</div>
  </div>
 
- <!-- öÇöÇ OFFICERS ON SERVICE (real-time) öÇöÇ -->
+ <!-- ── OFFICERS ON SERVICE (real-time) ── -->
  <div class="on-duty-panel" id="on-duty-panel">
  <div class="on-duty-head">
  <div class="on-duty-title">
@@ -1445,7 +1474,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
  </div>
 
- <!-- òÉòÉòÉ LLAMADAS 911 • EN VIVO (bajo Consulta de Personas) òÉòÉòÉ -->
+ <!-- ═══ LLAMADAS 911 • EN VIVO (bajo Consulta de Personas) ═══ -->
  <div class="calls-inline">
  <div class="calls-head">
  <div class="calls-head-title">
@@ -1461,13 +1490,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="calls-grid" id="calls-grid">
  <div class="calls-empty">
  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
- <p>Conectando con el servidorÇª</p>
+ <p>Conectando con el servidor…</p>
  </div>
  </div>
  </div>
 
 
- <!-- öÇöÇ OPERATIONS MODULES öÇöÇ -->
+ <!-- ── OPERATIONS MODULES ── -->
  <div class="mods-head">
  <div>
  <div class="page-title" style="font-size:24px;">Otras <span>Operaciones</span></div>
@@ -1547,7 +1576,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
  </div>
 
- <!-- òÉòÉòÉ HISTORY PANEL òÉòÉòÉ -->
+ <!-- ═══ HISTORY PANEL ═══ -->
  <div id="history-panel">
  <div class="history-top">
  <div class="history-top-left">
@@ -1610,7 +1639,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
  </div>
 
- <!-- òÉòÉòÉ BOLO PANEL òÉòÉòÉ -->
+ <!-- ═══ BOLO PANEL ═══ -->
  <div id="bolo-panel">
  <div class="bolo-top">
  <div>
@@ -1627,7 +1656,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="bolo-form-row" style="margin-bottom:12px;">
  <div class="bolo-field">
  <label class="bolo-form-label">Buscar Ciudadano (Roblox / Nombre)</label>
- <input class="bolo-input" id="bolo-search" type="text" placeholder="Escribiel nombre de usuario o nombre real..." autocomplete="off" spellcheck="false">
+ <input class="bolo-input" id="bolo-search" type="text" placeholder="Escribe el nombre de usuario o nombre real..." autocomplete="off" spellcheck="false">
  </div>
  </div>
  <div id="bolo-search-result"></div>
@@ -1636,9 +1665,9 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="bolo-avatar" id="bolo-pick-avatar">?</div>
  <div>
  <div class="bolo-person-name" id="bolo-pick-name">-</div>
- <div class="bolo-person-user" id="bolo-pick-user">Ä« -</div>
+ <div class="bolo-person-user" id="bolo-pick-user">🎮 -</div>
  </div>
- <button class="bolo-btn-x" onclick="clearBoloPick()" title="Quitar">£ò</button>
+ <button class="bolo-btn-x" onclick="clearBoloPick()" title="Quitar">✕</button>
  </div>
  </div>
 
@@ -1650,9 +1679,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
  <div class="bolo-form-row">
  <div class="bolo-field">
- <label class="bolo-form-label">Codigo Penal</label>
- <select class="bolo-input" id="bolo-penal"><option value="">- Sin Codigo penal -</option></select>
- </div>
+  <label class="bolo-form-label">Código Penal</label>
+  <select class="bolo-input" id="bolo-penal" onchange="updateBoloPenalPreview('bolo-penal','bolo-penal-info')"><option value="">- Sin código penal -</option></select>
+  <div class="crime-preview" id="bolo-penal-info"></div>
+  </div>
  <div class="bolo-field">
  <label class="bolo-form-label">Prioridad</label>
  <select class="bolo-input" id="bolo-prio">
@@ -1688,38 +1718,47 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
 </main>
 
-<!-- òÉòÉòÉ BOLO EDIT MODAL (outside mdt-content, always accessible) òÉòÉòÉ -->
+<!-- ═══ BOLO EDIT MODAL (outside mdt-content, always accessible) ═══ -->
 <div class="bolo-edit-modal" id="bolo-edit-modal">
  <div class="bolo-edit-box">
- <h3>£Å╕Å Editar BOLO</h3>
- <div class="bolo-form-row">
- <div class="bolo-field">
- <label class="bolo-form-label">Motivo *</label>
- <textarea class="bolo-input" id="bolo-edit-motivo" maxlength="500"></textarea>
- </div>
- </div>
- <div class="bolo-form-row">
- <div class="bolo-field">
- <label class="bolo-form-label">Codigo Penal</label>
- <select class="bolo-input" id="bolo-edit-penal"><option value="">- Sin Codigo penal -</option></select>
- </div>
- <div class="bolo-field">
- <label class="bolo-form-label">Prioridad</label>
- <select class="bolo-input" id="bolo-edit-prio">
- <option value="alta">🔴 Alta</option>
- <option value="media">🟡 Media</option>
- <option value="baja">🟢 Baja</option>
- </select>
- </div>
- </div>
- <div class="bolo-edit-actions">
- <button class="btn btn-outline" onclick="closeBoloEdit()">Cancelar</button>
- <button class="btn btn-bolo" onclick="confirmEditBolo()">Guardar Cambios</button>
- </div>
+  <div class="bolo-edit-head">
+   <div class="be-icon">✏️</div>
+   <div>
+    <h3>Editar BOLO</h3>
+    <p>Actualiza el motivo, el código penal o la prioridad del aviso.</p>
+   </div>
+   <button class="bolo-edit-close" type="button" onclick="closeBoloEdit()" title="Cerrar">✕</button>
+  </div>
+  <div class="bolo-edit-body">
+   <div class="bolo-field">
+    <label class="bolo-form-label">Motivo del BOLO *</label>
+    <textarea class="bolo-input" id="bolo-edit-motivo" maxlength="500" placeholder="Describe el motivo detallado del aviso..." oninput="document.getElementById('bolo-edit-count').textContent=this.value.length+'/500'"></textarea>
+    <div class="bolo-edit-count" id="bolo-edit-count">0/500</div>
+   </div>
+   <div class="bolo-form-row">
+    <div class="bolo-field">
+     <label class="bolo-form-label">Código Penal</label>
+     <select class="bolo-input" id="bolo-edit-penal" onchange="updateBoloPenalPreview('bolo-edit-penal','bolo-edit-penal-info')"><option value="">- Sin código penal -</option></select>
+     <div class="crime-preview" id="bolo-edit-penal-info"></div>
+    </div>
+    <div class="bolo-field" style="max-width:190px;">
+     <label class="bolo-form-label">Prioridad</label>
+     <select class="bolo-input" id="bolo-edit-prio">
+      <option value="alta">🔴 Alta</option>
+      <option value="media">🟡 Media</option>
+      <option value="baja">🟢 Baja</option>
+     </select>
+    </div>
+   </div>
+  </div>
+  <div class="bolo-edit-actions">
+   <button class="btn btn-outline" type="button" onclick="closeBoloEdit()">Cancelar</button>
+   <button class="btn btn-bolo" type="button" onclick="confirmEditBolo()">💾 Guardar Cambios</button>
+  </div>
  </div>
 </div>
 
-<!-- òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ RADIO TüCTICA òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ -->
+<!-- ═══════════════ RADIO TÁCTICA ═══════════════ -->
 <audio id="radio-ptt-sound" src="audios/MicOn.mp3" preload="auto"></audio>
 <audio id="radio-ptt-off" src="audios/MicOff.mp3" data-gain="0.6" preload="auto"></audio>
 <div id="radio-voices" style="display:none;"></div>
@@ -1728,9 +1767,9 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  <!-- Puerta de entrada: hay que indicar el canal (1-5) para conectar -->
  <div class="tac-gate" id="radio-gate">
- <div class="tac-gate-badge">RADIO TüCTICA HPD</div>
+ <div class="tac-gate-badge">RADIO TÁCTICA HPD</div>
  <div class="tac-gate-title">Selecciona canal</div>
- <div class="tac-gate-sub">Escribiun n║mero del <b>1 al 5</b> para entrar a la radio</div>
+ <div class="tac-gate-sub">Escribe un número del <b>1 al 5</b> para entrar a la radio</div>
  <div class="tac-gate-row">
  <input type="text" inputmode="numeric" maxlength="1" id="radio-gate-input" placeholder="1"
  onkeydown="if(event.key==='Enter'){HRPRadio.join(this.value)}">
@@ -1754,7 +1793,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  <span class="tac-led" id="tac-led"></span>
  <span class="tac-brand-txt">HOUSTON PD • RADIO</span>
  <span class="tac-chip" id="radio-channel-label">CH 1</span>
- <button class="radio-close" type="button" onclick="HRPRadio.toggle()" title="Ocultar la radio">£ò</button>
+ <button class="radio-close" type="button" onclick="HRPRadio.toggle()" title="Ocultar la radio">✕</button>
  </div>
 
  <div class="tac-lcd">
@@ -1787,7 +1826,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  <select id="radio-channel" class="radio-select">
  <option value="1">Canal 1 • Patrulla</option>
  <option value="2">Canal 2 • Despacho</option>
- <option value="3">Canal 3 • Trífico</option>
+ <option value="3">Canal 3 • Tráfico</option>
  <option value="4">Canal 4 • Investigaciones</option>
  <option value="5">Canal 5 • Emergencias</option>
  </select>
@@ -1798,7 +1837,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  </div>
  </div>
 
- <button class="radio-mic" id="radio-mic" type="button" onclick="HRPRadio.enableMic()">Äñ Activar micr│fono</button>
+ <button class="radio-mic" id="radio-mic" type="button" onclick="HRPRadio.enableMic()">🎤 Activar micrófono</button>
 
  <button id="radio-ptt" class="tac-ptt" type="button"
  onpointerdown="event.preventDefault(); try{this.setPointerCapture(event.pointerId);}catch(e){}; HRPRadio.press();"
@@ -1826,7 +1865,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  <div class="tac-panel">
  <div class="tac-panel-head">
- <span>Consola tíctica</span>
+ <span>Consola táctica</span>
  <button class="radio-mini" type="button" onclick="HRPRadio.clearLog()">Limpiar</button>
  </div>
  <div class="radio-log" id="radio-log"></div>
@@ -1835,7 +1874,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 </div>
 <div class="toast" id="toast"><span id="toast-text"></span></div>
 
-<!-- òÉòÉòÉ RECORD DRAWER (Registrar Arresto / Multa sin salir del MDT) òÉòÉòÉ -->
+<!-- ═══ RECORD DRAWER (Registrar Arresto / Multa sin salir del MDT) ═══ -->
 <div class="drawer-overlay" id="drawer-overlay" onclick="closeRecordDrawer()"></div>
 <div class="drawer" id="record-drawer" aria-hidden="true">
  <div class="drawer-head" id="drawer-head">
@@ -1929,7 +1968,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 
 <script src="assets/payroll.js"></script>
 <script src="assets/criminal-codes.js"></script>
-<!-- supabase-js LOCAL (sin CDN): hace que la librerí a de bodycam siempre cargue -->
+<!-- supabase-js LOCAL (sin CDN): hace que la librería de bodycam siempre cargue -->
 <script src="assets/supabase-js.umd.js"></script>
 <script src="assets/bodycam-app.js"></script>
 <script src="assets/radio-app.js"></script>
@@ -1950,7 +1989,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  let startShiftInProgress = false;
  let currentStatusCode = null;
 
- const MAX_SHIFT_SECONDS = 10 * 60 * 60; // 10 horas (l¡mite firme por turno)
+ const MAX_SHIFT_SECONDS = 10 * 60 * 60; // 10 horas (límite firme por turno)
  const PRESENCE_FAIL_THRESHOLD = 3; // 3 chequeos seguidos sin estar en ER:LC = fin de turno
  const PAYROLL_DEPTS = ['hpd', 'hcso', 'tph'];
  let presenceInterval = null;
@@ -1961,12 +2000,12 @@ OPERATIONS MODULES òÉòÉòÉ */
  let panicInterval = null;
  let processedPanics = new Set();
 
- // öÇöÇ BODYCAM (emisor) öÇöÇ
+ // ── BODYCAM (emisor) ──
  let bodycamServer = null; // { peerId, stop() } de HRPBC.startServer
- let bodycamStream = null; // MediaStream de la címara
+ let bodycamStream = null; // MediaStream de la cámara
  let bodycamStarting = false;
 
- // öÇöÇ AUDIO öÇöÇ
+ // ── AUDIO ──
  const audioCentral = new Audio('audios/central.mp3');
  const audioConectate = new Audio('audios/conectate.mp3');
  const audioFinaliza = new Audio('audios/finaliza.mp3');
@@ -2008,6 +2047,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  ];
 
  function $(id) { return document.getElementById(id); }
+ function scrollTabletTop() {
+  const main = document.getElementById('tablet-main');
+  if (main) main.scrollTop = 0;
+ }
  function esc(s) {
  const d = document.createElement('div');
  d.textContent = s || '';
@@ -2026,10 +2069,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
  }
 
- // öÇöÇ ACCESS (system untouched) öÇöÇ
+ // ── ACCESS (system untouched) ──
  const MDT_ACCESS_ROLE = '1431255106212335686';
  const DISPATCH_ROLE = '1502940318092366056';
- // Departamentos que pertenecen al MDT original (HFD/HDOT solo estín en el ITMDT).
+ // Departamentos que pertenecen al MDT original (HFD/HDOT solo están en el ITMDT).
  const MDT_DEPTS = ['hpd', 'hcso', 'tph', 'ice'];
 
  // Roles de Discord del usuario (OAuth guilds.members.read).
@@ -2044,10 +2087,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  return roles;
  }
 
- // Verificaci│n del rol de acceso al MDT.
+ // Verificación del rol de acceso al MDT.
  // Devuelve { level: 'full' | 'limited' | null, roles }.
- // - full: rol de MDT o Dispatch åÆ todas las funciones.
- // - limited: rol de HFD o HDOT åÆ solo iniciar/terminar turno (registrar horas).
+ // - full: rol de MDT o Dispatch → todas las funciones.
+ // - limited: rol de HFD o HDOT → solo iniciar/terminar turno (registrar horas).
  async function resolveMdtAccess() {
  if (!session || !session.id) return { level: null, roles: new Set() };
  
@@ -2058,7 +2101,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  const { level, timestamp } = JSON.parse(cached);
  const ageMs = Date.now() - timestamp;
  if (ageMs < 30 * 60 * 1000) { // 30 minutos
- console.log('£à Usando acceso cacheado (', Math.floor(ageMs / 1000), 's)');
+ console.log('✅ Usando acceso cacheado (', Math.floor(ageMs / 1000), 's)');
  return { level, roles: null };
  }
  }
@@ -2066,14 +2109,14 @@ OPERATIONS MODULES òÉòÉòÉ */
  
  const fullRoles = [MDT_ACCESS_ROLE];
  const startTime = Date.now();
- const timeoutMs = 5000; // 5 segundos míximo
+ const timeoutMs = 5000; // 5 segundos máximo
  
  // Crear promise de timeout
  const timeoutPromise = new Promise((resolve) => {
  setTimeout(() => resolve({ timedOut: true }), timeoutMs);
  });
  
- // 1) Validaci│n por OAuth (Discord) - PRIMERA Y MüS CONFIABLE
+ // 1) Validación por OAuth (Discord) - PRIMERA Y MÁS CONFIABLE
  try {
  const roles = await Promise.race([
  getMdtRoleSet(),
@@ -2084,10 +2127,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  const rolesArray = Array.from(roles);
  console.log('Roles encontrados:', rolesArray);
  console.log('Buscando rol:', MDT_ACCESS_ROLE);
- console.log('┐Tiene el rol?', rolesArray.includes(MDT_ACCESS_ROLE));
+ console.log('¿Tiene el rol?', rolesArray.includes(MDT_ACCESS_ROLE));
  
  if (fullRoles.some(r => roles.has(r))) {
- console.log('£à ACCESO CONCEDIDO (OAuth)');
+ console.log('✅ ACCESO CONCEDIDO (OAuth)');
  // Guardar en cache
  try {
  localStorage.setItem('hrp_mdt_access_' + session.id, JSON.stringify({
@@ -2100,10 +2143,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  } catch (e) { console.log('OAuth check failed:', e); }
  
- // 2) Validaci│n por bot de Discord (Supabase fallback)
+ // 2) Validación por bot de Discord (Supabase fallback)
  for (const roleId of fullRoles) {
  if (Date.now() - startTime > timeoutMs) {
- console.warn('Å▒╕Å MDT access check timeout despu⌐s de', Date.now() - startTime, 'ms');
+ console.warn('⏱️ MDT access check timeout después de', Date.now() - startTime, 'ms');
  break;
  }
  
@@ -2119,7 +2162,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  ]);
  console.log('Bot check result:', result);
  if (result && !result.timedOut && result.allowed === true) {
- console.log('£à ACCESO CONCEDIDO (Bot)');
+ console.log('✅ ACCESO CONCEDIDO (Bot)');
  // Guardar en cache
  try {
  localStorage.setItem('hrp_mdt_access_' + session.id, JSON.stringify({
@@ -2133,7 +2176,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  } catch (e) { console.log('Bot check failed:', e); }
  }
  
- console.log('¥î ACCESO DENEGADO - No se encontr│ rol vílido');
+ console.log('❌ ACCESO DENEGADO - No se encontró rol válido');
  return { level: null, roles };
  }
 
@@ -2176,7 +2219,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  $('access-loading').classList.add('hidden');
  $('access-denied').classList.remove('hidden');
  $('denied-title').textContent = 'Acceso Denegado';
- $('denied-desc').innerHTML = '<strong>¥î No tienes el rol "En Departamento"</strong><br><br>Para ingresar al MDT necesitas tener el rol de acceso departamental.<br><br><strong>Soluci│n:</strong> Contacta con tu alto rango del departamento para solicitar el acceso al MDT.';
+ $('denied-desc').innerHTML = '<strong>❌ No tienes el rol "En Departamento"</strong><br><br>Para ingresar al MDT necesitas tener el rol de acceso departamental.<br><br><strong>Solución:</strong> Contacta con tu alto rango del departamento para solicitar el acceso al MDT.';
  }, 500);
  return false;
  }
@@ -2192,12 +2235,12 @@ OPERATIONS MODULES òÉòÉòÉ */
  $('access-loading').classList.add('hidden');
  $('access-denied').classList.remove('hidden');
  $('denied-title').textContent = 'Acceso Denegado';
- $('denied-desc').innerHTML = '<strong>¥î No tienes el rol "En Departamento"</strong><br><br>Para ingresar al MDT necesitas tener el rol de acceso departamental.<br><br><strong>Soluci│n:</strong> Contacta con tu alto rango del departamento para solicitar el acceso al MDT.';
+ $('denied-desc').innerHTML = '<strong>❌ No tienes el rol "En Departamento"</strong><br><br>Para ingresar al MDT necesitas tener el rol de acceso departamental.<br><br><strong>Solución:</strong> Contacta con tu alto rango del departamento para solicitar el acceso al MDT.';
  return false;
  }
  }
 
- // öÇöÇ USER öÇöÇ
+ // ── USER ──
  function loadUser() {
  session = typeof hrpGetSession === 'function' ? hrpGetSession() : null;
  if (session) {
@@ -2224,10 +2267,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  const now = new Date();
  $('clock').textContent = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
  syncCadStrip();
- syncConnIndicator(); // la franja CAD ya no existe: la conexi│n se refresca ací
+ syncConnIndicator(); // la franja CAD ya no existe: la conexión se refresca acá
  }
 
- // öÇöÇ CAD: barra de turno (solo presentaci│n) öÇöÇ
+ // ── CAD: barra de turno (solo presentación) ──
  function syncCadStrip() {
  const d0 = document.getElementById('cad-dept');
  if (!d0) return;
@@ -2269,7 +2312,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  syncConnIndicator();
  }
 
- // öÇöÇ Conexi│n real del navegador (online / offline) öÇöÇ
+ // ── Conexión real del navegador (online / offline) ──
  let _connState = null;
  function syncConnIndicator() {
  const el = document.getElementById('conn-indicator');
@@ -2283,7 +2326,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  window.addEventListener('online', function () { _connState = null; syncConnIndicator(); });
  window.addEventListener('offline', function () { _connState = null; syncConnIndicator(); });
 
- // öÇöÇ FORMAT öÇöÇ
+ // ── FORMAT ──
  function formatTime(seconds) {
  if (seconds < 0) seconds = 0;
  const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
@@ -2297,7 +2340,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  return d.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
  }
 
- // öÇöÇ DEPARTMENT SELECTOR öÇöÇ
+ // ── DEPARTMENT SELECTOR ──
  function selectDepartment(dept) {
  selectedDept = dept;
  document.querySelectorAll('.dept-chip').forEach(b => {
@@ -2309,7 +2352,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  function buildDeptBar() {
  // Departamentos del usuario (del cache de Discord), siempre acotados a los del MDT.
- // Si el cache viene vac¡o pero el usuario YA tiene acceso al MDT (estí en esta pígina),
+ // Si el cache viene vacío pero el usuario YA tiene acceso al MDT (está en esta página),
  // se asumen todos los departamentos del MDT (HPD, HCSO, ICE, THP) para que el panel
  // nunca quede en "Sin departamentos asignados".
  let userDepts = (typeof hrpGetCachedDepartments === 'function' ? hrpGetCachedDepartments() : [])
@@ -2354,7 +2397,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 
 
 
- // öÇöÇ ROBLOX PRESENCE (same checks as police.html) öÇöÇ
+ // ── ROBLOX PRESENCE (same checks as police.html) ──
  async function getRobloxId() {
  try {
  const data = await supaSelect('characters', 'roblox_id', { user_discord: `eq.${userId}` });
@@ -2390,30 +2433,30 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (!robloxId) {
  const id = await getRobloxId();
  if (!id) {
- showToast('No ten⌐s una cuenta de Roblox vinculada. Creí un personaje en Characters.', 'error');
+ showToast('No tenés una cuenta de Roblox vinculada. Creá un personaje en Characters.', 'error');
  return false;
  }
  }
- // Bloqueamos el inicio de turno si la API confirma que NO estís en el servidor.
- // Si la API no estí disponible (null) no bloqueamos, para no dejar a nadie afuera.
+ // Bloqueamos el inicio de turno si la API confirma que NO estás en el servidor.
+ // Si la API no está disponible (null) no bloqueamos, para no dejar a nadie afuera.
  // El equipo se verifica igual, pero solo se AVISA (no bloquea): permite
- // iniciar desde el tel⌐fono mientras se juega en PC / consola.
+ // iniciar desde el teléfono mientras se juega en PC / consola.
  const result = await checkRobloxPresence();
  if (result.inServer === null) return true;
  if (result.inServer !== true) {
  playSound(audioConectate);
- showToast('¢ö No estís en el servidor de ER:LC. Con⌐ctate al servidor para poder iniciar tu turno.', 'error');
+ showToast('⛔ No estás en el servidor de ER:LC. Conéctate al servidor para poder iniciar tu turno.', 'error');
  return false;
  }
  const requiredTeam = DEPT_TEAM_MAP[selectedDept];
  if (requiredTeam && result.team !== requiredTeam) {
  const deptLabel = (DEPT_NAMES[selectedDept] || selectedDept || '').replace(/<[^>]+>/g, '').toUpperCase();
- showToast('Üá╕Å Estís en el equipo ' + (result.team || 'otro') + ', pero para ' + deptLabel + ' el equipo esperado es ' + requiredTeam + '. Si estís en consola o el equipo a║n no carga, pod⌐s iniciar igual.', 'warn');
+ showToast('⚠️ Estás en el equipo ' + (result.team || 'otro') + ', pero para ' + deptLabel + ' el equipo esperado es ' + requiredTeam + '. Si estás en consola o el equipo aún no carga, podés iniciar igual.', 'warn');
  }
  return true;
  }
 
- // öÇöÇ SHIFT LOCAL STATE (shared with police.html) öÇöÇ
+ // ── SHIFT LOCAL STATE (shared with police.html) ──
  function saveLocalState() {
  const state = { shiftId: currentShift?.id, startTime: shiftStartTime, breakAccumulated, breakStartTime };
  localStorage.setItem('hrp_shift_state', JSON.stringify(state));
@@ -2422,7 +2465,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  localStorage.removeItem('hrp_shift_state');
  }
 
- // öÇöÇ TOTAL ACUMULADO (historia de horas del usuario, visible sin botones) öÇöÇ
+ // ── TOTAL ACUMULADO (historia de horas del usuario, visible sin botones) ──
  async function loadAccumulatedHours() {
  const el = $('shift-accum');
  const hoursEl = $('user-hours');
@@ -2451,7 +2494,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) öÇöÇ
+ // ── PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) ──
  function startPresencePolling() {
  stopPresencePolling();
  presenceFailCount = 0;
@@ -2473,7 +2516,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  _autoEndShiftServerLeft();
  }
  } else {
- // Estís en el servidor: tambi⌐n exigimos seguir en el equipo del
+ // Estás en el servidor: también exigimos seguir en el equipo del
  // departamento del turno activo (salir del departamento = fin de turno).
  presenceFailCount = 0;
  const requiredTeam = DEPT_TEAM_MAP[currentShift.department];
@@ -2496,7 +2539,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ AUTO-FIN DE TURNO (corte limpio con horas correctas) öÇöÇ
+ // ── AUTO-FIN DE TURNO (corte limpio con horas correctas) ──
  async function _autoEndShift(finalStatus, reason) {
  if (_autoEndRunning || !currentShift) return;
  _autoEndRunning = true;
@@ -2534,17 +2577,17 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
 
  function _autoEndShiftOver10h() {
- _autoEndShift('completed', 'Å▒╕Å L¡mite de 10 horas alcanzado. El turno se cort│ y se registraron solo 10 horas.');
+ _autoEndShift('completed', '⏱️ Límite de 10 horas alcanzado. El turno se cortó y se registraron solo 10 horas.');
  }
 
  function _autoEndShiftServerLeft() {
  playSound(audioFinaliza);
- _autoEndShift('completed', 'Ü¬ Saliste de ER:LC (o cambiaste de dispositivo). El turno se cerr│ automíticamente.');
+ _autoEndShift('completed', '🚪 Saliste de ER:LC (o cambiaste de dispositivo). El turno se cerró automáticamente.');
  }
 
  function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
  playSound(audioFinaliza);
- _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerr│ automíticamente.');
+ _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
  }
 
  function setLoading(btnId, loading, text) {
@@ -2559,7 +2602,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ UI STATES öÇöÇ
+ // ── UI STATES ──
  function displayDept() {
  $('info-dept').innerHTML = currentShift ? (DEPT_NAMES[currentShift.department] || currentShift.department) : '-';
  }
@@ -2619,7 +2662,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  updateRoleLabel();
  }
 
- // öÇöÇ TIMER öÇöÇ
+ // ── TIMER ──
  function startTimer() {
  if (timerInterval) clearInterval(timerInterval);
  timerInterval = setInterval(updateTimer, 1000);
@@ -2645,7 +2688,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ 10-CODE UI (updates the same status_code column) öÇöÇ
+ // ── 10-CODE UI (updates the same status_code column) ──
  function buildCodeGrid() {
  const grid = $('code-grid');
  if (!grid) return;
@@ -2663,12 +2706,12 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (!el) return;
  el.innerHTML = '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Estado</span>';
  if (!currentStatusCode) {
- el.innerHTML = '<span style="color:var(--text-dim);">Sin Codigo</span>';
+ el.innerHTML = '<span style="color:var(--text-dim);">Sin Código</span>';
  return;
  }
  const found = TEN_CODES.find(c => c.code === currentStatusCode);
  if (!found) {
- el.innerHTML = '<span style="color:var(--text-dim);">Sin Codigo</span>';
+ el.innerHTML = '<span style="color:var(--text-dim);">Sin Código</span>';
  return;
  }
  el.innerHTML = `<span class="cd-dot" style="width:9px;height:9px;border-radius:50%;background:${found.color};box-shadow:0 0 8px ${found.color};display:inline-block;flex-shrink:0;"></span>
@@ -2683,7 +2726,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
 
  window.selectStatusCode = async function(code) {
- if (!currentShift) { showToast('Inicia un turno para cambiar el Codigo', 'warn'); return; }
+ if (!currentShift) { showToast('Inicia un turno para cambiar el Código', 'warn'); return; }
  if (code === '10-100') {
  handlePanic();
  return;
@@ -2716,7 +2759,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  };
 
- // öÇöÇ PANIC POLLING (10-100 de otros oficiales) öÇöÇ
+ // ── PANIC POLLING (10-100 de otros oficiales) ──
  function startPanicPolling() {
  stopPanicPolling();
  panicInterval = setInterval(async () => {
@@ -2746,23 +2789,23 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ SHIFT HANDLERS öÇöÇ
+ // ── SHIFT HANDLERS ──
  async function _handleStartShift() {
  if (startShiftInProgress) return;
  if (typeof hrpStartShift !== 'function' || typeof supaSelect !== 'function') {
- showToast('La sesi│n a║n no carg│. Recargí la pígina e intentí de nuevo.', 'error');
+ showToast('La sesión aún no cargó. Recargá la página e intentá de nuevo.', 'error');
  return;
  }
  if (currentShift) {
- showToast('Ya ten⌐s un turno activo. Finalizalo antes de iniciar uno nuevo.', 'warn');
+ showToast('Ya tenés un turno activo. Finalizalo antes de iniciar uno nuevo.', 'warn');
  return;
  }
  if (!selectedDept) {
- showToast('Seleccioní un departamento primero', 'error');
+ showToast('Seleccioná un departamento primero', 'error');
  return;
  }
  if (!userId) {
- showToast('No hay sesi│n activa. Inicií sesi│n con Discord de nuevo.', 'error');
+ showToast('No hay sesión activa. Iniciá sesión con Discord de nuevo.', 'error');
  return;
  }
  startShiftInProgress = true;
@@ -2785,7 +2828,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  hrpPayStart(userId, userName, result.department).catch(function(){});
  }
  if (result.start_time && new Date(result.start_time).getTime() < Date.now() - 60 * 1000) {
- showToast('öü Ya ten¡as un turno iniciado; se reanud│.', 'warn');
+ showToast('🔁 Ya tenías un turno iniciado; se reanudó.', 'warn');
  } else {
  showToast('Servicio iniciado correctamente');
  }
@@ -2861,12 +2904,12 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ DATABASE SEARCH (same connections as database-search.html) öÇöÇ
+ // ── DATABASE SEARCH (same connections as database-search.html) ──
  let currentProfile = null;
 
  async function fetchRobloxAvatar(username) {
  try {
- // Tope de 3 s: si el servicio de Roblox se cuelga, la b║squeda no
+ // Tope de 3 s: si el servicio de Roblox se cuelga, la búsqueda no
  // puede quedarse esperando (se muestra la inicial y listo).
  const ctrl = new AbortController();
  const to = setTimeout(() => ctrl.abort(), 3000);
@@ -2896,7 +2939,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
  };
 
- // öÇöÇ FICHA DEL CIUDADANO (datos cargados al crear el personaje) öÇöÇ
+ // ── FICHA DEL CIUDADANO (datos cargados al crear el personaje) ──
  function _cv(v) { return (v === undefined || v === null || String(v).trim() === '') ? '' : String(v).trim(); }
 
  function charSummary(character) {
@@ -2941,23 +2984,23 @@ OPERATIONS MODULES òÉòÉòÉ */
  }).join('') + '</div>';
  }
 
- // öÇöÇ MODO DE BÜSQUEDA (personas) öÇöÇ
+ // ── MODO DE BÚSQUEDA (personas) ──
  function setSearchMode() {
  const input = $('db-person');
- if (input) input.placeholder = 'Escribiel nombre de usuario Roblox...';
+ if (input) input.placeholder = 'Escribe el nombre de usuario Roblox...';
  const res = $('db-person-result');
  if (res) res.innerHTML = '';
  if (input) input.focus();
  }
 
  function dbSearch() {
- // En paralelo: si lo que Escribite es una placa/modelo/due▒o, arriba
- // aparecen los veh¡culos; si es una persona, se abre su ficha.
+ // En paralelo: si lo que escribes es una placa/modelo/dueño, arriba
+ // aparecen los vehículos; si es una persona, se abre su ficha.
  dbSearchVehicles();
  return dbSearchPerson();
  }
 
- // öÇöÇ Vehiculos: BD local + servidor EN VIVO de ER:LC öÇöÇ
+ // ── Vehiculos: BD local + servidor EN VIVO de ER:LC ──
  let _erlcCache = { at: 0, data: null };
  async function fetchErlcLive() {
  const now = Date.now();
@@ -2975,13 +3018,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  } catch (_) { return null; }
  }
 
- /** B║squeda de veh¡culos por placa / modelo / due▒o. */
+ /** Búsqueda de vehículos por placa / modelo / dueño. */
  async function dbSearchVehicles() {
  const box = document.getElementById('vehicle-result');
  if (!box) return;
  const raw = ($('db-person') ? $('db-person').value : '').trim();
- // Sanitizamos: PostgREST arma el filtro "or" y una coma o par⌐ntesis
- // dentro del texto romper¡a la query.
+ // Sanitizamos: PostgREST arma el filtro "or" y una coma o paréntesis
+ // dentro del texto rompería la query.
  const q = raw.replace(/[,'"()\\*]/g, ' ').replace(/\s+/g, ' ').trim();
  if (q.length < 2) { box.innerHTML = ''; return; }
  const ql = q.toLowerCase();
@@ -3003,7 +3046,7 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  if (!local.length && !liveVeh.length) { box.innerHTML = ''; return; }
 
- // Due▒o registrado åÆ usuario de Roblox, para abrir la ficha
+ // Dueño registrado → usuario de Roblox, para abrir la ficha
  const owners = [...new Set((local || []).map(v => v.owner_discord).filter(Boolean))];
  const robloxByDiscord = {};
  if (owners.length) {
@@ -3033,7 +3076,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  plate: v.plate, model: v.model, color: v.color,
  ownerLabel: v.owner || '-', ownerKey: v.owner || '',
  live: true,
- where: place ? 'ôì ' + place : '',
+ where: place ? '📍 ' + place : '',
  wanted: p ? p.wanted : 0,
  });
  });
@@ -3052,14 +3095,14 @@ OPERATIONS MODULES òÉòÉòÉ */
  });
 
  box.innerHTML = `<div class="veh-block">
- <div class="veh-title">Ü Vehiculos <span class="veh-count">${rows.length}</span>${live ? `<span class="veh-live">EN VIVO • ${live.online || 0}/${live.max || 0} en servidor</span>` : ''}</div>
+ <div class="veh-title">🚗 Vehiculos <span class="veh-count">${rows.length}</span>${live ? `<span class="veh-live">EN VIVO • ${live.online || 0}/${live.max || 0} en servidor</span>` : ''}</div>
  ${rows.map(v => `<div class="veh-card">
  <div class="veh-plate">${esc(v.plate || '-')}</div>
  <div class="veh-info">
- <div class="veh-model">${esc(v.model || '-')}${v.color ? ' • ' + esc(v.color) : ''}${v.live ? ' <span class="veh-flag">Å EN VIVO</span>' : ''}</div>
- <div class="veh-owner">æñ ${esc(v.ownerLabel)}${v.where ? ' &nbsp; ' + esc(v.where) : ''}${v.wanted > 0 ? ` <span class="veh-wanted">Üá ${v.wanted}</span>` : ''}</div>
+ <div class="veh-model">${esc(v.model || '-')}${v.color ? ' • ' + esc(v.color) : ''}${v.live ? ' <span class="veh-flag">🔴 EN VIVO</span>' : ''}</div>
+ <div class="veh-owner">👤 ${esc(v.ownerLabel)}${v.where ? ' &nbsp; ' + esc(v.where) : ''}${v.wanted > 0 ? ` <span class="veh-wanted">⚠️ ${v.wanted}</span>` : ''}</div>
  </div>
- ${v.ownerKey ? `<button class="btn btn-primary" onclick="openProfile('${esc(v.ownerKey)}')" style="font-size:12px;padding:7px 14px;flex-shrink:0;">Ver ficha åÆ</button>` : ''}
+ ${v.ownerKey ? `<button class="btn btn-primary" onclick="openProfile('${esc(v.ownerKey)}')" style="font-size:12px;padding:7px 14px;flex-shrink:0;">Ver ficha →</button>` : ''}
  </div>`).join('')}
  </div>`;
  }
@@ -3067,19 +3110,18 @@ OPERATIONS MODULES òÉòÉòÉ */
  async function dbSearchPerson() {
  const q = $('db-person').value.trim();
  const r = $('db-person-result');
- if (!q) { r.innerHTML = '<div class="search-result not-found">Üá╕Å Ingresa un nombre de usuario de Roblox o un n║mero de caso</div>'; return; }
+ if (!q) { r.innerHTML = '<div class="search-result not-found">⚠️ Ingresa un nombre de usuario de Roblox o un número de caso</div>'; return; }
  const caseRe = /^(caso\s+)?[a-z]{1,2}-\d{3,}$/i;
  if (caseRe.test(q)) {
  r.innerHTML = '';
  openCaseById(q.replace(/^caso\s+/i, ''));
  return;
  }
- r.innerHTML = '<div style="padding:12px;color:var(--text-dim);font-size:13px;">öì Buscando en la base de datos...</div>';
+ r.innerHTML = '<div style="padding:12px;color:var(--text-dim);font-size:13px;">🔍 Buscando en la base de datos...</div>';
  $('btn-search').disabled = true;
 
  try {
- const [avatarUrl, characters, records, vehicles, bolos] = await Promise.all([
- fetchRobloxAvatar(q).catch(() => null),
+ const [characters, records, vehicles, bolos] = await Promise.all([
  supaSelect('characters', '*', { or: `(roblox.ilike.*${q}*,user_discord.ilike.*${q}*,nombres.ilike.*${q}*,apellidos.ilike.*${q}*)`, limit: '10' }).catch(() => []),
  supaSelect('police_records', '*', { or: `(target_name.ilike.*${q}*,target_discord.ilike.*${q}*)`, order: 'created_at.desc', limit: '50' }).catch(() => []),
  supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${q}*,owner_discord.ilike.*${q}*)` }).catch(() => []),
@@ -3090,33 +3132,19 @@ OPERATIONS MODULES òÉòÉòÉ */
  const fines = (records || []).filter(rec => rec.type === 'fine');
  const activeBolos = (bolos || []).filter(b => b.estado === 'activo' && [b.roblox_user, b.target_name].some(h => h && String(h).toLowerCase().includes(q.toLowerCase())));
 
- let discordIds = [];
- (characters || []).forEach(c => { if (c.user_discord) discordIds.push(c.user_discord); });
-
- let licenses = [];
- if (discordIds.length > 0) {
- const orFilter = `(${discordIds.map(id => `discord_id.eq.${id}`).join(',')})`;
- licenses = await supaSelect('licenses', '*', { or: orFilter }).catch(() => []);
- }
-
- const charNames = (characters || []).map(c => (c.nombres || '') + ' ' + (c.apellidos || '')).filter(Boolean);
- const displayName = arrests[0]?.target_name || fines[0]?.target_name || charNames[0] || q;
- const profileChar = (characters || []).find(c => String(c.roblox || '').toLowerCase() === String(q).toLowerCase()) || (characters || [])[0] || null;
- const summary = charSummary(profileChar);
-
- r.innerHTML = `<div class="search-result found">
- <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
- <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--accent-blue),#2563eb);flex-shrink:0;">
- ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" alt="${esc(q)}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:Rajdhani,sans-serif;font-weight:700;font-size:20px;color:#fff;">${esc(q.charAt(0).toUpperCase())}</div>`}
- </div>
- <div style="flex:1;min-width:180px;">
- <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;color:var(--accent-cyan);">${esc(displayName)} ${activeBolos.length > 0 ? `<span style="display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;background:rgba(239,68,68,.9);border:1px solid rgba(239,68,68,.9);padding:3px 10px;border-radius:999px;">BUSCADO${activeBolos.length > 1 ? ' x' + activeBolos.length : ''}</span>` : ''}</div>
- <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Usuario: ${esc(q)} - ${arrests.length} arrestos • ${fines.length} multas • ${(licenses||[]).length} licencias ${(function(){var w=(records||[]).filter(function(r){return r.type==='warning';});if(!w.length)return '';return '<span style="display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:rgba(230,168,104,.18);border:1px solid rgba(230,168,104,.45);color:#e6a868;font-weight:700;font-size:10.5px;">Advertencias: '+w.length+'</span>';})()}</div>
- ${summary ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:5px;">${esc(summary)}</div>` : ''}
- </div>
- <button class="btn btn-primary" onclick="openProfile('${esc(q)}')" style="font-size:12px;padding:9px 18px;">Ver Perfil</button>
- </div>
- </div>`;
+  const charNames = (characters || []).map(c => (c.nombres || '') + ' ' + (c.apellidos || '')).filter(Boolean);
+  const displayName = arrests[0]?.target_name || fines[0]?.target_name || charNames[0] || activeBolos[0]?.target_name || q;
+  if (!(characters || []).length && !(records || []).length && !(vehicles || []).length && !activeBolos.length) {
+  r.innerHTML = '<div class="search-result not-found">No se encontró ningún ciudadano con ese nombre.</div>';
+  $('btn-search').disabled = false;
+  return;
+  }
+  r.innerHTML = `<div class="search-result compact-result">
+  <button type="button" class="search-hit" onclick="openProfile('${esc(q)}')">
+  <span>${esc(displayName)}</span>
+  <span class="search-hit-arrow">›</span>
+  </button>
+  </div>`;
  } catch (err) {
  r.innerHTML = '<div class="search-result not-found">ERROR: ' + (err.message || 'desconocido') + '</div>';
  }
@@ -3140,6 +3168,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
 
  async function openProfile(robloxUsername) {
+ scrollTabletTop();
  $('search-view').style.display = 'none';
  $('profile-view').classList.add('active');
  $('case-view').style.display = 'none';
@@ -3174,8 +3203,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  licenses = await supaSelect('licenses', '*', { or: orFilter }).catch(() => []);
  }
 
- // ┐Es miembro de un departamento y estí fuera de servicio?
- // Si es as¡, en el hero NO se muestra el nombre asignado (solo el depto).
+ // ¿Es miembro de un departamento y está fuera de servicio?
+ // Si es así, en el hero NO se muestra el nombre asignado (solo el depto).
  let deptInfo = null;
  if (discordIds.length > 0) {
  const idsOr = `(${discordIds.map(id => `discord_id.eq.${id}`).join(',')})`;
@@ -3201,8 +3230,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  const dh = masked ? deptHeroLabel(deptInfo.department) : null;
  const heroName = dh ? `${dh.icon} ${dh.code} - ${dh.name}` : esc(displayName);
  const heroSub = dh
- ? `Ä« ${esc(robloxUsername)} • 👮 Fuera de servicio`
- : `Ä« ${esc(robloxUsername)}`;
+ ? `🎮 ${esc(robloxUsername)} • 👮 Fuera de servicio`
+ : `🎮 ${esc(robloxUsername)}`;
 
  $('profile-hero').innerHTML = `
  <div class="profile-header">
@@ -3217,8 +3246,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  ${activeBolos.length > 0 ? `<div style="margin:12px 0;padding:12px 16px;border:1px solid rgba(239,68,68,0.55);background:rgba(239,68,68,0.12);border-radius:12px;display:flex;align-items:center;gap:12px;">
  <span style="font-size:24px;">🟢</span>
  <div style="flex:1;min-width:0;">
- <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1px;">Üá Persona Buscada${activeBolos.length > 1 ? ' - ' + activeBolos.length + ' BOLOs activos' : ''}</div>
- <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${esc(activeBolos[0].oficial_name || 'Oficial')} emiti│ el BOLO: ${esc(activeBolos[0].motivo || 'BOLO activo')}</div>
+ <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1px;">⚠️ Persona Buscada${activeBolos.length > 1 ? ' - ' + activeBolos.length + ' BOLOs activos' : ''}</div>
+ <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${esc(activeBolos[0].oficial_name || 'Oficial')} emitió el BOLO: ${esc(activeBolos[0].motivo || 'BOLO activo')}</div>
  </div>
  </div>` : ''}
  <div class="profile-actions">${citizenActions(displayName, robloxUsername)}</div>
@@ -3267,7 +3296,7 @@ OPERATIONS MODULES òÉòÉòÉ */
   weapons: { name: 'Permiso de Armas', icon: '🔫', order: 2 },
   insurance: { name: 'Seguro de Vehículo', icon: '📋', order: 3 },
   };
- // 1 fila por tipo: si qued│ una vencida + una vigente (renovaciones
+ // 1 fila por tipo: si quedó una vencida + una vigente (renovaciones
  // antiguas), se muestra solo la vigente.
  const nowMs = Date.now();
  const isAlive = l => l.status === 'active' && (!l.expires_at || new Date(l.expires_at).getTime() >= nowMs);
@@ -3312,21 +3341,19 @@ OPERATIONS MODULES òÉòÉòÉ */
  $('arrests-body').innerHTML = '<div class="no-records">No hay arrestos registrados</div>';
  } else {
  $('arrests-body').innerHTML = arrests.map(r => {
- const parts = (r.reason || '').split(' - ');
- const code = parts[0] || '';
- const crimeName = parts[1] || r.reason || '-';
+ const d = new Date(r.created_at);
+ const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+ const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+ const caseLabel = r.case_id || 'Sin número de caso';
  return `<div class="record-item" ${r.case_id ? `style="cursor:pointer;" onclick="openCaseById('${esc(r.case_id)}')"` : ''}>
  <div class="record-left">
  <div class="record-icon arrest">👮</div>
  <div class="record-info">
- <div class="record-title">${esc(crimeName)} ${r.case_id ? '<span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(r.case_id) + '</span>' : ''}</div>
- <div class="record-sub">👮 ${esc(r.officer_name || '-')} ${code ? ' • <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(code) + '</span>' : ''}</div>
+ <div class="record-title" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)}</div>
+ <div class="record-sub">📅 ${dateStr} • ${timeStr}</div>
  </div>
  </div>
- <div class="record-right">
- <div class="record-amount">$${(r.amount || 0).toLocaleString()}</div>
- <div class="record-date">${new Date(r.created_at).toLocaleDateString()}</div>
- </div>
+ ${r.case_id ? '<div class="record-right"><span style="color:var(--text-dim);font-size:16px;">›</span></div>' : ''}
  </div>`;
  }).join('');
  }
@@ -3336,33 +3363,31 @@ OPERATIONS MODULES òÉòÉòÉ */
  $('fines-body').innerHTML = '<div class="no-records">No hay multas registradas</div>';
  } else {
  $('fines-body').innerHTML = fines.map(r => {
- const parts = (r.reason || '').split(' - ');
- const code = parts[0] || '';
- const crimeName = parts[1] || r.reason || '-';
+ const d = new Date(r.created_at);
+ const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+ const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+ const caseLabel = r.case_id || 'Sin número de caso';
  return `<div class="record-item" ${r.case_id ? `style="cursor:pointer;" onclick="openCaseById('${esc(r.case_id)}')"` : ''}>
  <div class="record-left">
  <div class="record-icon fine">👮</div>
  <div class="record-info">
- <div class="record-title">${esc(crimeName)} ${r.case_id ? '<span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(r.case_id) + '</span>' : ''}</div>
- <div class="record-sub">👮 ${esc(r.officer_name || '-')} ${code ? ' • <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(code) + '</span>' : ''}</div>
+ <div class="record-title" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)}</div>
+ <div class="record-sub">📅 ${dateStr} • ${timeStr}</div>
  </div>
  </div>
- <div class="record-right">
- <div class="record-amount">$${(r.amount || 0).toLocaleString()}</div>
- <div class="record-date">${r.paid ? '£à Pagada' : new Date(r.created_at).toLocaleDateString()}</div>
- </div>
+ ${r.case_id ? '<div class="record-right"><span style="color:var(--text-dim);font-size:16px;">›</span></div>' : ''}
  </div>`;
  }).join('');
  }
 
  $('vehicles-count').textContent = (currentProfile.vehicles || []).length;
  if (currentProfile.vehicles.length === 0) {
- $('vehicles-body').innerHTML = '<div class="no-records">No hay veh¡culos registrados</div>';
+ $('vehicles-body').innerHTML = '<div class="no-records">No hay vehículos registrados</div>';
  } else {
  $('vehicles-body').innerHTML = currentProfile.vehicles.map(v => `
  <div class="record-item">
  <div class="record-left">
- <div class="record-icon vehicle">Ü</div>
+ <div class="record-icon vehicle">🚗</div>
  <div class="record-info">
  <div class="record-title">${esc(v.model || '-')}</div>
  <div class="record-sub"><span style="font-family:JetBrains Mono,monospace;color:var(--accent-cyan);">${esc(v.plate || '-')}</span> • Color: ${esc(v.color || '-')}</div>
@@ -3375,7 +3400,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  loadProfileBolos(robloxUsername, discordIds);
 
  } catch (err) {
- $('profile-hero').innerHTML = `<div style="padding:40px;text-align:center;color:var(--accent-red);">¥î Error cargando perfil: ${esc(err.message || '')}</div>`;
+ $('profile-hero').innerHTML = `<div style="padding:40px;text-align:center;color:var(--accent-red);">❌ Error cargando perfil: ${esc(err.message || '')}</div>`;
  }
  }
 
@@ -3386,7 +3411,29 @@ OPERATIONS MODULES òÉòÉòÉ */
  currentProfile = null;
  }
 
+ function parseCaseCharges(reason) {
+ const out = { charges: [], details: '' };
+ const raw = String(reason || '').trim();
+ if (!raw) return out;
+ const segs = raw.split(';').map(s => s.trim()).filter(Boolean);
+ segs.forEach((seg, idx) => {
+  const m = seg.match(/^([A-Z]{2,4}-\d{2,5})\s*[—–-]\s*(.+)$/i);
+  if (m) {
+   let name = m[2].trim();
+   let extra = '';
+   const parts = name.split(/\s+[—–-]\s+/);
+   if (parts.length > 1) { name = parts[0].trim(); extra = parts.slice(1).join(' — ').trim(); }
+   if (extra) out.details = out.details ? out.details + ' ' + extra : extra;
+   out.charges.push({ code: m[1].toUpperCase(), name, extra });
+  } else if (idx === segs.length - 1) {
+   out.details = out.details ? out.details + ' ' + seg : seg;
+  }
+ });
+ return out;
+ }
+
  async function openCaseById(caseId) {
+ scrollTabletTop();
  const content = $('case-content');
  $('search-view').style.display = 'none';
  $('profile-view').classList.remove('active');
@@ -3397,20 +3444,52 @@ OPERATIONS MODULES òÉòÉòÉ */
  const rows = await supaSelect('police_records', '*', { or: `(case_id.ilike.*${caseId}*,case_id.eq.${caseId})`, order: 'created_at.desc', limit: '20' }).catch(() => []);
  if (!rows || rows.length === 0) {
  content.innerHTML = `<div class="case-empty">
- <div style="font-size:40px;margin-bottom:10px;">ôª</div>
+ <div style="font-size:40px;margin-bottom:10px;">📦</div>
  <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;color:var(--text-body);">Expediente no encontrado</div>
- <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">No existe un caso con el n║mero "${esc(caseId)}"</div>
+ <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">No existe un caso con el número "${esc(caseId)}"</div>
  </div>`;
  return;
  }
- const r = rows[0];
+ const wantedId = String(caseId || '').toLowerCase();
+ const exactRow = rows.find(x => String(x.case_id || '').toLowerCase() === wantedId);
+ const r = exactRow || rows[0];
  const avatarUrl = await fetchRobloxAvatar(r.target_discord || r.target_name).catch(() => null);
- const typeIcon = r.type === 'jail' ? '¢ô╕Å' : r.type === 'fine' ? '👮' : '👮';
- const typeLabel = r.type === 'jail' ? 'Encarcelamiento' : r.type === 'fine' ? 'Infracci│n / Multa' : 'Arresto / Incidente';
+ const typeIcon = r.type === 'jail' ? '⛓️' : r.type === 'fine' ? '👮' : '👮';
+ const typeLabel = r.type === 'jail' ? 'Encarcelamiento' : r.type === 'fine' ? 'Infracción / Multa' : 'Arresto / Incidente';
  const caseStatus = (r.case_status || 'abierta').toLowerCase();
  const statusText = r.paid ? 'Pagada' : caseStatus === 'resuelta' ? 'Resuelta' : caseStatus === 'cerrada' ? 'Cerrada' : 'Abierta';
  const statusColor = statusText === 'Pagada' || statusText === 'Resuelta' ? 'var(--accent-green)' : statusText === 'Abierta' ? 'var(--accent-gold)' : 'var(--accent-blue)';
- const otherRows = rows.length > 1 ? rows.slice(1) : [];
+ const otherRows = rows.filter(x => x !== r);
+ const parsed = parseCaseCharges(r.reason);
+ const caseDescription = String(r.officer_description || '').trim() || parsed.details || '';
+
+ let officerFull = r.officer_name || '-';
+ if (r.officer_discord) {
+  try {
+   const offRows = await supaSelect('characters', 'nombres,apellidos', { user_discord: `eq.${r.officer_discord}`, limit: '1' });
+   const oc = offRows && offRows[0];
+   const full = oc ? [oc.nombres, oc.apellidos].filter(Boolean).join(' ').trim() : '';
+   if (full) officerFull = full;
+  } catch (_) {}
+ }
+
+ const chargesHtml = parsed.charges.length ? `
+ <div class="case-charges">
+ <div class="case-charges-label">⚖️ Cargos del expediente (${parsed.charges.length})</div>
+ ${parsed.charges.map(c => {
+  const meta = (window.HRP_CRIMES || {})[c.code] || {};
+  const name = c.name || meta.name || 'Delito';
+  const bits = [meta.prison ? meta.prison + ' meses' : '', meta.fine ? '$' + Number(meta.fine).toLocaleString() : ''].filter(Boolean).join(' · ');
+  return `<div class="case-charge">
+  <span class="case-charge-code">${esc(c.code)}</span>
+  <div class="case-charge-body">
+  <div class="case-charge-name">${esc(name)}</div>
+  ${meta.desc ? `<div class="case-charge-desc">${esc(meta.desc)}</div>` : ''}
+  </div>
+  ${bits ? `<span class="case-charge-meta">${esc(bits)}</span>` : ''}
+  </div>`;
+ }).join('')}
+ </div>` : '';
 
  content.innerHTML = `
  <div class="case-card">
@@ -3418,33 +3497,34 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="case-badge">${typeIcon} ${typeLabel}</div>
  <span class="case-status" style="background:${statusColor}1a;color:${statusColor};border:1px solid ${statusColor}44;">${statusText}</span>
  </div>
- <div class="case-title">é╕Å ${esc(r.case_id || 'Sin n║mero de caso')}</div>
+ <div class="case-title">🗂️ ${esc(r.case_id || 'Sin número de caso')}</div>
  <div class="case-target">
  <div class="profile-avatar" style="width:56px;height:56px;flex-shrink:0;">
  ${avatarUrl ? `<img src="${avatarUrl}" alt="">` : (r.target_name ? r.target_name.charAt(0).toUpperCase() : '?')}
  </div>
  <div>
  <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;color:var(--text-body);">${esc(r.target_name || '-')}</div>
- <div class="record-sub">Ä« ${esc(r.target_discord || '-')}</div>
+ <div class="record-sub">🎮 ${esc(r.target_discord || '-')}</div>
  </div>
  </div>
  <div class="case-facts">
- <div class="case-fact"><span>👮 Oficial a cargo</span><b>${esc(r.officer_name || '-')}</b></div>
- <div class="case-fact"><span>ôà Fecha</span><b>${r.created_at ? new Date(r.created_at).toLocaleString() : '-'}</b></div>
- ${r.incident_type ? `<div class="case-fact"><span>ôï Tipo de incidente</span><b>${esc(r.incident_type)}</b></div>` : ''}
- ${r.type === 'jail' ? `<div class="case-fact"><span>Å▒╕Å Pena</span><b>${(r.amount || 0)} minutos</b></div>` : `<div class="case-fact"><span>${r.type === 'fine' ? 'Æ╡ Monto' : 'Æ╡ Fianza'}</span><b>$${(r.amount || 0).toLocaleString()}</b></div>`}
+ <div class="case-fact"><span>👮 Oficial a cargo</span><b>${esc(officerFull)}</b></div>
+ <div class="case-fact"><span>📅 Fecha</span><b>${r.created_at ? new Date(r.created_at).toLocaleString() : '-'}</b></div>
+ ${r.incident_type ? `<div class="case-fact"><span>📋 Tipo de incidente</span><b>${esc(r.incident_type)}</b></div>` : ''}
+ ${r.type === 'jail' ? `<div class="case-fact"><span>⏱️ Pena</span><b>${(r.amount || 0)} minutos</b></div>` : `<div class="case-fact"><span>${r.type === 'fine' ? '💵 Monto' : '💵 Fianza'}</span><b>$${(r.amount || 0).toLocaleString()}</b></div>`}
  </div>
+ ${chargesHtml}
  <div class="case-desc">
- <div class="case-desc-label">ôä Descripci│n del oficial</div>
- <div class="case-desc-body">${esc(r.officer_description || r.reason || 'Sin descripci│n registrada')}</div>
+ <div class="case-desc-label">📄 Descripción del oficial</div>
+ <div class="case-desc-body">${esc(caseDescription || 'Sin descripción registrada')}</div>
  </div>
  <div class="case-actions">
- <button class="btn btn-outline" onclick="openProfile('${esc(r.target_discord || r.target_name)}')">Ver Perfil del Ciudadano åÆ</button>
+ <button class="btn btn-outline" onclick="openProfile('${esc(r.target_discord || r.target_name)}')">Ver Perfil del Ciudadano →</button>
  </div>
  </div>
  ${otherRows.length > 0 ? `<div class="case-related"><div class="section-header"><h3>Expedientes coincidentes</h3><span class="section-count">${otherRows.length}</span></div>${otherRows.map(o => `<div class="record-item" ${o.case_id ? `style="cursor:pointer;" onclick="openCaseById('${esc(o.case_id)}')"` : ''}><div class="record-left"><div class="record-icon ${o.type === 'fine' ? 'fine' : 'arrest'}">${o.type === 'fine' ? '👮' : '👮'}</div><div class="record-info"><div class="record-title">${esc(o.case_id || (o.reason || '').split(' - ')[1] || o.reason || '-')} ${o.paid ? '<span class="badge badge-active" style="font-size:9px;">Pagada</span>' : ''}</div><div class="record-sub">${esc(o.target_name || '-')} • ${new Date(o.created_at).toLocaleDateString()}</div></div></div></div>`).join('')}</div>` : ''}`;
  } catch (err) {
- content.innerHTML = `<div class="case-empty" style="color:var(--accent-red);">¥î Error al abrir el expediente: ${esc(err.message || 'desconocido')}</div>`;
+ content.innerHTML = `<div class="case-empty" style="color:var(--accent-red);">❌ Error al abrir el expediente: ${esc(err.message || 'desconocido')}</div>`;
  }
  }
 
@@ -3463,40 +3543,11 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // El panel de turno se pliega al bajar para no tapar el contenido
- // (en ventanas bajas estorbaba y no dejaba trabajar).
- (function () {
- function bindDockScroll() {
-  const main = document.getElementById('tablet-main');
-  const dock = document.querySelector('.control-dock');
-  if (!main || !dock || dock._bound) return;
-  dock._bound = true;
-  
-  let scrollTimeout = null;
-  let isCollapsed = false;
-  
-  main.addEventListener('scroll', function () {
-    if (scrollTimeout) clearTimeout(scrollTimeout);
-    
-    const shouldCollapse = main.scrollTop > 70;
-    if (shouldCollapse !== isCollapsed) {
-      isCollapsed = shouldCollapse;
-      scrollTimeout = setTimeout(() => {
-        if (isCollapsed) dock.classList.add('dock-collapsed');
-        else dock.classList.remove('dock-collapsed');
-      }, 50);
-    }
-  }, { passive: true });
-  }
- document.addEventListener('DOMContentLoaded', bindDockScroll);
- bindDockScroll();
- })();
-
  function copyRobloxUser(user) {
- navigator.clipboard.writeText(user).then(() => showToast('£à Usuario copiado'));
+ navigator.clipboard.writeText(user).then(() => showToast('✅ Usuario copiado'));
  }
 
- // öÇöÇ RECORD DRAWER (Arresto / Multa integrados en el MDT) öÇöÇ
+ // ── RECORD DRAWER (Arresto / Multa integrados en el MDT) ──
  let drawernCitizen = null;
  function openRecordDrawer(type, displayName, robloxUsername) {
  const overlay = $('drawer-overlay');
@@ -3593,7 +3644,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  const txt = (document.getElementById('warning-text').value || '').trim();
  const msg = document.getElementById('warning-msg');
  if (!warningTarget) return;
- if (txt.length < 5) { msg.textContent = 'Escribiuna nota de al menos 5 caracteres.'; return; }
+ if (txt.length < 5) { msg.textContent = 'Escribe una nota de al menos 5 caracteres.'; return; }
  if (!(await hrpHasPoliceRole())) { msg.textContent = 'Solo la Policia puede agregar notas.'; return; }
 
  const btn = document.getElementById('warning-save');
@@ -3638,12 +3689,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  loadHistoryFines();
  loadHistoryArrests();
  if (drawernCitizen) openProfile(drawernCitizen);
- showToast(ev.data.saved === 'arrest' || ev.data.saved === 'jail' ? '£à Arresto registrado' : '£à Multa registrada');
+ showToast(ev.data.saved === 'arrest' || ev.data.saved === 'jail' ? '✅ Arresto registrado' : '✅ Multa registrada');
  }
  });
 
- // öÇöÇ HISTORY PANEL öÇöÇ
+ // ── HISTORY PANEL ──
  function openHistoryPanel() {
+ scrollTabletTop();
  const panel = $('history-panel');
  const content = $('mdt-content');
  if (!panel || !content) return;
@@ -3668,6 +3720,11 @@ OPERATIONS MODULES òÉòÉòÉ */
  Array.from(content.children).forEach(child => {
  if (child.id !== 'history-panel') child.style.display = '';
  });
+ }
+
+ function viewCaseFromHistory(caseId) {
+ closeHistoryPanel();
+ openCaseById(caseId);
  }
 
  function switchHistoryTab(tab) {
@@ -3720,27 +3777,17 @@ OPERATIONS MODULES òÉòÉòÉ */
  const d = new Date(r.created_at);
  const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
  const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
- const reasons = (r.reason || '').split(';').map(s => s.trim()).filter(Boolean);
- const mainReason = reasons[0] || r.reason || 'Sin detalle';
- return `<div class="history-record" style="--rec-color:var(--accent-amber);">
- <div class="history-rec-icon fine">👮</div>
- <div class="history-rec-body">
- <div class="history-rec-top">
- <span class="history-rec-badge fine">Multa</span>
- ${esc(r.target_name || '-')}
- ${r.paid ? '<span class="history-rec-badge paid">Pagada</span>' : ''}
- </div>
- <div class="history-rec-reason" title="${esc(r.reason || '')}">${esc(mainReason)}</div>
- <div class="history-rec-meta">
- <span>👮 ${esc(r.officer_name || '-')}</span>
- ${r.case_id ? `<span class="history-rec-case">${esc(r.case_id)}</span>` : ''}
- </div>
- </div>
- <div class="history-rec-right">
- <div class="history-rec-amount">$${(r.amount || 0).toLocaleString()}</div>
- <div class="history-rec-date">${dateStr} • ${timeStr}</div>
- </div>
- </div>`;
+  const caseLabel = r.case_id || 'Sin número de caso';
+  return `<div class="history-record" style="--rec-color:var(--accent-amber);${r.case_id ? 'cursor:pointer;' : ''}" ${r.case_id ? `onclick="viewCaseFromHistory('${esc(r.case_id)}')"` : ''}>
+  <div class="history-rec-icon fine">👮</div>
+  <div class="history-rec-body">
+  <div class="history-rec-top" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)}</div>
+  <div class="history-rec-meta">
+  <span>📅 ${dateStr} • ${timeStr}</span>
+  </div>
+  </div>
+  ${r.case_id ? '<div class="history-rec-right"><span style="color:var(--text-dim);font-size:18px;">›</span></div>' : ''}
+  </div>`;
  }).join('');
  } catch (_) {
  list.innerHTML = '<div class="history-empty" style="color:var(--accent-red);"><p>Error al cargar el historial de multas</p></div>';
@@ -3784,25 +3831,17 @@ OPERATIONS MODULES òÉòÉòÉ */
  const d = new Date(r.created_at);
  const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
  const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
- const reasons = (r.reason || '').split(';').map(s => s.trim()).filter(Boolean);
- const mainReason = reasons[0] || r.reason || 'Sin detalle';
- return `<div class="history-record" style="--rec-color:var(--accent-red);">
- <div class="history-rec-icon arrest">👮</div>
- <div class="history-rec-body">
- <div class="history-rec-top">
- <span class="history-rec-badge arrest">Arresto</span>
- ${esc(r.target_name || '-')}
- </div>
- <div class="history-rec-reason" title="${esc(r.reason || '')}">${esc(mainReason)}</div>
- <div class="history-rec-meta">
- <span>👮 ${esc(r.officer_name || '-')}</span>
- ${r.case_id ? `<span class="history-rec-case">${esc(r.case_id)}</span>` : ''}
- </div>
- </div>
- <div class="history-rec-right">
- <div class="history-rec-date">${dateStr}<br>${timeStr}</div>
- </div>
- </div>`;
+  const caseLabel = r.case_id || 'Sin número de caso';
+  return `<div class="history-record" style="--rec-color:var(--accent-red);${r.case_id ? 'cursor:pointer;' : ''}" ${r.case_id ? `onclick="viewCaseFromHistory('${esc(r.case_id)}')"` : ''}>
+  <div class="history-rec-icon arrest">👮</div>
+  <div class="history-rec-body">
+  <div class="history-rec-top" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)}</div>
+  <div class="history-rec-meta">
+  <span>📅 ${dateStr} • ${timeStr}</span>
+  </div>
+  </div>
+  ${r.case_id ? '<div class="history-rec-right"><span style="color:var(--text-dim);font-size:18px;">›</span></div>' : ''}
+  </div>`;
  }).join('');
  } catch (_) {
  list.innerHTML = '<div class="history-empty" style="color:var(--accent-red);"><p>Error al cargar el historial de arrestos</p></div>';
@@ -3810,7 +3849,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ ACTIVE SHIFT RESTORE öÇöÇ
+ // ── ACTIVE SHIFT RESTORE ──
  async function loadActiveShift() {
  if (typeof hrpGetActiveShift !== 'function') return;
  currentShift = await hrpGetActiveShift(userId);
@@ -3840,7 +3879,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ OFFICERS ON SERVICE (real-time via polling) öÇöÇ
+ // ── OFFICERS ON SERVICE (real-time via polling) ──
  let onDutyStatus = {};
 
  function deptCodeLabel(code) {
@@ -3849,7 +3888,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  return map[c] || ['#94a3b8', String(code || 'S/D').toUpperCase()];
  }
 
- // öÇöÇ Etiquetas de rango reales (payroll_salaries) - cach⌐ 5 min öÇöÇ
+ // ── Etiquetas de rango reales (payroll_salaries) - caché 5 min ──
  let _rankLabels = null;
  let _rankLabelsAt = 0;
  async function getRankLabels() {
@@ -3874,7 +3913,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  const rows = await supaSelect('police_shift_sessions', 'id,discord_id,username,department,status,start_time,status_code,bodycam_active', { or: '(status.eq.active,status.eq.break)', order: 'start_time.asc', limit: '100' }).catch(() => []);
  const listRows = rows || [];
  if (listRows.length === 0) {
- list.innerHTML = '<div class="on-duty-empty">Sin oficiales en servicio</div>';
+ const emptyHtml = '<div class="on-duty-empty">Sin oficiales en servicio</div>';
+ if (list._lastHtml !== emptyHtml) { list._lastHtml = emptyHtml; list.innerHTML = emptyHtml; }
  if (countEl) countEl.textContent = '0';
  if (lastEl) lastEl.textContent = 'Sin servicio activo';
  return;
@@ -3907,7 +3947,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  } catch (_) {}
  }
 
- list.innerHTML = listRows.map(o => {
+ const html = listRows.map(o => {
  const assigned = charNameByDiscord[o.discord_id] || '';
  const shownName = assigned || o.username || '-';
  const robLabel = assigned && o.username ? o.username : '';
@@ -3925,36 +3965,37 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="on-duty-name">${esc(shownName)}
  <span class="unit-state ${isBreak ? 'brk' : 'on'}">${isBreak ? 'Pausa' : 'En servicio'}</span>
  </div>
- ${robLabel ? `<div class="on-duty-roblox">Ä« ${esc(robLabel)}</div>` : ''}
+ ${robLabel ? `<div class="on-duty-roblox">🎮 ${esc(robLabel)}</div>` : ''}
  <div class="on-duty-meta"><span class="on-duty-dept" style="color:${col}">${dept}</span>${rankLabel ? ' • ' + esc(rankLabel) : ''}</div>
  <div class="unit-tags">
  ${code ? `<span class="unit-tag code">${esc(code)}</span>` : ''}
- <span class="unit-tag time">Å▒ ${elapsedSec >= 0 ? formatTime(elapsedSec) : '-'}</span>
- ${camOn ? '<span class="unit-tag cam">Å REC</span>' : ''}
+ <span class="unit-tag time">⏱ ${elapsedSec >= 0 ? formatTime(elapsedSec) : '-'}</span>
+ ${camOn ? '<span class="unit-tag cam">🔴 REC</span>' : ''}
  </div>
  </div>
  <span class="on-duty-status ${isBreak ? 'break' : 'live'}"></span>
  </div>`;
  }).join('');
+ if (list._lastHtml !== html) { list._lastHtml = html; list.innerHTML = html; }
  if (countEl) countEl.textContent = listRows.length;
  if (lastEl) lastEl.textContent = 'Actualizado ' + new Date().toLocaleTimeString();
  } catch (_) {
  if (countEl) countEl.textContent = '0';
- if (lastEl) lastEl.textContent = 'Sin conexi│n';
+ if (lastEl) lastEl.textContent = 'Sin conexión';
  }
  }
 
- // òÉòÉòÉ BOLO SYSTEM òÉòÉòÉ
+ // ═══ BOLO SYSTEM ═══
  let boloPick = null; // { robloxUser, displayName, avatarUrl }
  let boloFilter = 'activos';
  let boloCache = [];
  let boloPollTimer = null;
  let boloEditingId = null;
 
- // öÇöÇ BOLO: storage layer öÇöÇ
+ // ── BOLO: storage layer ──
  // Los BOLOs se guardan en la tabla `radio_messages` con type='bolo' y el
- // contenido serializado como JSON en `message`. As¡ la funci│n de BOLO
- // funciona sin depender de la tabla `bolos` (a║n no creada en el proyecto).
+ // contenido serializado como JSON en `message`. Así la función de BOLO
+ // funciona sin depender de la tabla `bolos` (aún no creada en el proyecto).
  const BOLO_STORE_TYPE = 'bolo';
  function boloRowToObj(row) {
  let data = {};
@@ -3999,7 +4040,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  async function boloFetchAll(max) {
  // Solo las columnas que usa boloRowToObj: la tabla radio_messages es
- // grande y pedir '*' en cada b║squeda/refresh alentaba toda la MDT.
+ // grande y pedir '*' en cada búsqueda/refresh alentaba toda la MDT.
  const rows = await supaSelect('radio_messages', 'id,created_at,message,user_id,username', { type: `eq.${BOLO_STORE_TYPE}`, order: 'created_at.desc', limit: String(max || 100) }).catch(() => []);
  return (rows || []).map(boloRowToObj);
  }
@@ -4027,7 +4068,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  const sel = $(selId);
  if (!sel) return;
  const crimes = (window.HRP_CRIMES || {});
- sel.innerHTML = '<option value="">- Sin Codigo penal -</option>';
+ sel.innerHTML = '<option value="">- Sin código penal -</option>';
  const cats = {};
  Object.keys(crimes).forEach(k => { const c = crimes[k]; (cats[c.cat] = cats[c.cat] || []).push(k); });
  Object.keys(cats).sort().forEach(cat => {
@@ -4045,7 +4086,24 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (val) sel.value = val;
  }
 
+ function crimePreviewHtml(code) {
+ const c = code && (window.HRP_CRIMES || {})[code];
+ if (!c) return '';
+ const bits = [c.cat, c.prison ? c.prison + ' meses de prisión' : '', c.fine ? '$' + Number(c.fine).toLocaleString() : ''].filter(Boolean).join(' · ');
+ return `<div class="cp-title">⚖️ ${esc(code)} — ${esc(c.name)}</div>${bits ? `<div class="cp-meta">${esc(bits)}</div>` : ''}${c.desc ? `<div>${esc(c.desc)}</div>` : ''}`;
+ }
+
+ function updateBoloPenalPreview(selId, infoId) {
+ const sel = $(selId);
+ const box = $(infoId);
+ if (!sel || !box) return;
+ const html = crimePreviewHtml(sel.value);
+ box.innerHTML = html;
+ box.classList.toggle('show', !!html);
+ }
+
  function openBoloPanel() {
+ scrollTabletTop();
  const panel = $('bolo-panel');
  const content = $('mdt-content');
  if (!panel || !content) return;
@@ -4056,6 +4114,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  panel.style.display = 'block';
  populateBoloSelect('bolo-penal', '');
  populateBoloSelect('bolo-edit-penal', '');
+ updateBoloPenalPreview('bolo-penal', 'bolo-penal-info');
+ updateBoloPenalPreview('bolo-edit-penal', 'bolo-edit-penal-info');
  loadBolos(true);
  startBoloPolling();
  }
@@ -4096,7 +4156,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (last) last.textContent = 'Actualizado ' + new Date().toLocaleTimeString();
  } catch (_) {
  const last = $('bolo-last');
- if (last) last.textContent = 'Sin conexi│n';
+ if (last) last.textContent = 'Sin conexión';
  }
  }
 
@@ -4126,10 +4186,11 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (!list) return;
  const items = visibleBolos();
  if (items.length === 0) {
- list.innerHTML = '<div class="bolo-empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No hay BOLOs en esta vista.</p></div>';
+ const emptyHtml = '<div class="bolo-empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No hay BOLOs en esta vista.</p></div>';
+ if (list._lastHtml !== emptyHtml) { list._lastHtml = emptyHtml; list.innerHTML = emptyHtml; }
  return;
  }
- list.innerHTML = items.map(b => {
+ const html = items.map(b => {
  const prio = boloPriorityData(b.prioridad);
  const st = boloStatusData(b.estado);
  const [col, dept] = boloDeptColor(b.departamento);
@@ -4163,19 +4224,20 @@ OPERATIONS MODULES òÉòÉòÉ */
   <button class="btn btn-outline" onclick="editBoloPopup(${b.id})">✏️ Editar</button>
   ${canClose ? `<button class="btn btn-warning" onclick="closeBoloById(${b.id})">🛑 Cerrar</button>` : ''}
   <button class="btn btn-danger" style="font-size:11px;padding:6px 12px;" onclick="removeBoloById(${b.id})">🗑️ Eliminar</button>
-  ${b.estado === 'cerrado' ? '<button class="btn btn-bolo" onclick="reopenBoloById(' + b.id + ')">🔄 Reabrir</button>' : ''}
- </div>
- </div>`;
+   ${b.estado === 'cerrado' ? '<button class="btn btn-bolo" onclick="reopenBoloById(' + b.id + ')">🔄 Reabrir</button>' : ''}
+  </div>
+  </div>`;
  }).join('');
+ if (list._lastHtml !== html) { list._lastHtml = html; list.innerHTML = html; }
  }
 
- // öÇöÇ BOLO: search citizen (reuse citizen lookup) öÇöÇ
+ // ── BOLO: search citizen (reuse citizen lookup) ──
  async function boloSearchPerson() {
  const q = ($('bolo-search').value || '').trim();
  const r = $('bolo-search-result');
  if (!r) return;
  if (!q) { r.innerHTML = ''; return; }
- r.innerHTML = '<div style="padding:8px;color:var(--text-dim);font-size:12px;">öì Buscando...</div>';
+ r.innerHTML = '<div style="padding:8px;color:var(--text-dim);font-size:12px;">🔍 Buscando...</div>';
  try {
  const [avatarUrl, characters, records] = await Promise.all([
  fetchRobloxAvatar(q).catch(() => null),
@@ -4188,24 +4250,19 @@ OPERATIONS MODULES òÉòÉòÉ */
  const displayName = arrests[0]?.target_name || fines[0]?.target_name || charNames[0] || q;
  const robloxUser = arrests[0]?.target_discord || fines[0]?.target_discord || (characters[0] && (characters[0].roblox || characters[0].user_discord)) || q;
  const robloxId = (characters[0] && characters[0].roblox_id) || '';
- const profileChar = (characters || []).find(c => String(c.roblox || '').toLowerCase() === String(q).toLowerCase()) || (characters || [])[0] || null;
- const summary = charSummary(profileChar);
- r.innerHTML = `
- <div class="search-result found" style="border-radius:8px;margin-top:10px;">
- <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
- <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--accent-blue),#2563eb);flex-shrink:0;">
- ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" alt="">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:Rajdhani,sans-serif;font-weight:700;font-size:18px;color:#fff;">${esc(q.charAt(0).toUpperCase())}</div>`}
- </div>
- <div style="flex:1;min-width:150px;">
- <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:var(--text-primary);">${esc(displayName)}</div>
- <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Ä« ${esc(robloxUser)}</div>
- ${summary ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">${esc(summary)}</div>` : ''}
- </div>
- <button class="btn btn-bolo" onclick="pickBoloPerson('${esc(robloxUser)}','${esc(displayName)}','${esc(avatarUrl || '')}','${esc(robloxId)}')">Seleccionar</button>
- </div>
- </div>`;
+  if (!(characters || []).length && !(records || []).length && !avatarUrl) {
+  r.innerHTML = '<div class="search-result not-found" style="border-radius:8px;margin-top:10px;">No se encontró ningún ciudadano con ese nombre.</div>';
+  return;
+  }
+  r.innerHTML = `
+  <div class="search-result compact-result" style="margin-top:10px;">
+  <button type="button" class="search-hit" onclick="pickBoloPerson('${esc(robloxUser)}','${esc(displayName)}','${esc(avatarUrl || '')}','${esc(robloxId)}')">
+  <span>${esc(displayName)}</span>
+  <span class="search-hit-arrow">›</span>
+  </button>
+  </div>`;
  } catch (err) {
- r.innerHTML = '<div class="search-result not-found" style="border-radius:8px;margin-top:10px;">¥î Error: ' + (err.message || 'desconocido') + '</div>';
+ r.innerHTML = '<div class="search-result not-found" style="border-radius:8px;margin-top:10px;">❌ Error: ' + (err.message || 'desconocido') + '</div>';
  }
  }
 
@@ -4220,7 +4277,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  nav.innerHTML = avatarUrl ? `<img src="${avatarUrl}" alt="">` : ((displayName || '?').charAt(0).toUpperCase());
  }
  const nn = $('bolo-pick-name'); if (nn) nn.textContent = displayName || '-';
- const uu = $('bolo-pick-user'); if (uu) uu.textContent = 'Ä« ' + (robloxUser || '-');
+ const uu = $('bolo-pick-user'); if (uu) uu.textContent = '🎮 ' + (robloxUser || '-');
  }
 
  function clearBoloPick() {
@@ -4237,9 +4294,9 @@ OPERATIONS MODULES òÉòÉòÉ */
  async function saveBolo() {
  const msg = $('bolo-form-msg');
  if (msg) msg.textContent = '';
- if (!boloPick) { if (msg) msg.textContent = 'Üá╕Å Seleccioní un ciudadano antes de emitir el BOLO.'; return; }
+ if (!boloPick) { if (msg) msg.textContent = '⚠️ Seleccioná un ciudadano antes de emitir el BOLO.'; return; }
  const motivo = ($('bolo-motivo') ? $('bolo-motivo').value : '').trim();
- if (!motivo) { if (msg) msg.textContent = 'Üá╕Å Escribiun motivo detallado.'; return; }
+ if (!motivo) { if (msg) msg.textContent = '⚠️ Escribe un motivo detallado.'; return; }
  const penalCode = $('bolo-penal') ? $('bolo-penal').value : '';
  const penalName = penalCode && (window.HRP_CRIMES || {})[penalCode] ? (window.HRP_CRIMES)[penalCode].name : '';
  const prioridad = $('bolo-prio') ? $('bolo-prio').value : 'media';
@@ -4261,39 +4318,53 @@ OPERATIONS MODULES òÉòÉòÉ */
  };
  try {
  await supaInsert('radio_messages', { user_id: payload.oficial_id, username: payload.oficial_name, message: boloObjToMessage(payload), type: BOLO_STORE_TYPE });
- if (msg) msg.textContent = '£à BOLO emitido correctamente.';
+ if (msg) msg.textContent = '✅ BOLO emitido correctamente.';
  ($('bolo-motivo') && ($('bolo-motivo').value = ''));
  ($('bolo-penal') && ($('bolo-penal').value = ''));
  ($('bolo-prio') && ($('bolo-prio').value = 'media'));
+ updateBoloPenalPreview('bolo-penal', 'bolo-penal-info');
  clearBoloPick();
  loadBolos(true);
  loadHistoryBolos(true);
  } catch (err) {
- if (msg) msg.textContent = '¥î Error al guardar: ' + (err.message || 'desconocido');
+ if (msg) msg.textContent = '❌ Error al guardar: ' + (err.message || 'desconocido');
  }
  if (btn) btn.disabled = false;
  }
 
- // öÇöÇ BOLO: edit / close / delete / reopen öÇöÇ
+ // ── BOLO: edit / close / delete / reopen ──
  function editBoloPopup(id) {
  const b = boloCache.find(x => String(x.id) === String(id));
  if (!b) return;
  boloEditingId = id;
  populateBoloSelect('bolo-edit-penal', b.penal_code || '');
+ updateBoloPenalPreview('bolo-edit-penal', 'bolo-edit-penal-info');
  const m = $('bolo-edit-motivo'); if (m) m.value = b.motivo || '';
+ const cnt = $('bolo-edit-count'); if (cnt) cnt.textContent = (m ? m.value.length : 0) + '/500';
  const p = $('bolo-edit-prio'); if (p) p.value = b.prioridad || 'media';
  const modal = $('bolo-edit-modal');
- if (modal) modal.classList.add('active');
+ if (modal) {
+  modal.classList.add('active');
+  const box = modal.querySelector('.bolo-edit-box');
+  if (box) box.scrollTop = 0;
+ }
  }
  function closeBoloEdit() {
  const modal = $('bolo-edit-modal');
  if (modal) modal.classList.remove('active');
  boloEditingId = null;
  }
+ document.addEventListener('click', function (e) {
+ const modal = $('bolo-edit-modal');
+ if (modal && e.target === modal) closeBoloEdit();
+ });
+ document.addEventListener('keydown', function (e) {
+ if (e.key === 'Escape' && boloEditingId) closeBoloEdit();
+ });
  async function confirmEditBolo() {
  if (!boloEditingId) return;
  const motivo = ($('bolo-edit-motivo') ? $('bolo-edit-motivo').value : '').trim();
- if (!motivo) { showToast('Üá╕Å El motivo no puede quedar vac¡o', 'error'); return; }
+ if (!motivo) { showToast('⚠️ El motivo no puede quedar vacío', 'error'); return; }
  const penalCode = $('bolo-edit-penal') ? $('bolo-edit-penal').value : '';
  const penalName = penalCode && (window.HRP_CRIMES || {})[penalCode] ? (window.HRP_CRIMES)[penalCode].name : '';
  const prioridad = $('bolo-edit-prio') ? $('bolo-edit-prio').value : 'media';
@@ -4301,38 +4372,38 @@ OPERATIONS MODULES òÉòÉòÉ */
  const existing = boloCache.find(x => String(x.id) === String(boloEditingId)) || {};
  await boloUpdateMessage(boloEditingId, Object.assign({}, existing, { motivo, penal_code: penalCode, penal_name: penalName, prioridad, updated_at: new Date().toISOString() }));
  closeBoloEdit();
- showToast('£à BOLO actualizado');
+ showToast('✅ BOLO actualizado');
  loadBolos(true);
  loadHistoryBolos(true);
  } catch (err) {
- showToast('¥î Error al actualizar: ' + (err.message || 'desconocido'), 'error');
+ showToast('❌ Error al actualizar: ' + (err.message || 'desconocido'), 'error');
  }
  }
 
  async function closeBoloById(id) {
- if (!confirm('┐Cerrar este BOLO? Se mantendrí en el historial.')) return;
+ if (!confirm('¿Cerrar este BOLO? Se mantendrá en el historial.')) return;
  try {
  const b = boloCache.find(x => String(x.id) === String(id)) || {};
  await boloUpdateMessage(id, Object.assign({}, b, { estado: 'cerrado', closed_by: (userName || ''), closed_at: new Date().toISOString(), updated_at: new Date().toISOString() }));
- showToast('£à BOLO cerrado');
+ showToast('✅ BOLO cerrado');
  loadBolos(true);
  loadHistoryBolos(true);
  } catch (err) {
- showToast('¥î Error: ' + (err.message || 'desconocido'), 'error');
+ showToast('❌ Error: ' + (err.message || 'desconocido'), 'error');
  }
  }
 
  async function removeBoloById(id) {
- if (!confirm('┐Eliminar definitivamente este BOLO? Esta acci│n no se puede deshacer.')) return;
+ if (!confirm('¿Eliminar definitivamente este BOLO? Esta acción no se puede deshacer.')) return;
  try {
  await supaDelete('radio_messages', { id: `eq.${id}` });
  boloCache = boloCache.filter(x => String(x.id) !== String(id));
- showToast('æ╕Å BOLO eliminado');
+ showToast('🗑️ BOLO eliminado');
  renderBoloList();
  updateBoloCardBadge();
  loadHistoryBolos(true);
  } catch (err) {
- showToast('¥î Error: ' + (err.message || 'desconocido'), 'error');
+ showToast('❌ Error: ' + (err.message || 'desconocido'), 'error');
  loadBolos(true);
  }
  }
@@ -4341,15 +4412,15 @@ OPERATIONS MODULES òÉòÉòÉ */
  try {
  const b = boloCache.find(x => String(x.id) === String(id)) || {};
  await boloUpdateMessage(id, Object.assign({}, b, { estado: 'activo', closed_by: '', closed_at: null, updated_at: new Date().toISOString() }));
- showToast('ƒ│ BOLO reactivado');
+ showToast('🔁 BOLO reactivado');
  loadBolos(true);
  loadHistoryBolos(true);
  } catch (err) {
- showToast('¥î Error: ' + (err.message || 'desconocido'), 'error');
+ showToast('❌ Error: ' + (err.message || 'desconocido'), 'error');
  }
  }
 
- // öÇöÇ BOLO: profile "Estado BOLO" öÇöÇ
+ // ── BOLO: profile "Estado BOLO" ──
  async function loadProfileBolos(robloxUsername, discordIds) {
  const body = $('bolo-body');
  const countEl = $('bolo-count');
@@ -4390,7 +4461,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // öÇöÇ BOLO: history panel tab öÇöÇ
+ // ── BOLO: history panel tab ──
  async function loadHistoryBolos(force) {
  const list = $('history-bolo-list');
  const stats = $('history-bolo-stats');
@@ -4432,7 +4503,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  <div class="history-rec-reason" title="${esc(b.motivo || '')}">${prio.icon} ${esc((b.motivo || '').split(/[.;]/)[0] || b.motivo || '-')}</div>
  <div class="history-rec-meta">
  <span>👮 ${esc(b.oficial_name || '-')}</span>
- <span class="bolo-status ${st.cls}">Å ${st.label}</span>
+ <span class="bolo-status ${st.cls}">🎯 ${st.label}</span>
  </div>
  </div>
  <div class="history-rec-right">
@@ -4447,10 +4518,10 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ LLAMADAS 911 (mini-mapa) òÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉòÉ
+ // ═══════════════════ LLAMADAS 911 (mini-mapa) ═══════════════════
  // El juego manda las llamadas con X/Z y el motivo, pero SIN calle ni
- // postal. Para poder mostrarlas, buscamos al jugador vivo mís cercano
- // que s¡ tenga StreetName/PostalCode y lo usamos como referencia.
+ // postal. Para poder mostrarlas, buscamos al jugador vivo más cercano
+ // que sí tenga StreetName/PostalCode y lo usamos como referencia.
  let callsTimer = null;
  let callsCache = [];
  let callsPlayers = [];
@@ -4499,7 +4570,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  const lEl = $('calls-last'); if (lEl) lEl.textContent = new Date().toLocaleTimeString();
  renderCalls();
  } catch (_) {
- const lEl = $('calls-last'); if (lEl) lEl.textContent = 'Sin conexi│n';
+ const lEl = $('calls-last'); if (lEl) lEl.textContent = 'Sin conexión';
  }
  }
 
@@ -4507,13 +4578,14 @@ OPERATIONS MODULES òÉòÉòÉ */
  const grid = $('calls-grid');
  if (!grid) return;
  if (!callsCache.length) {
- grid.innerHTML = '<div class="calls-empty">' +
+ const emptyHtml = '<div class="calls-empty">' +
  '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
  '<p>No hay llamadas 911 activas en este momento.</p></div>';
+ if (grid._lastHtml !== emptyHtml) { grid._lastHtml = emptyHtml; grid.innerHTML = emptyHtml; }
  return;
  }
 
- grid.innerHTML = callsCache.map(c => {
+ const html = callsCache.map(c => {
  const id = c.CallNumber || c.CallId || c.id || '-';
  const reason = esc(c.Description || c.description || c.Reason || c.reason || 'Motivo no declarado');
  const caller = esc(c.Caller || 'Desconocido');
@@ -4553,12 +4625,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
  '<span>' + streetTxt + nearTag + '</span>' +
  '</div>' +
- '<div class="call-mini-meta"><span>Report│ ' + caller + '</span><span>' + esc(timeTxt) + '</span></div>' +
+ '<div class="call-mini-meta"><span>Reportó ' + caller + '</span><span>' + esc(timeTxt) + '</span></div>' +
  '</div>' +
  '</div>';
  }).join('');
+ if (grid._lastHtml !== html) { grid._lastHtml = html; grid.innerHTML = html; }
 
- // Los mini-mapas se dibujan cuando el canvas ya tiene tama▒o real.
+ // Los mini-mapas se dibujan cuando el canvas ya tiene tamaño real.
  requestAnimationFrame(function () {
  const R = window.HRP_MINIMAP_STATIC;
  if (!R) return;
@@ -4574,8 +4647,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  });
  }
 
- // La secci│n vive en la pantalla principal (bajo Consulta de Personas),
- // as¡ que se sondea sola desde init() y se corta al salir de la pígina.
+ // La sección vive en la pantalla principal (bajo Consulta de Personas),
+ // así que se sondea sola desde init() y se corta al salir de la página.
  function startCallsLive() {
  loadCalls();
  if (callsTimer) clearInterval(callsTimer);
@@ -4585,8 +4658,8 @@ OPERATIONS MODULES òÉòÉòÉ */
  if (callsTimer) { clearInterval(callsTimer); callsTimer = null; }
  }
 
- // öÇöÇ BODYCAM: activar / desactivar (emisor WebRTC) öÇöÇ
- // Al activar: pide la címara, arranca HRPBC.startServer y publica el
+ // ── BODYCAM: activar / desactivar (emisor WebRTC) ──
+ // Al activar: pide la cámara, arranca HRPBC.startServer y publica el
  // peerId en el turno activo para que solo el Dispatch lo encuentre.
  function setBodycamBtn(mode) {
  const btn = $('btn-bodycam');
@@ -4600,7 +4673,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  } else if (mode === 'starting') {
  btn.classList.remove('live');
  btn.disabled = true;
- btn.innerHTML = 'Activando bodycamÇª';
+ btn.innerHTML = 'Activando bodycam…';
  } else {
  btn.classList.remove('live');
  btn.disabled = !currentShift;
@@ -4645,7 +4718,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  unpublishBodycam();
  }
 
- // Si el navegador rechaza alg║n l¡mite (OverconstrainedError) volvemos a
+ // Si el navegador rechaza algún límite (OverconstrainedError) volvemos a
  // intentar sin las restricciones duras, para no quedarnos sin bodycam.
  async function captureFallback(fn, constraints) {
  try {
@@ -4666,7 +4739,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  }
  }
 
- // Baja frecuencia (10-15 FPS) y tope de resoluci│n: la idea es que la
+ // Baja frecuencia (10-15 FPS) y tope de resolución: la idea es que la
  // bodycam casi no mueva los FPS de Roblox en la PC del oficial.
  async function acquireBodycamStream() {
  const srcSel = $('bodycam-src');
@@ -4698,13 +4771,13 @@ OPERATIONS MODULES òÉòÉòÉ */
  });
  try { stream.getVideoTracks().forEach(t => { t.contentHint = 'detail'; }); } catch (_) {}
  } catch (err) {
- // Cancel│ el selector o la pantalla no se puede capturar åÆ címara.
+ // Canceló el selector o la pantalla no se puede capturar → cámara.
  if (err && err.name === 'NotAllowedError') throw err;
  stream = await cameraStream();
  }
  }
 
- // Ültimo intento de bajar los FPS de captura (no rompe si falla).
+ // Último intento de bajar los FPS de captura (no rompe si falla).
  try {
  await Promise.all(stream.getVideoTracks().map(t =>
  t.applyConstraints({ frameRate: { ideal: 10, max: 15 } })
@@ -4716,32 +4789,32 @@ OPERATIONS MODULES òÉòÉòÉ */
 
  async function handleBodycamToggle() {
  if (bodycamStarting) return;
- // Ya activa åÆ apagar
+ // Ya activa → apagar
  if (bodycamServer) {
  stopBodycamLocal();
- showToast('ô╣ Bodycam desactivada.');
+ showToast('📹 Bodycam desactivada.');
  return;
  }
  if (!currentShift) {
- showToast('Inicií un turno antes de activar la bodycam.', 'warn');
+ showToast('Iniciá un turno antes de activar la bodycam.', 'warn');
  return;
  }
  if (!window.HRPBC) {
- showToast('La librer¡a de bodycam no se carg│. Recargí la pígina.', 'error');
+ showToast('La librería de bodycam no se cargó. Recargá la página.', 'error');
  return;
  }
 
  bodycamStarting = true;
  setBodycamBtn('starting');
 
- // Espera (con reintento) a que la se▒alizaci│n est⌐ lista: antes de esto
- // el MDT directamente bloqueaba con "la librer¡a a║n no carg│".
+ // Espera (con reintento) a que la señalización esté lista: antes de esto
+ // el MDT directamente bloqueaba con "la librería aún no cargó".
  try {
  await window.HRPBC.ready(15000);
  } catch (_) {
  bodycamStarting = false;
  setBodycamBtn('off');
- showToast('No se pudo conectar con el servicio de bodycam. Reintentí en unos segundos.', 'error');
+ showToast('No se pudo conectar con el servicio de bodycam. Reintentá en unos segundos.', 'error');
  return;
  }
 
@@ -4753,7 +4826,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  const name = err && err.name ? err.name : '';
  showToast(
  name === 'NotAllowedError'
- ? 'Permit¡ el acceso a la pantalla/címara para activar la bodycam.'
+ ? 'Permití el acceso a la pantalla/cámara para activar la bodycam.'
  : 'No se pudo iniciar la captura: ' + (name || 'error desconocido'),
  'error'
  );
@@ -4768,12 +4841,12 @@ OPERATIONS MODULES òÉòÉòÉ */
  bodycamStarting = false;
  setBodycamBtn('live');
  publishBodycam(peerId);
- showToast('ô╣ Bodycam ACTIVA - el despacho ya puede verla en su panel.');
+ showToast('📹 Bodycam ACTIVA - el despacho ya puede verla en su panel.');
  },
  onError: function (msg) {
  bodycamStarting = false;
  stopBodycamLocal();
- showToast('Bodycam: ' + (msg || 'error de conexi│n'), 'error');
+ showToast('Bodycam: ' + (msg || 'error de conexión'), 'error');
  },
  onStop: function () {
  bodycamServer = null;
@@ -4809,7 +4882,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  window.closeBoloPanel = closeBoloPanel;
  window.setBoloFilter = setBoloFilter;
 
- // öÇöÇ Acceso Dispatch: se oculta la tarjeta salvo rol exacto öÇöÇ
+ // ── Acceso Dispatch: se oculta la tarjeta salvo rol exacto ──
  async function gateDispatchCard() {
  const card = document.querySelector('a.mod-card[href="dispatch.html"]');
  if (!card) return;
@@ -4834,7 +4907,7 @@ OPERATIONS MODULES òÉòÉòÉ */
  window.removeBoloById = removeBoloById;
  window.reopenBoloById = reopenBoloById;
 
- // öÇöÇ INIT öÇöÇ
+ // ── INIT ──
  async function init() {
  loadUser();
  session = typeof hrpGetSession === 'function' ? hrpGetSession() : null;
