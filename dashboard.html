@@ -1641,12 +1641,36 @@
         state.basePending = Number(w.pending) || 0;
         state.baseTs = Date.now();
         state.department = w.department || '';
-        state.rank = w.rank_key || '';
-        render();
-      } catch (_) {}
-    }
+         state.rank = w.rank_key || '';
+         
+         // ── SINCRONIZAR HORAS CON MDT ──
+         // Leer horas reales desde police_shift_sessions en lugar de calcular
+         try {
+           const activeSessions = await supaSelect('police_shift_sessions', 'total_seconds, status', {
+             discord_id: `eq.${userId}`,
+             status: 'eq.active',
+             limit: '1'
+           }).catch(() => []);
+           
+           if (Array.isArray(activeSessions) && activeSessions.length > 0) {
+             const session = activeSessions[0];
+             const totalSeconds = Number(session.total_seconds) || 0;
+             // Convertir segundos a formato de horas para visualización
+             const hrs = Math.floor(totalSeconds / 3600);
+             const mins = Math.floor((totalSeconds % 3600) / 60);
+             // Actualizar visual con horas reales del MDT
+             const hoursDisplay = $('hrp-pay-hours-display');
+             if (hoursDisplay) {
+               hoursDisplay.textContent = `${hrs}h ${mins}m Horas Trabajadas`;
+             }
+           }
+         } catch (_) {}
+         
+         render();
+       } catch (_) {}
+     }
 
-    // 1) RECLAMAR DINERO DE SERVICIO — sueldo por turno (horas x rango).
+     // 1) RECLAMAR DINERO DE SERVICIO — sueldo por turno (horas x rango).
     //    Tras cobrar, el pendiente se pone a 0 en el cliente ANTES de
     //    refrescar, para que el botón se deshabilite de inmediato y no
     //    se pueda volver a cobrar el mismo dinero.
