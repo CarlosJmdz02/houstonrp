@@ -4829,52 +4829,49 @@ async function loadShiftHistory() {
     shiftHistory = JSON.parse(stored);
   }
   
-  // Intentar cargar datos desde Supabase (último mes)
-  try {
-    const twoWeeksAgo = new Date();
-    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
-    const dateString = twoWeeksAgo.toISOString().split('T')[0];
-    
-    // Cargar shifts completados de las últimas 2 semanas
-    const recentShifts = await supaSelect('shifts', '*', { 
-      limit: '1000',
-      order: 'created_at.desc'
-    });
-    
-    if (recentShifts && Array.isArray(recentShifts)) {
-      for (const shift of recentShifts) {
-        if (shift.end_time) {
-          const shiftDate = new Date(shift.created_at);
-          const twoWeeksDate = new Date();
-          twoWeeksDate.setDate(twoWeeksDate.getDate() - 14);
-          
-          if (shiftDate >= twoWeeksDate) {
-            const officer = shift.officer_name || 'Desconocido';
-            const date = new Date(shift.created_at).toLocaleDateString('es-ES');
-            const startTime = shift.start_time || '00:00';
-            const endTime = shift.end_time || '00:00';
-            const duration = calculateDuration(startTime, endTime);
-            
-            // Evitar duplicados
-            if (!shiftHistory.find(s => s.officer === officer && s.date === date && s.startTime === startTime)) {
-              shiftHistory.unshift({
-                id: shift.id,
-                officer: officer,
-                date: date,
-                startTime: startTime,
-                endTime: endTime,
-                duration: duration,
-                status: 'Completado'
-              });
-            }
-          }
-        }
-      }
+   // Intentar cargar datos desde Supabase (últimas 2 semanas)
+   try {
+     const twoWeeksAgo = new Date();
+     twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+     const dateString = twoWeeksAgo.toISOString();
+     
+     // Cargar shifts completados de las últimas 2 semanas desde police_shift_sessions
+     const url = `https://qqgtroxrkccftlrpqwsk.supabase.co/rest/v1/police_shift_sessions?select=*&end_time=not.is.null&start_time=gte.${encodeURIComponent(dateString)}&order=start_time.desc&limit=1000`;
+     const resp = await fetch(url, {
+       headers: {
+         'apikey': 'sb_publishable_ZTcgdobN4BxLtxo59UUCuA_raeLls6H',
+         'Authorization': 'Bearer sb_publishable_ZTcgdobN4BxLtxo59UUCuA_raeLls6H'
+       }
+     });
+     
+     if (resp.ok) {
+       const recentShifts = await resp.json();
+       if (recentShifts && Array.isArray(recentShifts)) {
+         for (const shift of recentShifts) {
+           const officer = shift.officer_name || 'Desconocido';
+           const date = new Date(shift.start_time).toLocaleDateString('es-ES');
+           const startTime = new Date(shift.start_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+           const endTime = new Date(shift.end_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+           const duration = calculateDurationFromDates(shift.start_time, shift.end_time);
+           
+           // Evitar duplicados
+           if (!shiftHistory.find(s => s.officer === officer && s.date === date && s.startTime === startTime)) {
+             shiftHistory.unshift({
+               id: shift.id,
+               officer: officer,
+               date: date,
+               startTime: startTime,
+               endTime: endTime,
+               duration: duration,
+               status: 'Completado'
+             });
+           }
+         }
+       }
+     }
+    } catch (e) {
+      console.warn('[manages] registro de turnos:', e.message);
     }
-   } catch (e) {
-     // Tabla opcional - ignorar silenciosamente
-     // console.warn('shifts tabla no existe (opcional)');
-   }
   
   // Guardar en localStorage
   localStorage.setItem('shiftHistory', JSON.stringify(shiftHistory));
@@ -4898,22 +4895,32 @@ function saveShift(officerName, startTime, endTime) {
 }
 
 function calculateDuration(start, end) {
-  if (!start || !end) return '0h 0m';
-  
-  const [startH, startM] = start.split(':').map(Number);
-  const [endH, endM] = end.split(':').map(Number);
-  
-  let hours = endH - startH;
-  let mins = endM - startM;
-  
-  if (mins < 0) {
-    hours--;
-    mins += 60;
-  }
-  if (hours < 0) hours += 24;
-  
-  return `${hours}h ${mins}m`;
-}
+   if (!start || !end) return '0h 0m';
+   
+   const [startH, startM] = start.split(':').map(Number);
+   const [endH, endM] = end.split(':').map(Number);
+   
+   let hours = endH - startH;
+   let mins = endM - startM;
+   
+   if (mins < 0) {
+     hours--;
+     mins += 60;
+   }
+   if (hours < 0) hours += 24;
+   
+   return `${hours}h ${mins}m`;
+ }
+
+ function calculateDurationFromDates(startIso, endIso) {
+   if (!startIso || !endIso) return '0h 0m';
+   const start = new Date(startIso);
+   const end = new Date(endIso);
+   const diffMs = Math.max(0, end - start);
+   const hours = Math.floor(diffMs / (1000 * 60 * 60));
+   const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+   return `${hours}h ${mins}m`;
+ }
 
 function renderShiftHistory() {
   const tbody = document.getElementById('shiftHistoryTable');

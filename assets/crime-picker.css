@@ -1,0 +1,270 @@
+/* Crime Picker Modal Styles */
+#crime-picker-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+#crime-picker-modal.active {
+  display: flex;
+}
+
+.crime-picker-box {
+  background: #131d2f;
+  border: 1px solid #263552;
+  border-radius: 16px;
+  width: min(90vw, 900px);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.crime-picker-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid #263552;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.crime-picker-head h2 {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #e4e7ee;
+  margin: 0;
+}
+
+.crime-picker-close {
+  background: none;
+  border: none;
+  color: #8a93a7;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.crime-picker-close:hover {
+  color: #e4e7ee;
+}
+
+.crime-picker-cats {
+  padding: 16px 24px;
+  border-bottom: 1px solid #263552;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.cat-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #263552;
+  border-radius: 8px;
+  color: #8a93a7;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cat-btn:hover {
+  border-color: #3b6fb6;
+  color: #3b6fb6;
+}
+
+.cat-btn.active {
+  background: #3b6fb6;
+  border-color: #3b6fb6;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(59, 111, 182, 0.3);
+}
+
+#crime-picker-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crime-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: #17223a;
+  border: 1px solid #263552;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.crime-item:hover {
+  background: #1f304f;
+  border-color: #3b6fb6;
+}
+
+.crime-item.selected {
+  background: rgba(59, 111, 182, 0.15);
+  border-color: #3b6fb6;
+}
+
+.crime-left {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.crime-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #3b6fb6;
+  background: rgba(59, 111, 182, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.crime-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e4e7ee;
+  margin-bottom: 2px;
+}
+
+.crime-desc {
+  font-size: 11px;
+  color: #8a93a7;
+  line-height: 1.4;
+}
+
+.crime-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.arrest-badge {
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(229, 72, 80, 0.15);
+  color: #e54850;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.crime-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #3b6fb6;
+}
+
+.crime-picker-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #263552;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+#crime-picker-summary {
+  font-size: 12px;
+  color: #8a93a7;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.crime-picker-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.crime-picker-actions button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  text-transform: uppercase;
+}
+
+.crime-picker-actions .btn-cancel {
+  background: transparent;
+  border: 1px solid #263552;
+  color: #8a93a7;
+}
+
+.crime-picker-actions .btn-cancel:hover {
+  border-color: #3b6fb6;
+  color: #3b6fb6;
+}
+
+.crime-picker-actions .btn-confirm {
+  background: linear-gradient(160deg, #3b6fb6, #2a528b);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(59, 111, 182, 0.2);
+}
+
+.crime-picker-actions .btn-confirm:hover {
+  box-shadow: 0 0 24px rgba(59, 111, 182, 0.4);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .crime-picker-box {
+    width: 95vw;
+    max-height: 90vh;
+  }
+  
+  .crime-left {
+    flex-direction: column;
+  }
+  
+  .crime-picker-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  #crime-picker-summary {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .crime-picker-actions {
+    width: 100%;
+  }
+  
+  .crime-picker-actions button {
+    flex: 1;
+  }
+}

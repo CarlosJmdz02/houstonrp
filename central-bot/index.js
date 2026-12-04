@@ -4,17 +4,14 @@
 /* ════════════════════════════════════════════════════════════════
    HOUSTON HUB — CENTRAL / DISPATCH (voz)
    ────────────────────────────────────────────────────────────────
-   • Se queda SIEMPRE en el canal de voz "Law Enforcement"
-     (por defecto 1285846829522616375).
-   • Solo está activo cuando hay MÁS DE 2 personas conectadas
-     en ese canal de voz (sin contar bots).
-   • Lee el chat del canal de voz:
-       "1K-01 Muestrame en 10-8 en servicio"  → marca 10-8 en la web
-       "... para central"                     → responde por VOZ (TTS):
-                                                "10-4 te marco en 10-8 en servicio."
-       Sin turno activo                        → "10-2 no has iniciado tu turno"
-   • NO toca el proyecto de 911 emergencias.
+   • Sistema de RESPUESTA a "para central" DESACTIVADO.
+   • NO responde por voz ni por chat cuando le hablan a central.
+   • NO toca el proyecto de 911 emergencias (es otro bot).
    ════════════════════════════════════════════════════════════════ */
+
+// Central (respuestas a "para central" / códigos 10-x) está APAGADA.
+// El 911 es un bot aparte y no se modifica.
+const CENTRAL_RESPONSES_ENABLED = false;
 
 const fs = require('fs');
 const path = require('path');
@@ -291,6 +288,7 @@ async function reply(message, text, withVoice) {
 
 /** Núcleo: procesa un mensaje del canal central. */
 async function handleMessage(client, message) {
+  if (!CENTRAL_RESPONSES_ENABLED) return;
   if (!message || !message.author || message.author.bot) return;
   if (message.channelId !== CONFIG.channelVoiceId) return;
   if (!isCentralActive(client)) return; // gate: >2 personas en voz
@@ -394,15 +392,17 @@ function main() {
       return;
     }
 
-    ensureVoice(client);
+    if (CENTRAL_RESPONSES_ENABLED) {
+      ensureVoice(client);
+      // Red de seguridad: si el bot es expulsado de la voz, vuelve solo.
+      setInterval(() => ensureVoice(client), 30000);
+    } else {
+      console.log('[bot] ⏸ No entro a la voz del canal central (respuestas apagadas).');
+    }
 
-    // Red de seguridad: si el bot es expulsado de la voz, vuelve solo.
-    setInterval(() => ensureVoice(client), 30000);
-
-    // ── Carga el pipeline completo: VOZ (opus → whisper) + IA (Groq) ──
-    // Si falta cualquier cosa, seguimos con el manejo de texto simple de
-    // este archivo: el bot nunca queda mudo ni se rompe el arranque.
-    if (!CONFIG.dryRun) {
+    // Central (VOZ + chat + IA) DESACTIVADO: no se carga el pipeline
+    // de respuestas. El 911 sigue siendo un bot aparte.
+    if (!CONFIG.dryRun && CENTRAL_RESPONSES_ENABLED) {
       (async () => {
         try {
           const m = await import('./integration/central.js');
@@ -418,11 +418,15 @@ function main() {
           console.log('[bot] → sigo con el manejo de texto simple de index.js');
         }
       })();
+    } else if (!CONFIG.dryRun) {
+      console.log('[bot] ⏸ Central de respuestas DESACTIVADA (no responde "para central").');
     }
   };
   client.once('clientReady', onReady);
 
   client.on('messageCreate', (message) => {
+    // Central apagada: no contestamos nada.
+    if (!CENTRAL_RESPONSES_ENABLED) return;
     // integration/central.js ya está respondiendo (texto + voz + IA):
     // evitamos contestar DOS veces.
     if (CENTRAL_OK) return;
@@ -437,6 +441,7 @@ function main() {
   });
 
   client.on('voiceStateUpdate', (oldState, newState) => {
+    if (!CENTRAL_RESPONSES_ENABLED) return;
     const me = getGuild(client) && getGuild(client).members.me;
     if (!me) return;
     const left = oldState.id === me.id && oldState.channelId && !newState.channelId;

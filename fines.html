@@ -176,31 +176,10 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
         </div>
         <div class="grid2" style="margin-top:14px;">
           <div class="field">
-            <label>Categoría <span class="req">*</span></label>
-            <select id="fine-category" onchange="updateFineCrimes()">
-              <option value="">— Seleccione —</option>
-              <option>Homicidio</option>
-              <option>Contra la Justicia</option>
-              <option>Armas</option>
-              <option>Robo</option>
-              <option>Drogas</option>
-              <option>Tránsito</option>
-              <option>Terrorismo</option>
-              <option>Fraude</option>
-              <option>Otros</option>
-            </select>
+            <label>Códigos Penales <span class="req">*</span></label>
+            <button type="button" class="btn btn-primary" onclick="openCrimePicker(function(selected) { selectedFineCrimes = selected; updateFineCrimeList(); updateFineSummary(); }, selectedFineCrimes)" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
+            <span id="fine-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
           </div>
-          <div class="field">
-            <label>Delito <span class="req">*</span></label>
-<select id="fine-crime" onchange="updateFineCrimeInfo()">
-              <option value="">— Seleccione —</option>
-            </select>
-            <div class="crime-info" id="fine-crime-info"></div>
-          </div>
-        </div>
-        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="addFineCrime()" type="button" style="font-size:12px;">+ Añadir Delito</button>
-          <span id="fine-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
         </div>
         <div id="fine-crime-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
         <div class="field" style="margin-top:14px;">
@@ -226,9 +205,28 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 </main>
 
 <div class="toast" id="toast"><span id="toast-text"></span></div>
-
+<!-- Crime Picker Modal -->
+<div id="crime-picker-modal">
+  <div class="crime-picker-box">
+    <div class="crime-picker-head">
+      <h2>🗂️ Selector de Códigos Penales</h2>
+      <button class="crime-picker-close" onclick="closeCrimePicker()">✕</button>
+    </div>
+    <div class="crime-picker-cats" id="crime-picker-cats"></div>
+    <div id="crime-picker-list"></div>
+    <div class="crime-picker-footer">
+      <div id="crime-picker-summary">0/10 delitos</div>
+      <div class="crime-picker-actions">
+        <button type="button" class="btn-cancel" onclick="closeCrimePicker()">Cancelar</button>
+        <button type="button" class="btn-confirm" onclick="confirmCrimePicker()">Confirmar Selección</button>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="assets/crime-picker.css">
 <script src="assets/criminal-codes.js"></script>
 <script src="assets/auth.js"></script>
+<script src="assets/crime-picker.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
@@ -323,6 +321,7 @@ if (window.HRP_CRIMES) {
     if (shared && shared.desc) CRIMES[k].desc = shared.desc;
   });
 }
+initCrimePicker(CRIMES, 'fines', 10);
 const WEBHOOK_URL = 'https://discord.com/api/webhooks/1520733812001210458/85wg66oMWahaLU9MGc-p__ebvrqPv90-rXynmxTILUtbb1Yf-UuFu4Jyc0ENpSBmWVn-';
 
 function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}

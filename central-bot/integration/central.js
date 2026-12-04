@@ -75,6 +75,11 @@ function reloadOpus(reason) {
 import { pcm48kToWhisper16k } from './pcm.js';
 import { transcribe } from './transcriber.js';
 
+// ── Central de respuestas DESACTIVADA ──────────────────────────────
+// No responde a "para central" por voz ni por chat.
+// El sistema 911 es un bot aparte y NO se modifica aquí.
+const CENTRAL_RESPONSES_ENABLED = false;
+
 // ── Configuración ───────────────────────────────────────────────────
 const VOICE_CHANNEL_ID = process.env.CENTRAL_VOICE_CHANNEL_ID || '1285846829522616375';
 // Canales donde se derivan los pedidos (no se toca el proyecto de 911)
@@ -919,6 +924,9 @@ async function routeRequest(client, channelId, titulo, discordId, tag, text) {
  * Devuelve { ok, reply } para que el comando pueda informarle.
  */
 export async function centralFromText(client, { discordId, tag, text }) {
+  if (!CENTRAL_RESPONSES_ENABLED) {
+    return { ok: false, reply: '⏸ Central desactivada temporalmente. No respondo comandos.' };
+  }
   if (!text || !String(text).trim()) {
     return { ok: false, reply: '❌ Escribí algo. Ej: /central texto:10-8 o código 4.' };
   }
@@ -956,6 +964,7 @@ async function processCommand(client, {
   discordId, tag, text, channel, fromVoice, heardText,
   llmCode, llmCentral, llmReply, llmReq,
 }) {
+  if (!CENTRAL_RESPONSES_ENABLED) return false;
   const location = wantsLocation(text);
   const escena4 = esCodigo4(text);
   const disparos = esDisparos(text);
@@ -1203,6 +1212,7 @@ async function tryVoiceSwitch(client, text, channel, echo) {
 
 // ── Entrada por TEXTO (chat del canal de voz) ───────────────────────
 export async function handleMessage(client, message) {
+  if (!CENTRAL_RESPONSES_ENABLED) return;
   if (!message || !message.author || message.author.bot) return;
 
   const text = message.content || '';
@@ -1718,6 +1728,7 @@ async function llmInterpret(transcript) {
 }
 
 async function handleVoiceUtterance(client, userId, entry) {
+  if (!CENTRAL_RESPONSES_ENABLED) return;
   const audio = pcm48kToWhisper16k(entry.chunks);
   entry.chunks = null;                        // libera ~6 MB enseguida
   const secs = audio.length / 16000;
@@ -1904,8 +1915,94 @@ async function checkEmergencyCalls(client) {
   }
 }
 
+// ── Reporte de Horas 24h ────────────────────────────────────────────
+async function sendDailyHoursReport(client) {
+  try {
+    const webhookUrl = process.env.HOURS_WEBHOOK_URL || 'https://discord.com/api/webhooks/1578190293067374789/PLACEHOLDER';
+    if (!webhookUrl || webhookUrl.includes('PLACEHOLDER')) {
+      console.log('[central] ⏭ webhook de horas no configurado (HOURS_WEBHOOK_URL)');
+      return;
+    }
+
+    // Obtener datos de Supabase: últimas 24h de turnos
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const startTime = yesterday.toISOString().split('T')[0];
+
+    console.log('[central] 📊 generando reporte de horas...');
+
+    // Query Supabase para police_shift_sessions (últimas 24h)
+    const { supabaseUrl, supabaseKey } = process.env;
+    const headers = {
+      'apikey': supabaseKey || 'sb_publishable_ZTcgdobN4BxLtxo59UUCuA_raeLls6H',
+      'Authorization': 'Bearer ' + (supabaseKey || 'sb_publishable_ZTcgdobN4BxLtxo59UUCuA_raeLls6H'),
+      'Content-Type': 'application/json',
+    };
+
+    const url = (supabaseUrl || 'https://qqgtroxrkccftlrpqwsk.supabase.co')
+      .replace(/\/$/, '') + `/rest/v1/police_shift_sessions?select=*&start_time=gte.${yesterday.toISOString()}`;
+
+    const resp = await fetch(url, { headers });
+    if (!resp.ok) {
+      console.warn('[central] ⚠ no se pudo obtener turnos de Supabase:', resp.status);
+      return;
+    }
+
+    const shifts = await resp.json();
+    if (!shifts.length) {
+      console.log('[central] ℹ sin turnos en las últimas 24h');
+      return;
+    }
+
+    // Agrupar por oficial y sumar horas
+    const horasPorOficial = {};
+    for (const shift of shifts) {
+      const name = shift.officer_name || 'Unknown';
+      const start = new Date(shift.start_time);
+      const end = shift.end_time ? new Date(shift.end_time) : new Date();
+      const hours = (end - start) / (1000 * 60 * 60);
+      horasPorOficial[name] = (horasPorOficial[name] || 0) + hours;
+    }
+
+    // Generar embed para Discord
+    const embed = {
+      title: '📊 Reporte de Horas — Últimas 24h',
+      description: `Generado: ${new Date().toLocaleString('es-ES')}`,
+      color: 0x3b6fb6,
+      fields: Object.entries(horasPorOficial)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 20)
+        .map(([name, hours]) => ({
+          name: name,
+          value: `\`${hours.toFixed(2)} horas\``,
+          inline: true,
+        })),
+      footer: { text: `Total: ${Object.values(horasPorOficial).reduce((a, b) => a + b, 0).toFixed(2)} horas` },
+    };
+
+    // Enviar a webhook
+    const webhookResp = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ embeds: [embed] }),
+    });
+
+    if (webhookResp.ok) {
+      console.log('[central] ✅ reporte de horas enviado a Discord');
+    } else {
+      console.warn('[central] ⚠ webhook respondió:', webhookResp.status);
+    }
+  } catch (e) {
+    console.warn('[central] ❌ error en reporte de horas:', e.message);
+  }
+}
+
 // ── Arranque ────────────────────────────────────────────────────────
 export function initCentral(client) {
+  if (!CENTRAL_RESPONSES_ENABLED) {
+    console.log('[central] ⏸ Central de respuestas DESACTIVADA — no me conecto a la voz ni respondo.');
+    return;
+  }
   readyClient = client;
   const guild = guildOf(client);
   console.log(`[central] 📡 Canal de voz ${VOICE_CHANNEL_ID} | activo si hay más de ${MIN_PEOPLE} humanos ` +
@@ -1945,6 +2042,21 @@ export function initCentral(client) {
     checkEmergencyCalls(client).catch(e => console.warn('[central] 911:', e.message));
     checkMuteByShifts(client).catch(e => console.warn('[central] 10-80:', e.message));
   }, 5000);
+
+  // Reporte de horas cada 24h (a las 23:50 cada día)
+  const scheduleHourlyReport = () => {
+    const now = new Date();
+    const target = new Date(now);
+    target.setHours(23, 50, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 1);
+    const msUntilTarget = target - now;
+    console.log(`[central] ⏰ próximo reporte de horas: ${target.toLocaleString('es-ES')}`);
+    setTimeout(() => {
+      sendDailyHoursReport(client).catch(e => console.warn('[central] reporte:', e.message));
+      setInterval(() => sendDailyHoursReport(client).catch(e => console.warn('[central] reporte:', e.message)), 24 * 60 * 60 * 1000);
+    }, msUntilTarget);
+  };
+  scheduleHourlyReport();
 
   let lastCount = null;
   client.on('voiceStateUpdate', () => {

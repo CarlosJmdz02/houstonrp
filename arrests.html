@@ -205,31 +205,10 @@
             <input id="arrest-roblox" type="text" placeholder="Username de Roblox" required>
           </div>
           <div class="field">
-            <label>Categoría <span class="req">*</span></label>
-            <select id="arrest-category">
-              <option value="">— Seleccione —</option>
-              <option value="Homicidio">Homicidio</option>
-              <option value="Contra la Justicia">Contra la Justicia</option>
-              <option value="Armas">Armas</option>
-              <option value="Robo">Robo</option>
-              <option value="Drogas">Drogas</option>
-              <option value="Tránsito">Tránsito</option>
-              <option value="Terrorismo">Terrorismo</option>
-              <option value="Fraude">Fraude</option>
-              <option value="Otros">Otros</option>
-            </select>
+            <label>Códigos Penales <span class="req">*</span></label>
+            <button type="button" class="btn btn-primary" onclick="openCrimePicker(function(selected) { selectedArrestCrimes = selected; updateArrestCrimeList(); updateArrestSummary(); }, selectedArrestCrimes)" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
+            <span id="arrest-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
           </div>
-          <div class="field">
-            <label>Delito <span class="req">*</span></label>
-            <select id="arrest-crime" onchange="updateArrestCrimeInfo()">
-              <option value="">— Seleccione categoría primero —</option>
-            </select>
-            <div class="crime-info" id="arrest-crime-info"></div>
-          </div>
-        </div>
-        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="addArrestCrime()" type="button" style="font-size:12px;">+ Añadir Delito</button>
-          <span id="arrest-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
         </div>
         <div id="arrest-crime-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
         <div class="field" style="margin-top:14px;">
@@ -253,7 +232,27 @@
   </div>
 </main>
 <div class="toast" id="toast"><span id="toast-text"></span></div>
+<!-- Crime Picker Modal -->
+<div id="crime-picker-modal">
+  <div class="crime-picker-box">
+    <div class="crime-picker-head">
+      <h2>🗂️ Selector de Códigos Penales</h2>
+      <button class="crime-picker-close" onclick="closeCrimePicker()">✕</button>
+    </div>
+    <div class="crime-picker-cats" id="crime-picker-cats"></div>
+    <div id="crime-picker-list"></div>
+    <div class="crime-picker-footer">
+      <div id="crime-picker-summary">0/10 delitos</div>
+      <div class="crime-picker-actions">
+        <button type="button" class="btn-cancel" onclick="closeCrimePicker()">Cancelar</button>
+        <button type="button" class="btn-confirm" onclick="confirmCrimePicker()">Confirmar Selección</button>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="assets/crime-picker.css">
 <script src="assets/criminal-codes.js"></script>
+<script src="assets/crime-picker.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
@@ -347,6 +346,7 @@
       if (shared && shared.desc) CRIMES[k].desc = shared.desc;
     });
   }
+  initCrimePicker(CRIMES, 'arrests', 10);
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP';
   function populateCrimeSelect() {
     const cat = $('arrest-category').value;
