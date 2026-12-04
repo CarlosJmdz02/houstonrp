@@ -1073,4 +1073,25 @@ ALTER TABLE admin_requests ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "admin_requests_all" ON admin_requests FOR ALL USING (true) WITH CHECK (true);
 
+-- ============================================================
+-- MARKETPLACE: PROPERTIES (Casas, Tiendas, etc.)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS properties (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  property_id INT NOT NULL,
+  owner_discord_id TEXT NOT NULL,
+  price_paid INT NOT NULL DEFAULT 0,
+  type TEXT NOT NULL DEFAULT 'house' CHECK (type IN ('house', 'business', 'vehicle')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(property_id, owner_discord_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_properties_owner ON properties(owner_discord_id);
+CREATE INDEX IF NOT EXISTS idx_properties_property_id ON properties(property_id);
+CREATE INDEX IF NOT EXISTS idx_properties_type ON properties(type);
+
+ALTER TABLE properties ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "properties_all" ON properties FOR ALL USING (true) WITH CHECK (true);
+
 notify pgrst, 'reload schema';
