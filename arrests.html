@@ -327,7 +327,7 @@
       if (shared && shared.desc) CRIMES[k].desc = shared.desc;
     });
   }
-  initCrimePicker(CRIMES, 'arrests', 10);
+  // initCrimePicker removido - se inicializa al abrir el modal
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP';
   function populateCrimeSelect() {
     const cat = $('arrest-category').value;
@@ -356,21 +356,86 @@
 
    const selectedArrestCrimes = [];
 
-   // ── CRIME PICKER HANDLER ──
-   function openArrestCrimePicker() {
-     window.selectedCrimes = window.selectedCrimes || {};
-     window.selectedCrimes.arrests = selectedArrestCrimes;
-     initCrimePicker(CRIMES, 'arrests', 10);
-     openCrimePicker('arrests');
-   }
+    // ── MODAL DE CÓDIGOS PENALES ──
+    function openCrimePickerModal() {
+      const overlay = document.createElement('div');
+      overlay.id = 'crime-picker-modal';
+      overlay.className = 'modal-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(6,10,20,.8);display:flex;align-items:center;justify-content:center;z-index:2000;';
+      
+      const categories = {};
+      for (const [code, crime] of Object.entries(CRIMES)) {
+        const cat = crime.category || 'Otros';
+        if (!categories[cat]) categories[cat] = [];
+        categories[cat].push({ code, ...crime });
+      }
+      
+      let html = `
+        <div class="modal-box" style="max-width:600px;max-height:80vh;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2 style="font-size:20px;font-weight:700;">📋 Selector de Códigos Penales</h2>
+            <button onclick="document.getElementById('crime-picker-modal').remove()" style="background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:24px;">×</button>
+          </div>
+      `;
+      
+      for (const [cat, crimes] of Object.entries(categories)) {
+        html += `<div style="margin-bottom:20px;">
+          <div style="font-weight:600;color:var(--accent-cyan);margin-bottom:10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;">${cat}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">`;
+        
+        crimes.forEach(c => {
+          const isSelected = selectedArrestCrimes.includes(c.code);
+          html += `<div style="padding:10px 12px;border:1px solid ${isSelected ? 'var(--accent-blue)' : 'var(--border)'};border-radius:6px;background:${isSelected ? 'rgba(59,111,182,0.1)' : 'transparent'};cursor:pointer;transition:all 0.2s;" onclick="toggleArrestCrime('${c.code}'); this.parentElement.parentElement.parentElement.parentElement.querySelectorAll('[onclick*=toggleArrestCrime]').forEach(b => { b.style.borderColor = selectedArrestCrimes.includes(b.onclick.toString().match(/'([^']+)'/)[1]) ? 'var(--accent-blue)' : 'var(--border)'; b.style.background = selectedArrestCrimes.includes(b.onclick.toString().match(/'([^']+)'/)[1]) ? 'rgba(59,111,182,0.1)' : 'transparent'; });">
+            <div style="font-size:11px;font-family:JetBrains Mono,monospace;color:var(--accent-cyan);font-weight:600;">${c.code}</div>
+            <div style="font-size:12px;color:var(--text-primary);">${c.name}</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Multa: <strong style="color:var(--accent-gold);">$${c.fine.toLocaleString()}</strong> | Cárcel: <strong>${c.prison}m</strong></div>
+          </div>`;
+        });
+        html += '</div></div>';
+      }
+      
+      html += `
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:10px;">
+          <button onclick="document.getElementById('crime-picker-modal').remove()" class="btn btn-secondary" style="flex:1;">Cancelar</button>
+          <button onclick="closeCrimePickerModal()" class="btn btn-primary" style="flex:1;">Confirmar</button>
+        </div>
+      </div>`;
+      
+      overlay.innerHTML = html;
+      document.body.appendChild(overlay);
+    }
 
-   function updateArrestCrimes() {
-     window.selectedCrimes = window.selectedCrimes || {};
-     selectedArrestCrimes.length = 0;
-     (window.selectedCrimes.arrests || []).forEach(c => selectedArrestCrimes.push(c));
-     updateArrestCrimeList();
-     updateArrestSummary();
-   }
+    function toggleArrestCrime(code) {
+      const idx = selectedArrestCrimes.indexOf(code);
+      if (idx !== -1) {
+        selectedArrestCrimes.splice(idx, 1);
+      } else {
+        if (selectedArrestCrimes.length >= 10) {
+          showToast('Máximo 10 delitos por arresto', 'warn');
+          return;
+        }
+        selectedArrestCrimes.push(code);
+      }
+      updateArrestCrimeList();
+      updateArrestSummary();
+    }
+
+    function closeCrimePickerModal() {
+      const modal = document.getElementById('crime-picker-modal');
+      if (modal) modal.remove();
+      updateArrestCrimeList();
+      updateArrestSummary();
+    }
+
+    // ── CRIME PICKER HANDLER ──
+    function openArrestCrimePicker() {
+      openCrimePickerModal();
+    }
+
+    function updateArrestCrimes() {
+      updateArrestCrimeList();
+      updateArrestSummary();
+    }
 
   function addArrestCrime() {
     const code = $('arrest-crime').value;
