@@ -2073,10 +2073,14 @@
  let presenceInterval = null;
  let presenceFailCount = 0;
  let presenceTeamFailCount = 0;
- let _over10hTriggered = false;
- let _autoEndRunning = false;
- let panicInterval = null;
- let processedPanics = new Set();
+  let _over10hTriggered = false;
+  let _autoEndRunning = false;
+  let panicInterval = null;
+  let processedPanics = new Set();
+
+  // ── ANTI-FARMEO: Verificación de heartbeat en servidor ──
+  let serverHeartbeatVerifier = null; // setInterval para verificar heartbeat cada 60s
+  const HEARTBEAT_TIMEOUT = 2 * 60 * 1000; // 2 minutos sin heartbeat = fraude
 
  // ── BODYCAM (emisor) ──
  let bodycamServer = null; // { peerId, stop() } de HRPBC.startServer
@@ -2598,12 +2602,13 @@ audioSalidaDepto.preload = 'auto';
  }
  }
 
- // ── PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) ──
- function startPresencePolling() {
- stopPresencePolling();
- presenceFailCount = 0;
- presenceTeamFailCount = 0;
- presenceInterval = setInterval(async () => {
+  // ── PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) ──
+  function startPresencePolling() {
+  stopPresencePolling();
+  presenceFailCount = 0;
+  presenceTeamFailCount = 0;
+  startServerHeartbeatVerifier(); // Iniciar verificador de anti-farmeo
+  presenceInterval = setInterval(async () => {
  if (!currentShift) { stopPresencePolling(); return; }
  if (!robloxId) {
  try { await getRobloxId(); } catch (_) {}
@@ -2636,12 +2641,13 @@ audioSalidaDepto.preload = 'auto';
  }, 5000);
  }
 
- function stopPresencePolling() {
- if (presenceInterval) {
- clearInterval(presenceInterval);
- presenceInterval = null;
- }
- }
+  function stopPresencePolling() {
+  if (presenceInterval) {
+  clearInterval(presenceInterval);
+  presenceInterval = null;
+  }
+  stopServerHeartbeatVerifier(); // Detener verificador de anti-farmeo
+  }
 
  // ── AUTO-FIN DE TURNO (corte limpio con horas correctas) ──
  async function _autoEndShift(finalStatus, reason) {
@@ -2689,16 +2695,106 @@ audioSalidaDepto.preload = 'auto';
  _autoEndShift('completed', '🚪 Saliste de ER:LC (o cambiaste de dispositivo). El turno se cerró automáticamente.');
  }
 
-  function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
-  playSound(audioSalidaDepto);
-  // Mensaje TTS personalizado
-  setTimeout(function() {
-    speakMessage('Te saliste del departamento, ingresa nuevamente para iniciar turno.');
-  }, 300);
-  _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
+   function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
+   playSound(audioSalidaDepto);
+   // Mensaje TTS personalizado
+   setTimeout(function() {
+     speakMessage('Te saliste del departamento, ingresa nuevamente para iniciar turno.');
+   }, 300);
+   _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
+   }
+
+  // ── ANTI-FARMEO: Verificación de heartbeat en servidor (cada 60 segundos) ──
+  async function verifyOfficerInServer() {
+  if (!currentShift || !userId) return;
+  
+  try {
+    // Obtener la sesión de turno activa
+    const sessions = await supaSelect('police_shift_sessions', '*', {
+      id: `eq.${currentShift.id}`,
+      status: `eq.active`
+    }).catch(() => []);
+
+    if (!sessions || sessions.length === 0) {
+      console.warn('[Anti-Farmeo] No se encontró sesión activa. Finalizando turno.');
+      _autoEndShift('fraud_detected', '❌ Sesión de turno no encontrada. Turno finalizado.');
+      return;
+    }
+
+    const session = sessions[0];
+    const lastHeartbeat = session.last_heartbeat ? new Date(session.last_heartbeat).getTime() : null;
+    const now = Date.now();
+
+    // Si no hay heartbeat o es muy antiguo, es fraude
+    if (!lastHeartbeat || (now - lastHeartbeat) > HEARTBEAT_TIMEOUT) {
+      console.warn('[Anti-Farmeo] Heartbeat expirado. Último latido hace:', 
+        lastHeartbeat ? Math.floor((now - lastHeartbeat) / 1000) + 's' : 'nunca');
+      
+      // Marcar como fraude
+      try {
+        await supaUpdate('police_shift_sessions', {
+          status: 'fraud_detected',
+          verified_in_server: false,
+          fraud_detected: true,
+          end_time: new Date().toISOString(),
+          total_seconds: 0 // No contar horas fraudulentas
+        }, { id: `eq.${currentShift.id}` });
+      } catch (err) {
+        console.error('[Anti-Farmeo] Error actualizando sesión fraudulenta:', err);
+      }
+
+      // Registrar en log de Supabase
+      try {
+        await supaInsert('police_fraud_logs', {
+          discord_id: userId,
+          shift_session_id: currentShift.id,
+          reason: 'Heartbeat expirado - no estaba en servidor',
+          detected_at: new Date().toISOString(),
+          last_heartbeat: lastHeartbeat ? new Date(lastHeartbeat).toISOString() : null
+        });
+      } catch (err) {
+        console.error('[Anti-Farmeo] Error registrando fraude en log:', err);
+      }
+
+      // Finalizar turno sin horas
+      currentShift = null;
+      shiftStartTime = null;
+      breakStartTime = null;
+      breakAccumulated = 0;
+      clearLocalState();
+      stopPresencePolling();
+      stopTimer();
+      if (bodycamServer) stopBodycamLocal();
+      renderState();
+      loadAccumulatedHours();
+      showToast('⚠️ FRAUDE DETECTADO: No estabas en el servidor. Turno cancelado sin horas guardadas.', 'error');
+      return;
+    }
+
+    // Heartbeat válido
+    console.log('[Anti-Farmeo] Verificación OK - Heartbeat hace:', Math.floor((now - lastHeartbeat) / 1000) + 's');
+  } catch (err) {
+    console.error('[Anti-Farmeo] Error en verificación de servidor:', err);
+  }
   }
 
- function setLoading(btnId, loading, text) {
+  // ── INICIAR VERIFICADOR DE ANTI-FARMEO ──
+  function startServerHeartbeatVerifier() {
+  stopServerHeartbeatVerifier();
+  serverHeartbeatVerifier = setInterval(() => {
+    verifyOfficerInServer();
+  }, 60000); // Verificar cada 60 segundos
+  }
+
+  // ── DETENER VERIFICADOR DE ANTI-FARMEO ──
+  function stopServerHeartbeatVerifier() {
+  if (serverHeartbeatVerifier) {
+    clearInterval(serverHeartbeatVerifier);
+    serverHeartbeatVerifier = null;
+  }
+  }
+
+  function setLoading(btnId, loading, text) {
  const btn = $(btnId);
  if (!btn) return;
  if (loading) {
