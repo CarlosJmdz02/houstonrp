@@ -205,28 +205,9 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 </main>
 
 <div class="toast" id="toast"><span id="toast-text"></span></div>
-<!-- Crime Picker Modal -->
-<div id="crime-picker-modal">
-  <div class="crime-picker-box">
-    <div class="crime-picker-head">
-      <h2>🗂️ Selector de Códigos Penales</h2>
-      <button class="crime-picker-close" onclick="closeCrimePicker()">✕</button>
-    </div>
-    <div class="crime-picker-cats" id="crime-picker-cats"></div>
-    <div id="crime-picker-list"></div>
-    <div class="crime-picker-footer">
-      <div id="crime-picker-summary">0/10 delitos</div>
-      <div class="crime-picker-actions">
-        <button type="button" class="btn-cancel" onclick="closeCrimePicker()">Cancelar</button>
-        <button type="button" class="btn-confirm" onclick="confirmCrimePicker()">Confirmar Selección</button>
-      </div>
-    </div>
-  </div>
-</div>
-<link rel="stylesheet" href="assets/crime-picker.css">
 <script src="assets/criminal-codes.js"></script>
-<script src="assets/auth.js"></script>
 <script src="assets/crime-picker.js"></script>
+<script src="assets/auth.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
@@ -339,35 +320,18 @@ const selectedFineCrimes = [];
 
 // ── CRIME PICKER HANDLER ──
 function openFineCrimePicker() {
-  const callback = function(selected) {
-    selectedFineCrimes.length = 0;
-    selectedFineCrimes.push(...selected);
-    updateFineCrimeList();
-    updateFineSummary();
-  };
-  openCrimePicker(callback, selectedFineCrimes);
+  window.selectedCrimes = window.selectedCrimes || {};
+  window.selectedCrimes.fines = selectedFineCrimes;
+  initCrimePicker(CRIMES, 'fines', 10);
+  openCrimePicker('fines');
 }
 
-function updateFineCrimeInfo(){
-  const box=$('fine-crime-info');
-  const sel=$('fine-crime');
-  if(!box||!sel)return;
-  const code=sel.value;
-  const c=code&&CRIMES[code];
-  if(!c){box.innerHTML='';box.classList.remove('show');return}
-  const bits=[c.cat,c.prison?c.prison+' meses de prisión':'',c.fine?'$'+c.fine.toLocaleString():''].filter(Boolean).join(' · ');
-  box.innerHTML=`<div class="ci-title">⚖️ ${code} — ${esc(c.name)}</div><div class="ci-meta">${esc(bits)}</div>${c.desc?`<div>${esc(c.desc)}</div>`:''}`;
-  box.classList.add('show');
-}
-
-function updateFineCrimes(){
-  const cat=$('fine-category').value;
-  const sel=$('fine-crime');sel.innerHTML='<option value="">— Seleccione —</option>';
-  if(!cat)return;
-  const crimes=Object.entries(CRIMES).filter(([,c])=>c.cat===cat);
-  crimes.forEach(([code,c])=>{const o=document.createElement('option');o.value=code;o.textContent=`${code} — ${c.name} ($${c.fine.toLocaleString()})`;sel.appendChild(o)});
+function updateFines() {
+  window.selectedCrimes = window.selectedCrimes || {};
+  selectedFineCrimes.length = 0;
+  (window.selectedCrimes.fines || []).forEach(c => selectedFineCrimes.push(c));
+  updateFineCrimeList();
   updateFineSummary();
-  updateFineCrimeInfo();
 }
 
 function updateFineSummary(){

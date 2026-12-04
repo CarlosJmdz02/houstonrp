@@ -1,172 +1,383 @@
-// Crime Picker Modal - Selector de códigos penales tipo tableta
-// VERSIÓN 2: Completamente refactorizada y robusta
+// Crime Picker Modal - Reutilizable para Fines y Arrests
+// Uso: initCrimePicker(CRIMES, 'fines', 10)
 
-let crimePickerState = {
-  crimes: {},
-  selected: [],
-  maxItems: 999, // Sin límite práctico
-  onConfirm: null,
-  type: 'fines',
-  currentCategory: 'ALL'
-};
-
-function initCrimePicker(crimesObj, type = 'fines', maxItems = 999) {
-  crimePickerState.crimes = crimesObj || {};
-  crimePickerState.type = type;
-  crimePickerState.maxItems = maxItems;
-  crimePickerState.selected = [];
-  crimePickerState.currentCategory = 'ALL';
-}
-
-function openCrimePicker(onConfirm, currentSelected = []) {
-  if (!onConfirm || typeof onConfirm !== 'function') {
-    console.error('openCrimePicker: callback no es una función', onConfirm);
-    return;
+function initCrimePicker(crimesObj, pageType, maxSelection = 10) {
+  window.selectedCrimes = window.selectedCrimes || {};
+  window.selectedCrimes[pageType] = [];
+  window.currentCrimeFilter = 'todos';
+  
+  // Crear modal HTML
+  const modalHtml = `
+    <div id="crime-picker-modal-${pageType}" class="crime-picker-modal">
+      <div class="crime-picker-overlay" onclick="closeCrimePicker('${pageType}')"></div>
+      <div class="crime-picker-container">
+        <div class="crime-picker-header">
+          <h2>Seleccionar Código Penal</h2>
+          <button class="crime-picker-close" onclick="closeCrimePicker('${pageType}')">✕</button>
+        </div>
+        
+        <div class="crime-picker-categories">
+          <button class="crime-cat-btn active" onclick="filterCrimes('${pageType}', 'todos')">Todas</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Homicidio')">Homicidio</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Contra la Justicia')">Justicia</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Armas')">Armas</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Robo')">Robo</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Drogas')">Drogas</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Tránsito')">Tránsito</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Fraude')">Fraude</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Terrorismo')">Terrorismo</button>
+          <button class="crime-cat-btn" onclick="filterCrimes('${pageType}', 'Otros')">Otros</button>
+        </div>
+        
+        <div class="crime-picker-search">
+          <input type="text" id="crime-search-${pageType}" placeholder="🔍 Buscar por código..." class="crime-search-input" onkeyup="filterCrimes('${pageType}', null)">
+        </div>
+        
+        <div class="crime-picker-list" id="crime-list-${pageType}">
+          <!-- Generado dinámicamente -->
+        </div>
+        
+        <div class="crime-picker-footer">
+          <span class="crime-count">Seleccionados: <strong id="crime-count-${pageType}">0</strong>/${maxSelection}</span>
+          <button class="btn btn-primary" onclick="closeCrimePicker('${pageType}')">Listo</button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Inyectar modal en el body
+  if (!document.getElementById(`crime-picker-modal-${pageType}`)) {
+    const div = document.createElement('div');
+    div.innerHTML = modalHtml;
+    document.body.appendChild(div.firstElementChild);
   }
   
-  crimePickerState.selected = Array.isArray(currentSelected) ? [...currentSelected] : [];
-  crimePickerState.onConfirm = onConfirm;
-  crimePickerState.currentCategory = 'ALL';
-  
-  const modal = document.getElementById('crime-picker-modal');
-  if (!modal) {
-    console.error('Crime picker modal not found');
-    return;
-  }
-  
-  renderCrimePicker();
-  modal.classList.add('active');
-  modal.style.display = 'flex';
+  // Renderizar lista de crímenes
+  renderCrimeList(pageType, crimesObj);
 }
 
-function closeCrimePicker() {
-  const modal = document.getElementById('crime-picker-modal');
-  if (modal) {
-    modal.classList.remove('active');
-    modal.style.display = 'none';
+function openCrimePicker(pageType) {
+  const modal = document.getElementById(`crime-picker-modal-${pageType}`);
+  if (modal) modal.classList.add('active');
+}
+
+function closeCrimePicker(pageType) {
+  const modal = document.getElementById(`crime-picker-modal-${pageType}`);
+  if (modal) modal.classList.remove('active');
+  updateCrimeDisplay(pageType);
+  
+  // Llamar a funciones de actualización específicas de la página
+  if (pageType === 'fines' && typeof updateFines === 'function') {
+    updateFines();
+    if (typeof renderFineCrimeList === 'function') renderFineCrimeList();
+  } else if (pageType === 'arrests' && typeof updateArrestCrimes === 'function') {
+    updateArrestCrimes();
+    if (typeof renderArrestCrimeList === 'function') renderArrestCrimeList();
   }
 }
 
-function renderCrimePicker() {
-  const categories = [...new Set(Object.values(crimePickerState.crimes).map(c => c.cat || 'Sin categoría'))].sort();
+function filterCrimes(pageType, category) {
+  window.currentCrimeFilter = category || 'todos';
   
-  const catButtons = document.getElementById('crime-picker-cats');
-  if (catButtons) {
-    catButtons.innerHTML = `
-      <button type="button" class="cat-btn ${crimePickerState.currentCategory === 'ALL' ? 'active' : ''}" onclick="filterCrimesByCategory('ALL')">Todos</button>
-      ${categories.map(cat => `
-        <button type="button" class="cat-btn ${crimePickerState.currentCategory === cat ? 'active' : ''}" onclick="filterCrimesByCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>
-      `).join('')}
-    `;
+  // Si es búsqueda, actualizar desde input
+  if (!category) {
+    const searchInput = document.getElementById(`crime-search-${pageType}`);
+    if (searchInput && searchInput.value) {
+      renderCrimeList(pageType, window.allCrimesData[pageType], searchInput.value);
+      return;
+    }
   }
   
-  filterCrimesByCategory(crimePickerState.currentCategory);
-  updateCrimePickerSummary();
-}
-
-function filterCrimesByCategory(cat) {
-  crimePickerState.currentCategory = cat;
-  
-  // Marcar el botón activo
-  document.querySelectorAll('.cat-btn').forEach(b => {
-    b.classList.remove('active');
+  // Actualizar botones de categoría
+  document.querySelectorAll(`#crime-picker-modal-${pageType} .crime-cat-btn`).forEach(btn => {
+    btn.classList.remove('active');
   });
-  const activeBtn = document.querySelector(`.cat-btn[onclick*="'${cat}'"]`) || 
-                     document.querySelector(`.cat-btn[onclick="filterCrimesByCategory('${cat}')"]`);
-  if (activeBtn) activeBtn.classList.add('active');
-  else if (cat === 'ALL') document.querySelector('.cat-btn')?.classList.add('active');
   
-  const list = document.getElementById('crime-picker-list');
+  // Encontrar y activar el botón clicado
+  const buttons = document.querySelectorAll(`#crime-picker-modal-${pageType} .crime-cat-btn`);
+  buttons.forEach(btn => {
+    if (btn.textContent.includes(category === 'todos' ? 'Todas' : category)) {
+      btn.classList.add('active');
+    }
+  });
+  
+  renderCrimeList(pageType, window.allCrimesData[pageType]);
+}
+
+function renderCrimeList(pageType, crimesObj, searchTerm = '') {
+  window.allCrimesData = window.allCrimesData || {};
+  window.allCrimesData[pageType] = crimesObj;
+  
+  const list = document.getElementById(`crime-list-${pageType}`);
   if (!list) return;
   
-  let filtered = Object.entries(crimePickerState.crimes);
-  if (cat !== 'ALL') {
-    filtered = filtered.filter(([_, c]) => (c.cat || 'Sin categoría') === cat);
-  }
+  let html = '';
+  const filter = window.currentCrimeFilter || 'todos';
   
-  if (filtered.length === 0) {
-    list.innerHTML = '<div style="padding:20px;text-align:center;color:#8a93a7;">Sin delitos en esta categoría</div>';
-    return;
-  }
-  
-  list.innerHTML = filtered.map(([code, c]) => {
-    const isSelected = crimePickerState.selected.includes(code);
-    const isArrestable = c.prison > 0;
-    return `
-      <div class="crime-item ${isSelected ? 'selected' : ''}" data-code="${code}" onclick="toggleCrimeSelect('${code}')">
-        <div class="crime-left">
+  Object.entries(crimesObj).forEach(([code, crime]) => {
+    // Filtrar por categoría
+    if (filter !== 'todos' && crime.cat !== filter) return;
+    
+    // Filtrar por búsqueda
+    if (searchTerm && !code.includes(searchTerm.toUpperCase()) && !crime.name.toLowerCase().includes(searchTerm.toLowerCase())) return;
+    
+    const isArrestable = crime.prison > 0 ? '🚨 Arrestable' : '⚠️ Solo multa';
+    const isSelected = window.selectedCrimes[pageType]?.includes(code);
+    const selectedClass = isSelected ? 'selected' : '';
+    
+    html += `
+      <div class="crime-item ${selectedClass}" onclick="toggleCrime('${pageType}', '${code}', 10)">
+        <div class="crime-item-left">
           <div class="crime-code">${code}</div>
-          <div>
-            <div class="crime-name">${c.name || 'Sin nombre'}</div>
-            ${c.desc ? `<div class="crime-desc">${c.desc}</div>` : ''}
+          <div class="crime-info">
+            <div class="crime-name">${crime.name}</div>
+            <div class="crime-desc">${crime.desc || crime.cat}</div>
+            <div class="crime-penalty">
+              ${crime.prison > 0 ? `<span class="penalty-prison">🔒 ${crime.prison}m</span>` : ''}
+              ${crime.fine > 0 ? `<span class="penalty-fine">💵 $${crime.fine.toLocaleString()}</span>` : ''}
+              <span class="penalty-type">${isArrestable}</span>
+            </div>
           </div>
         </div>
-        <div class="crime-right">
-          ${isArrestable ? `<span class="arrest-badge">🚨 Arrestable</span>` : ''}
-          <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation()">
+        <div class="crime-item-checkbox">
+          ${isSelected ? '✓' : ''}
         </div>
       </div>
     `;
-  }).join('');
-}
-
-function toggleCrimeSelect(code) {
-  const idx = crimePickerState.selected.indexOf(code);
-  if (idx > -1) {
-    crimePickerState.selected.splice(idx, 1);
-  } else {
-    crimePickerState.selected.push(code);
-  }
-  
-  // Actualizar UI sin re-renderizar toda la lista
-  const item = document.querySelector(`[data-code="${code}"]`);
-  if (item) {
-    item.classList.toggle('selected');
-    const checkbox = item.querySelector('input[type="checkbox"]');
-    if (checkbox) checkbox.checked = !checkbox.checked;
-  }
-  
-  updateCrimePickerSummary();
-}
-
-function updateCrimePickerSummary() {
-  const summary = document.getElementById('crime-picker-summary');
-  if (summary) {
-    const total = crimePickerState.selected.reduce((s, code) => s + (crimePickerState.crimes[code]?.fine || 0), 0);
-    summary.textContent = `${crimePickerState.selected.length} delitos seleccionados • Total: $${total.toLocaleString()}`;
-  }
-}
-
-function confirmCrimePicker() {
-  console.log('[crime-picker] confirmCrimePicker() ejecutándose', {
-    selected: crimePickerState.selected,
-    onConfirm: typeof crimePickerState.onConfirm
   });
   
-  if (!crimePickerState.onConfirm || typeof crimePickerState.onConfirm !== 'function') {
-    console.error('[crime-picker] onConfirm no es función:', crimePickerState.onConfirm);
-    alert('Error: callback no definido');
-    return;
+  list.innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--text-dim);">No se encontraron delitos</div>';
+}
+
+function toggleCrime(pageType, code, maxSelection) {
+  if (!window.selectedCrimes[pageType]) {
+    window.selectedCrimes[pageType] = [];
   }
   
-  try {
-    crimePickerState.onConfirm([...crimePickerState.selected]);
-    console.log('[crime-picker] callback ejecutado exitosamente');
-    closeCrimePicker();
-  } catch (e) {
-    console.error('[crime-picker] error en callback:', e);
-    alert('Error al confirmar: ' + e.message);
+  const idx = window.selectedCrimes[pageType].indexOf(code);
+  if (idx > -1) {
+    window.selectedCrimes[pageType].splice(idx, 1);
+  } else {
+    if (window.selectedCrimes[pageType].length < maxSelection) {
+      window.selectedCrimes[pageType].push(code);
+    } else {
+      showToast(`⚠️ Máximo ${maxSelection} delitos permitidos`, true);
+      return;
+    }
+  }
+  
+  renderCrimeList(pageType, window.allCrimesData[pageType]);
+  updateCrimeCount(pageType, maxSelection);
+}
+
+function updateCrimeCount(pageType, maxSelection) {
+  const countEl = document.getElementById(`crime-count-${pageType}`);
+  if (countEl) {
+    countEl.textContent = window.selectedCrimes[pageType]?.length || 0;
   }
 }
 
-// Permitir cerrar con ESC
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeCrimePicker();
-});
+function updateCrimeDisplay(pageType) {
+  // Esta función debe ser personalizada por cada página
+  if (pageType === 'fines') {
+    selectedFineCrimes.length = 0;
+    window.selectedCrimes.fines.forEach(c => selectedFineCrimes.push(c));
+    updateFines?.();
+  } else if (pageType === 'arrests') {
+    selectedArrestCrimes.length = 0;
+    window.selectedCrimes.arrests.forEach(c => selectedArrestCrimes.push(c));
+    updateArrestCrimes?.();
+  }
+}
 
-// Cerrar al hacer click fuera del modal
-document.addEventListener('click', function(e) {
-  const modal = document.getElementById('crime-picker-modal');
-  if (!modal) return;
-  if (e.target === modal) closeCrimePicker();
-});
+// CSS para el modal (inyectar si no existe)
+function injectCrimePickerStyles() {
+  if (document.getElementById('crime-picker-styles')) return;
+  
+  const style = document.createElement('style');
+  style.id = 'crime-picker-styles';
+  style.textContent = `
+    .crime-picker-modal {
+      display: none;
+      position: fixed; inset: 0; z-index: 500;
+    }
+    
+    .crime-picker-modal.active {
+      display: flex;
+    }
+    
+    .crime-picker-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+    
+    .crime-picker-container {
+      position: relative; z-index: 1;
+      margin: auto; width: 95vw; max-width: 900px;
+      height: 85vh; max-height: 800px;
+      background: var(--bg-panel, #131d2f);
+      border: 1px solid var(--border, #263552);
+      border-radius: 16px;
+      display: flex; flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    
+    .crime-picker-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 24px; border-bottom: 1px solid var(--border, #263552);
+      flex-shrink: 0;
+    }
+    
+    .crime-picker-header h2 {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 20px;
+      color: var(--text-primary, #e4e7ee); margin: 0;
+    }
+    
+    .crime-picker-close {
+      width: 32px; height: 32px; border: none; background: transparent;
+      color: var(--text-secondary, #8a93a7); font-size: 20px; cursor: pointer;
+      border-radius: 6px; transition: all 0.2s;
+    }
+    
+    .crime-picker-close:hover {
+      background: rgba(255,255,255,0.1); color: var(--text-primary, #e4e7ee);
+    }
+    
+    .crime-picker-categories {
+      display: flex; gap: 8px; padding: 12px 24px; overflow-x: auto;
+      border-bottom: 1px solid var(--border, #263552);
+      flex-shrink: 0;
+    }
+    
+    .crime-cat-btn {
+      padding: 8px 14px; border: 1px solid var(--border, #263552);
+      background: var(--bg-card, #17223a); color: var(--text-secondary, #8a93a7);
+      border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      font-family: 'Rajdhani', sans-serif;
+    }
+    
+    .crime-cat-btn:hover {
+      background: var(--bg-hover, #1f304f); border-color: var(--accent-cyan, #3b6fb6);
+    }
+    
+    .crime-cat-btn.active {
+      background: var(--accent-cyan, #3b6fb6); color: white; border-color: var(--accent-cyan, #3b6fb6);
+    }
+    
+    .crime-picker-search {
+      padding: 12px 24px; flex-shrink: 0;
+    }
+    
+    .crime-search-input {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border, #263552);
+      background: var(--bg-card, #17223a); color: var(--text-primary, #e4e7ee);
+      border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif;
+      outline: none; transition: all 0.2s;
+    }
+    
+    .crime-search-input:focus {
+      border-color: var(--accent-cyan, #3b6fb6); box-shadow: 0 0 0 3px rgba(59,111,182,0.12);
+    }
+    
+    .crime-picker-list {
+      flex: 1; overflow-y: auto; padding: 12px 24px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    
+    .crime-item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 12px 14px; background: var(--bg-card, #17223a);
+      border: 1px solid var(--border, #263552); border-radius: 8px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    
+    .crime-item:hover {
+      background: var(--bg-hover, #1f304f); border-color: var(--accent-cyan, #3b6fb6);
+    }
+    
+    .crime-item.selected {
+      background: rgba(59,111,182,0.2); border-color: var(--accent-cyan, #3b6fb6);
+    }
+    
+    .crime-item-left {
+      flex: 1; min-width: 0;
+    }
+    
+    .crime-code {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--accent-cyan, #3b6fb6); font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .crime-name {
+      font-size: 13px; color: var(--text-primary, #e4e7ee); font-weight: 600;
+      margin-bottom: 2px;
+    }
+    
+    .crime-desc {
+      font-size: 11px; color: var(--text-dim, #4c5a72);
+      margin-bottom: 6px; line-height: 1.3;
+    }
+    
+    .crime-penalty {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    
+    .penalty-prison, .penalty-fine, .penalty-type {
+      font-size: 10px; padding: 2px 6px; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .penalty-prison {
+      background: rgba(74,204,143,0.15); color: #4acf8f;
+    }
+    
+    .penalty-fine {
+      background: rgba(230,168,104,0.15); color: #e6a868;
+    }
+    
+    .penalty-type {
+      background: rgba(229,72,80,0.15); color: #e54850;
+    }
+    
+    .crime-item-checkbox {
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      background: rgba(59,111,182,0.1); border: 1px solid var(--accent-cyan, #3b6fb6);
+      border-radius: 6px; color: var(--accent-cyan, #3b6fb6); font-weight: 700;
+      flex-shrink: 0;
+    }
+    
+    .crime-picker-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px; border-top: 1px solid var(--border, #263552);
+      flex-shrink: 0;
+    }
+    
+    .crime-count {
+      font-size: 13px; color: var(--text-secondary, #8a93a7);
+    }
+    
+    .crime-picker-footer .btn {
+      padding: 10px 20px; font-size: 12px;
+    }
+    
+    @media (max-width: 768px) {
+      .crime-picker-container {
+        width: 98vw; height: 90vh;
+      }
+      .crime-picker-categories {
+        flex-wrap: wrap;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// Inyectar estilos al cargar
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', injectCrimePickerStyles);
+} else {
+  injectCrimePickerStyles();
+}

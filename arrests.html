@@ -232,25 +232,6 @@
   </div>
 </main>
 <div class="toast" id="toast"><span id="toast-text"></span></div>
-<!-- Crime Picker Modal -->
-<div id="crime-picker-modal">
-  <div class="crime-picker-box">
-    <div class="crime-picker-head">
-      <h2>🗂️ Selector de Códigos Penales</h2>
-      <button class="crime-picker-close" onclick="closeCrimePicker()">✕</button>
-    </div>
-    <div class="crime-picker-cats" id="crime-picker-cats"></div>
-    <div id="crime-picker-list"></div>
-    <div class="crime-picker-footer">
-      <div id="crime-picker-summary">0/10 delitos</div>
-      <div class="crime-picker-actions">
-        <button type="button" class="btn-cancel" onclick="closeCrimePicker()">Cancelar</button>
-        <button type="button" class="btn-confirm" onclick="confirmCrimePicker()">Confirmar Selección</button>
-      </div>
-    </div>
-  </div>
-</div>
-<link rel="stylesheet" href="assets/crime-picker.css">
 <script src="assets/criminal-codes.js"></script>
 <script src="assets/crime-picker.js"></script>
 <script>
@@ -373,23 +354,23 @@
     box.classList.add('show');
   }
 
-  const selectedArrestCrimes = [];
+   const selectedArrestCrimes = [];
 
-  // ── CRIME PICKER HANDLER ──
-  function openArrestCrimePicker() {
-    const callback = function(selected) {
-      selectedArrestCrimes.length = 0;
-      selectedArrestCrimes.push(...selected);
-      updateArrestCrimeList();
-      updateArrestSummary();
-    };
-    openCrimePicker(callback, selectedArrestCrimes);
-  }
+   // ── CRIME PICKER HANDLER ──
+   function openArrestCrimePicker() {
+     window.selectedCrimes = window.selectedCrimes || {};
+     window.selectedCrimes.arrests = selectedArrestCrimes;
+     initCrimePicker(CRIMES, 'arrests', 10);
+     openCrimePicker('arrests');
+   }
 
-  function updateArrestCrimes() {
-    populateCrimeSelect();
-    $('arrest-summary').classList.add('hidden');
-  }
+   function updateArrestCrimes() {
+     window.selectedCrimes = window.selectedCrimes || {};
+     selectedArrestCrimes.length = 0;
+     (window.selectedCrimes.arrests || []).forEach(c => selectedArrestCrimes.push(c));
+     updateArrestCrimeList();
+     updateArrestSummary();
+   }
 
   function addArrestCrime() {
     const code = $('arrest-crime').value;
