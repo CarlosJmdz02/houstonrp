@@ -1110,10 +1110,10 @@
      <h2 style="color: var(--text-primary); margin-bottom: 20px; font-family: 'Rajdhani', sans-serif; font-size: 28px;">📊 HISTORIAL DE OFICIAL</h2>
      
      <!-- SEARCH -->
-     <div style="margin-bottom: 20px; display: flex; gap: 10px;">
-       <input type="text" id="historialSearch" placeholder="🔍 Buscar oficial..." style="flex:1; padding:12px; background:#1a1a1a; border:1px solid #333; border-radius:8px; color:#fff; font-size:14px;">
-       <button class="btn" onclick="searchHistorialOficial()" style="padding:12px 24px; background:#3b6fb6; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Buscar</button>
-     </div>
+      <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+        <input type="text" id="historialSearch" placeholder="🔍 Buscar por discord_id (ej: CarlosJndz002)..." style="flex:1; padding:12px; background:#1a1a1a; border:1px solid #333; border-radius:8px; color:#fff; font-size:14px;">
+        <button class="btn" onclick="searchHistorialOficial()" style="padding:12px 24px; background:#3b6fb6; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Buscar</button>
+      </div>
      
      <!-- STATS -->
        <div id="historialStats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; display: none;">
@@ -5119,7 +5119,7 @@ async function openHistorialOficial(discordId, displayName) {
 async function searchHistorialOficial() {
   const searchTerm = document.getElementById('historialSearch').value.trim();
   if (!searchTerm) {
-    alert('Ingresa el nombre del oficial');
+    alert('Ingresa el discord_id del oficial (ej: CarlosJndz002)');
     return;
   }
 
@@ -5131,38 +5131,61 @@ async function searchHistorialOficial() {
       return;
     }
 
-    // Buscar oficial en characters por nombres/apellidos/roblox
-    let chars = [];
+    // 1. Buscar oficial exacto en police_members por discord_id (case-insensitive)
+    console.log('[historial] Buscando oficial con discord_id:', searchTerm);
+    let officers = [];
     try {
-      chars = await supaSelect('characters', 'nombres,apellidos,roblox,user_discord', {
-        limit: '500'
+      // Intentar búsqueda exacta primero (case-sensitive)
+      officers = await supaSelect('police_members', 'discord_id,username', {
+        discord_id: `eq.${searchTerm}`,
+        limit: '1'
       });
+      
+      // Si no encuentra, cargar todos y buscar case-insensitive
+      if (!officers || officers.length === 0) {
+        const allOfficers = await supaSelect('police_members', 'discord_id,username', {
+          limit: '1000'
+        }) || [];
+        const searchLower = searchTerm.toLowerCase();
+        const matches = allOfficers.filter(o => 
+          (o.discord_id || '').toLowerCase() === searchLower
+        );
+        if (matches.length > 0) {
+          officers = matches;
+        }
+      }
     } catch (e) {
-      console.warn('[historial] Error en supaSelect:', e);
-      alert('Error al acceder a la base de datos: ' + e.message);
+      console.warn('[historial] Error buscando en police_members:', e);
+      // Intentar búsqueda alternativa en characters
+      try {
+        const chars = await supaSelect('characters', '*', { limit: '500' });
+        if (chars && Array.isArray(chars)) {
+          const searchLower = searchTerm.toLowerCase();
+          const charMatches = chars.filter(c => 
+            (c.user_discord || '').toLowerCase() === searchLower
+          );
+          if (charMatches.length > 0) {
+            officers = charMatches.map(c => ({
+              discord_id: c.user_discord,
+              username: `${c.nombres || ''} ${c.apellidos || ''}`.trim()
+            }));
+          }
+        }
+      } catch (e2) {
+        console.warn('[historial] Error en búsqueda alternativa:', e2);
+      }
+    }
+
+    if (!officers || !Array.isArray(officers) || officers.length === 0) {
+      alert('Oficial no encontrado. Verifica el discord_id (ej: CarlosJndz002) e intenta de nuevo.');
       return;
     }
 
-    if (!chars || !Array.isArray(chars) || chars.length === 0) {
-      alert('No se encontraron oficiales en la base de datos');
-      return;
-    }
-
-    // Filtrar localmente por coincidencia
-    const searchLower = searchTerm.toLowerCase();
-    const matches = chars.filter(c => {
-      const fullName = `${c.nombres || ''} ${c.apellidos || ''}`.toLowerCase();
-      return fullName.includes(searchLower) || (c.roblox || '').toLowerCase().includes(searchLower);
-    });
-
-    if (matches.length === 0) {
-      alert('Oficial no encontrado. Verifica el nombre e intenta de nuevo.');
-      return;
-    }
-
+    const officer = officers[0];
     currentHistorialOfficer = {
-      ...matches[0],
-      display_name: `${matches[0].nombres || ''} ${matches[0].apellidos || ''}`.trim()
+      discord_id: officer.discord_id,
+      display_name: officer.discord_id,  // Mostrar discord_id como identificador
+      username: officer.username
     };
     console.log('[historial] Oficial encontrado:', currentHistorialOfficer);
     await loadHistorialData(currentHistorialOfficer);
@@ -5173,7 +5196,7 @@ async function searchHistorialOficial() {
 }
 
 async function loadHistorialData(officer) {
-  if (!officer) return;
+  if (!officer || !officer.discord_id) return;
 
   const statsContainer = document.getElementById('historialStats');
   const detailsContainer = document.getElementById('historialDetails');
@@ -5184,67 +5207,61 @@ async function loadHistorialData(officer) {
   detailsTabs.style.display = 'block';
 
   try {
-    const officerName = officer.display_name || officer.roblox || 'Oficial';
-    console.log('[historial] Cargando datos para:', officerName);
+    const officerId = officer.discord_id;
+    const displayName = `Oficial: ${officer.display_name}`;
+    console.log('[historial] Cargando datos para:', displayName);
     
-    // Cargar TODOS los registros de police_records
+    // 1. Cargar registros de police_records filtrando por officer_discord
     let allRecords = [];
     try {
-      allRecords = await supaSelect('police_records', '*', { limit: '1000' }) || [];
+      allRecords = await supaSelect('police_records', '*', { 
+        officer_discord: `eq.${officerId}`,
+        limit: '1000' 
+      }) || [];
     } catch (e) {
       console.warn('[historial] No se pudo cargar police_records:', e.message);
       allRecords = [];
     }
 
-    // Cargar BOLOs de radio_messages (type='bolo')
+    // 2. Cargar BOLOs activos filtrando por oficial_id
     let bolos = [];
     try {
-      const boloRes = await supaSelect('radio_messages', '*', { type: `eq.bolo`, limit: '500' }) || [];
-      bolos = boloRes.filter(b => 
-        (b.target_name || b.roblox_user || '').toLowerCase().includes(officerName.toLowerCase()) ||
-        (b.oficial_name || '').toLowerCase().includes(officerName.toLowerCase())
-      );
+      bolos = await supaSelect('bolos', '*', { 
+        oficial_id: `eq.${officerId}`,
+        estado: `eq.activo`,
+        limit: '500' 
+      }) || [];
     } catch (e) {
       console.warn('[historial] No se pudo cargar BOLOs:', e.message);
+      bolos = [];
     }
 
-    // Cargar dinero del personaje desde characters (balance/cash/bank)
+    // 3. Cargar dinero desde economy table
     let balance = 0;
     try {
-      const chars = await supaSelect('characters', 'balance,wallet,bank,cash,money', { roblox: `eq.${officerName}`, limit: '1' }) || [];
-      if (chars && chars[0]) {
-        const c = chars[0];
-        balance = c.balance || c.wallet || c.bank || c.cash || c.money || 0;
+      const econ = await supaSelect('economy', 'balance', { 
+        discord_id: `eq.${officerId}`,
+        limit: '1' 
+      }) || [];
+      if (econ && econ[0]) {
+        balance = econ[0].balance || 0;
       }
     } catch (e) {
-      console.warn('[historial] No se pudo cargar dinero:', e.message);
+      console.warn('[historial] No se pudo cargar dinero desde economy:', e.message);
     }
 
-    console.log('[historial] Total de registros cargados:', allRecords.length, '| BOLOs:', bolos.length, '| Balance:', balance);
+    console.log('[historial] Total de registros cargados:', allRecords.length, '| BOLOs activos:', bolos.length, '| Balance:', balance);
 
-    // Filtrar por nombre del oficial (case insensitive)
-    const officerNameLower = officerName.toLowerCase();
-    const fines = allRecords.filter(r => 
-      r.type === 'fine' && 
-      (r.officer_name || '').toLowerCase().includes(officerNameLower)
-    );
-    const arrests = allRecords.filter(r => 
-      r.type === 'arrest' && 
-      (r.officer_name || '').toLowerCase().includes(officerNameLower)
-    );
-    const warnings = allRecords.filter(r => 
-      r.type === 'warning' && 
-      (r.officer_name || '').toLowerCase().includes(officerNameLower)
-    );
-    const incidents = allRecords.filter(r => 
-      r.type === 'incident' && 
-      (r.officer_name || '').toLowerCase().includes(officerNameLower)
-    );
+    // Filtrar por tipo de registro
+    const fines = allRecords.filter(r => r.type === 'fine');
+    const arrests = allRecords.filter(r => r.type === 'arrest');
+    const warnings = allRecords.filter(r => r.type === 'warning');
+    const incidents = allRecords.filter(r => r.type === 'incident');
 
     console.log('[historial] Resultados:', { fines: fines.length, arrests: arrests.length, warnings: warnings.length, incidents: incidents.length, bolos: bolos.length });
 
-    // Actualizar stats
-    document.getElementById('historialOfficerName').textContent = officerName;
+    // Actualizar stats con nombre real del oficial
+    document.getElementById('historialOfficerName').textContent = displayName;
     document.getElementById('historialFineCount').textContent = fines.length;
     document.getElementById('historialArrestCount').textContent = arrests.length;
     document.getElementById('historialBoloCount').textContent = bolos.length;
@@ -5391,6 +5408,16 @@ function switchHistorialDetail(detail) {
 document.addEventListener('DOMContentLoaded', function() {
   loadData();
   loadShiftHistory();
+  
+  // Agregar listener para Enter en historialSearch
+  const historialSearchInput = document.getElementById('historialSearch');
+  if (historialSearchInput) {
+    historialSearchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        searchHistorialOficial();
+      }
+    });
+  }
 });
 setInterval(loadActiveShifts, 10000);
 setInterval(loadRequests, 15000);
