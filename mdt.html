@@ -1908,6 +1908,78 @@
  <div id="warning-msg" style="font-size:12.5px;margin-top:10px;min-height:16px;color:#e54850;"></div>
  </div>
 </div>
+
+<!-- Modal: Historial Completo -->
+<div id="history-modal" style="display:none;position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;overflow-y:auto;backdrop-filter:blur(4px);">
+  <div style="width:100%;max-width:900px;background:#1a1a1a;border:1px solid #263552;border-radius:14px;padding:0;box-shadow:0 24px 60px rgba(0,0,0,.8);display:flex;flex-direction:column;max-height:85vh;overflow:hidden;">
+    <!-- Header -->
+    <div style="padding:20px 24px;border-bottom:1px solid #263552;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <div>
+        <div style="font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700;color:#38bdf8;margin-bottom:4px;">📊 Historial Completo</div>
+        <div id="history-modal-name" style="font-size:12px;color:#8a93a7;"></div>
+      </div>
+      <button onclick="closeHistoryModal()" style="background:none;border:none;color:#8a93a7;font-size:24px;cursor:pointer;padding:8px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <!-- Tabs -->
+    <div style="padding:12px 24px;border-bottom:1px solid #263552;display:flex;gap:4px;overflow-x:auto;flex-shrink:0;">
+      <button class="history-tab" data-tab="multas" onclick="switchHistoryTab('multas')" style="active">💰 Multas</button>
+      <button class="history-tab" data-tab="arrestos" onclick="switchHistoryTab('arrestos')">🚔 Arrestos</button>
+      <button class="history-tab" data-tab="bolos" onclick="switchHistoryTab('bolos')">🚨 BOLOs</button>
+      <button class="history-tab" data-tab="notas" onclick="switchHistoryTab('notas')">📝 Notas</button>
+      <button class="history-tab" data-tab="dinero" onclick="switchHistoryTab('dinero')">💵 Dinero</button>
+    </div>
+    <!-- Content -->
+    <div id="history-modal-content" style="flex:1;overflow-y:auto;padding:20px 24px;">
+      <div class="loading" style="text-align:center;color:#8a93a7;">Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .history-tab {
+    padding: 8px 14px;
+    background: transparent;
+    border: 1px solid #263552;
+    border-radius: 6px;
+    color: #8a93a7;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .history-tab.active {
+    background: #263552;
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+  .history-tab:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+  .history-item {
+    padding: 12px 14px;
+    background: #252525;
+    border: 1px solid #263552;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .history-item-title {
+    font-weight: 600;
+    color: #e4e7ee;
+    margin-bottom: 4px;
+  }
+  .history-item-sub {
+    color: #8a93a7;
+    font-size: 11px;
+  }
+</style>
+
 <script src="assets/auth.js"></script>
 <!-- PASSWORD MODAL FOR MANAGE SHIFTS -->
 <div id="passwordModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(20,20,50,0.9)); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; backdrop-filter: blur(5px);">
@@ -2921,16 +2993,16 @@
  } catch { return null; }
  }
 
-  function citizenActions(displayName, robloxUsername) {
-  const n = encodeURIComponent(displayName);
-  const r = encodeURIComponent(robloxUsername);
-  return `
-  <button class="btn btn-danger" onclick='openRecordDrawer("arrest", "${n}", "${r}")'>🚔 Registrar Arresto</button>
-  <button class="btn btn-warning" onclick='openRecordDrawer("fine", "${n}", "${r}")'>💰 Registrar Multa</button>
-  <button class="btn btn-outline" onclick="scrollToHistory()">📋 Ver Historial</button>
-  <button class="btn btn-outline" onclick='openWarningModal("${n}", "${r}")'>📝 Agregar Nota</button>
-  <button class="btn btn-outline" onclick="copyRobloxUser('${esc(robloxUsername)}')">📋 Copiar Usuario</button>`;
-  }
+   function citizenActions(displayName, robloxUsername) {
+   const n = encodeURIComponent(displayName);
+   const r = encodeURIComponent(robloxUsername);
+   return `
+   <button class="btn btn-danger" onclick='openRecordDrawer("arrest", "${n}", "${r}")'>🚔 Registrar Arresto</button>
+   <button class="btn btn-warning" onclick='openRecordDrawer("fine", "${n}", "${r}")'>💰 Registrar Multa</button>
+   <button class="btn btn-outline" onclick='openHistoryModal("${n}", "${r}")'>📊 Historial Completo</button>
+   <button class="btn btn-outline" onclick='openWarningModal("${n}", "${r}")'>📝 Agregar Nota</button>
+   <button class="btn btn-outline" onclick="copyRobloxUser('${esc(robloxUsername)}')">📋 Copiar Usuario</button>`;
+   }
 
  window.scrollToHistory = function() {
  const main = $('tablet-main');
@@ -3637,15 +3709,205 @@
  el.style.display = 'flex';
  setTimeout(function () { const t = document.getElementById('warning-text'); if (t) t.focus(); }, 60);
  };
- function closeWarningModal() {
- const el = document.getElementById('warning-modal');
- if (el) el.style.display = 'none';
- warningTarget = null;
- }
- document.addEventListener('click', function (e) {
- if (e.target && e.target.id === 'warning-cancel') closeWarningModal();
- if (e.target && e.target.id === 'warning-modal') closeWarningModal();
- });
+  function closeWarningModal() {
+  const el = document.getElementById('warning-modal');
+  if (el) el.style.display = 'none';
+  warningTarget = null;
+  }
+  document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'warning-cancel') closeWarningModal();
+  if (e.target && e.target.id === 'warning-modal') closeWarningModal();
+  });
+
+  // ── HISTORY MODAL ──
+  let historyTarget = null;
+  let historyActiveTab = 'multas';
+  window.openHistoryModal = async function(displayName, robloxUsername) {
+    historyTarget = { name: decodeURIComponent(displayName || ''), roblox: decodeURIComponent(robloxUsername || '') };
+    historyActiveTab = 'multas';
+    const el = document.getElementById('history-modal');
+    if (!el) return;
+    document.getElementById('history-modal-name').textContent = historyTarget.roblox + (historyTarget.name ? ' • ' + historyTarget.name : '');
+    el.style.display = 'flex';
+    document.querySelectorAll('.history-tab').forEach((btn, i) => {
+      btn.classList.toggle('active', i === 0);
+    });
+    await loadHistoryTabContent('multas');
+  };
+  
+  window.closeHistoryModal = function() {
+    const el = document.getElementById('history-modal');
+    if (el) el.style.display = 'none';
+    historyTarget = null;
+  };
+
+  window.switchHistoryTab = async function(tab) {
+    historyActiveTab = tab;
+    document.querySelectorAll('.history-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    await loadHistoryTabContent(tab);
+  };
+
+  async function loadHistoryTabContent(tab) {
+    if (!historyTarget) return;
+    const content = document.getElementById('history-modal-content');
+    if (!content) return;
+    content.innerHTML = '<div class="loading" style="text-align:center;color:#8a93a7;">Cargando...</div>';
+    
+    try {
+      let html = '';
+      if (tab === 'multas') {
+        html = await loadHistoryTabFines();
+      } else if (tab === 'arrestos') {
+        html = await loadHistoryTabArrests();
+      } else if (tab === 'bolos') {
+        html = await loadHistoryTabBolos();
+      } else if (tab === 'notas') {
+        html = await loadHistoryTabNotas();
+      } else if (tab === 'dinero') {
+        html = await loadHistoryTabDinero();
+      }
+      content.innerHTML = html || '<div style="text-align:center;color:#8a93a7;">Sin registros en esta sección</div>';
+    } catch (e) {
+      content.innerHTML = '<div style="color:var(--accent-red);">Error al cargar: ' + (e.message || 'intenta de nuevo') + '</div>';
+    }
+  }
+
+  async function loadHistoryTabFines() {
+    if (!historyTarget) return '';
+    try {
+      const records = await supaSelect('police_records', '*', {
+        target_discord: `eq.${historyTarget.roblox}`,
+        type: `eq.fine`,
+        order: 'created_at.desc',
+        limit: '50'
+      });
+      if (!records || records.length === 0) return '';
+      return records.map(r => `
+        <div class="history-item">
+          <div class="history-item-title">💰 Multa por ${r.reason || 'Código Penal'}</div>
+          <div class="history-item-sub">
+            Oficial: <strong>${r.officer_name || 'Desconocido'}</strong> • 
+            Monto: <strong>$${Number(r.amount).toLocaleString()}</strong><br>
+            ${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : ''}
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function loadHistoryTabArrests() {
+    if (!historyTarget) return '';
+    try {
+      const records = await supaSelect('police_records', '*', {
+        target_discord: `eq.${historyTarget.roblox}`,
+        type: `eq.arrest`,
+        order: 'created_at.desc',
+        limit: '50'
+      });
+      if (!records || records.length === 0) return '';
+      return records.map(r => `
+        <div class="history-item">
+          <div class="history-item-title">🚔 Arresto por ${r.reason || 'Crimen'}</div>
+          <div class="history-item-sub">
+            Oficial: <strong>${r.officer_name || 'Desconocido'}</strong> • 
+            Prisión: <strong>${r.amount || '0'} meses</strong><br>
+            ${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : ''}
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function loadHistoryTabBolos() {
+    if (!historyTarget) return '';
+    try {
+      const rows = await supaSelect('radio_messages', '*', {
+        type: `eq.BOLO`,
+        message: `ilike.%${historyTarget.roblox}%`,
+        order: 'created_at.desc',
+        limit: '50'
+      });
+      if (!rows || rows.length === 0) return '';
+      return rows.map(r => {
+        try {
+          const msg = JSON.parse(r.message || '{}');
+          return `
+            <div class="history-item">
+              <div class="history-item-title">🚨 BOLO: ${msg.target_name || 'Sin datos'}</div>
+              <div class="history-item-sub">
+                Motivo: <strong>${msg.motivo || 'N/A'}</strong> • 
+                Prioridad: <strong>${msg.prioridad || 'media'}</strong><br>
+                Oficial: ${msg.oficial_name || 'Desconocido'} • ${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : ''}
+              </div>
+            </div>
+          `;
+        } catch {
+          return '';
+        }
+      }).join('');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function loadHistoryTabNotas() {
+    if (!historyTarget) return '';
+    try {
+      const records = await supaSelect('police_records', '*', {
+        target_discord: `eq.${historyTarget.roblox}`,
+        type: `eq.warning`,
+        order: 'created_at.desc',
+        limit: '50'
+      });
+      if (!records || records.length === 0) return '';
+      return records.map(r => `
+        <div class="history-item">
+          <div class="history-item-title">📝 Nota del Oficial</div>
+          <div class="history-item-sub">
+            ${r.reason || '(sin contenido)'}<br>
+            Por: <strong>${r.officer_name || 'Desconocido'}</strong> • ${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : ''}
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function loadHistoryTabDinero() {
+    if (!historyTarget) return '';
+    try {
+      const chars = await supaSelect('characters', 'display_name,balance,bank', {
+        roblox_username: `eq.${historyTarget.roblox}`,
+        limit: '1'
+      });
+      if (!chars || chars.length === 0) return '<div style="color:#8a93a7;">Personaje no encontrado</div>';
+      const c = chars[0];
+      const totalDinero = (Number(c.balance) || 0) + (Number(c.bank) || 0);
+      return `
+        <div class="history-item">
+          <div class="history-item-title">💵 Estado Financiero</div>
+          <div class="history-item-sub">
+            Efectivo en mano: <strong>$${Number(c.balance).toLocaleString()}</strong><br>
+            Dinero en banco: <strong>$${Number(c.bank).toLocaleString()}</strong><br>
+            Total: <strong style="color:#34d399;">$${totalDinero.toLocaleString()}</strong>
+          </div>
+        </div>
+      `;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'history-modal') closeHistoryModal();
+  });
 
  async function saveWarning() {
  const txt = (document.getElementById('warning-text').value || '').trim();
