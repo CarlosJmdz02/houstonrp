@@ -365,7 +365,7 @@
       
       const categories = {};
       for (const [code, crime] of Object.entries(CRIMES)) {
-        const cat = crime.category || 'Otros';
+        const cat = crime.cat || crime.category || 'Otros';
         if (!categories[cat]) categories[cat] = [];
         categories[cat].push({ code, ...crime });
       }
