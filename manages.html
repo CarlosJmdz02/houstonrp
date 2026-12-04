@@ -968,6 +968,13 @@
       <input type="text" class="search-input" id="searchOfficerInput" placeholder="🔍 Buscar oficial (ej: Carlos Carlos)..." onkeyup="searchOfficer()">
     </div>
 
+    <!-- FILTROS DE FECHA -->
+    <div class="filters" id="dateFilters" style="margin-bottom: 20px;">
+      <button class="filter-btn active" onclick="filterShiftByDate(event, 7)">📅 Últimos 7 días</button>
+      <button class="filter-btn" onclick="filterShiftByDate(event, 1)">⏱️ Últimas 24h</button>
+      <button class="filter-btn" onclick="filterShiftByDate(event, 30)">📆 Últimos 30 días</button>
+    </div>
+
     <!-- ESTADÍSTICAS DEL OFICIAL BUSCADO -->
     <div id="officerStatsContainer" style="display: none; margin-bottom: 20px;">
       <div class="stats-grid">
@@ -1479,7 +1486,8 @@ async function loadData() {
     loadRanks(),
     loadOfficers(),
     loadActiveShifts(),
-    loadRequests()
+    loadRequests(),
+    loadShiftHistory()
   ]);
 }
 
@@ -4888,21 +4896,54 @@ function openFormatoModal(tipo) {
 
 // ── REGISTRO DE TURNOS ──
 let shiftHistory = [];
+let allShiftsUnfiltered = []; // Guardar todos los turnos para filtrar
+let currentDateFilter = 7; // Por defecto: últimos 7 días
+let officerNameMap = {}; // Caché para nombres de oficiales
+
+async function getOfficerName(discordId) {
+  // Verificar si ya está en caché
+  if (officerNameMap[discordId]) {
+    return officerNameMap[discordId];
+  }
+
+  try {
+    // Buscar en police_members primero
+    let members = await supaSelect('police_members', 'username', { discord_id: `eq.${discordId}`, limit: '1' });
+    if (members && members.length > 0) {
+      officerNameMap[discordId] = members[0].username;
+      return members[0].username;
+    }
+
+    // Buscar en characters si no existe en police_members
+    let chars = await supaSelect('characters', 'nombres,apellidos', { user_discord: `eq.${discordId}`, limit: '1' });
+    if (chars && chars.length > 0) {
+      const fullName = `${chars[0].nombres || ''} ${chars[0].apellidos || ''}`.trim();
+      officerNameMap[discordId] = fullName || discordId;
+      return fullName || discordId;
+    }
+  } catch (e) {
+    console.warn('Error buscando nombre del oficial:', e);
+  }
+
+  // Fallback: usar el discord_id
+  officerNameMap[discordId] = discordId;
+  return discordId;
+}
 
 async function loadShiftHistory() {
   // Cargar datos desde localStorage
   const stored = localStorage.getItem('shiftHistory');
   if (stored) {
-    shiftHistory = JSON.parse(stored);
+    allShiftsUnfiltered = JSON.parse(stored);
   }
   
-   // Intentar cargar datos desde Supabase (últimas 2 semanas)
+   // Intentar cargar datos desde Supabase (últimas 60 días para más flexibilidad)
    try {
-     const twoWeeksAgo = new Date();
-     twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
-     const dateString = twoWeeksAgo.toISOString();
+     const sixtyDaysAgo = new Date();
+     sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+     const dateString = sixtyDaysAgo.toISOString();
      
-     // Cargar shifts completados de las últimas 2 semanas desde police_shift_sessions
+     // Cargar shifts completados desde police_shift_sessions
      const url = `https://qqgtroxrkccftlrpqwsk.supabase.co/rest/v1/police_shift_sessions?select=*&end_time=not.is.null&start_time=gte.${encodeURIComponent(dateString)}&order=start_time.desc&limit=1000`;
      const resp = await fetch(url, {
        headers: {
@@ -4911,38 +4952,88 @@ async function loadShiftHistory() {
        }
      });
      
-     if (resp.ok) {
-       const recentShifts = await resp.json();
-       if (recentShifts && Array.isArray(recentShifts)) {
-         for (const shift of recentShifts) {
-           const officer = shift.officer_name || 'Desconocido';
-           const date = new Date(shift.start_time).toLocaleDateString('es-ES');
-           const startTime = new Date(shift.start_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-           const endTime = new Date(shift.end_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-           const duration = calculateDurationFromDates(shift.start_time, shift.end_time);
-           
-           // Evitar duplicados
-           if (!shiftHistory.find(s => s.officer === officer && s.date === date && s.startTime === startTime)) {
-             shiftHistory.unshift({
-               id: shift.id,
-               officer: officer,
-               date: date,
-               startTime: startTime,
-               endTime: endTime,
-               duration: duration,
-               status: 'Completado'
-             });
-           }
-         }
-       }
-     }
+      if (resp.ok) {
+        const recentShifts = await resp.json();
+        if (recentShifts && Array.isArray(recentShifts)) {
+          allShiftsUnfiltered = []; // Limpiar y cargar todos
+          
+          // Pre-cargar nombres de oficiales únicos en paralelo
+          const uniqueDiscordIds = [...new Set(recentShifts.map(s => s.discord_id).filter(Boolean))];
+          await Promise.all(uniqueDiscordIds.map(id => getOfficerName(id)));
+          
+          for (const shift of recentShifts) {
+            // Obtener nombre real del oficial usando su discord_id (ya está en caché)
+            const officerName = shift.discord_id 
+              ? (officerNameMap[shift.discord_id] || shift.discord_id) 
+              : (shift.officer_name || 'Desconocido');
+            
+            const date = new Date(shift.start_time).toLocaleDateString('es-ES');
+            const startTime = new Date(shift.start_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const endTime = new Date(shift.end_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const duration = calculateDurationFromDates(shift.start_time, shift.end_time);
+            
+            // Evitar duplicados
+            if (!allShiftsUnfiltered.find(s => s.discord_id === shift.discord_id && s.date === date && s.startTime === startTime)) {
+              allShiftsUnfiltered.unshift({
+                id: shift.id,
+                discord_id: shift.discord_id,
+                officer: officerName,
+                date: date,
+                startTime: startTime,
+                endTime: endTime,
+                duration: duration,
+                status: 'Completado',
+                created_at: shift.created_at
+              });
+            }
+          }
+        }
+      }
     } catch (e) {
       console.warn('[manages] registro de turnos:', e.message);
     }
   
   // Guardar en localStorage
-  localStorage.setItem('shiftHistory', JSON.stringify(shiftHistory));
+  localStorage.setItem('shiftHistory', JSON.stringify(allShiftsUnfiltered));
+  
+  // Aplicar filtro de fecha y renderizar
+  applyDateFilter();
+}
+
+function applyDateFilter() {
+  if (!allShiftsUnfiltered || allShiftsUnfiltered.length === 0) {
+    shiftHistory = [];
+    renderShiftHistory();
+    return;
+  }
+
+  const now = new Date();
+  const daysAgo = new Date(now.getTime() - currentDateFilter * 24 * 60 * 60 * 1000);
+
+  // Filtrar turnos por fecha
+  shiftHistory = allShiftsUnfiltered.filter(shift => {
+    // Parsear la fecha en formato es-ES (DD/MM/YYYY)
+    const [day, month, year] = shift.date.split('/');
+    const shiftDate = new Date(year, month - 1, day);
+    return shiftDate >= daysAgo;
+  });
+
   renderShiftHistory();
+}
+
+function filterShiftByDate(event, days) {
+  currentDateFilter = days;
+  
+  // Actualizar botones activos
+  document.querySelectorAll('#dateFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  // Limpiar búsqueda
+  document.getElementById('searchOfficerInput').value = '';
+  document.getElementById('officerStatsContainer').style.display = 'none';
+  
+  // Aplicar filtro
+  applyDateFilter();
 }
 
 function saveShift(officerName, startTime, endTime) {
@@ -5020,12 +5111,12 @@ function searchOfficer() {
     return;
   }
   
-  // Filtrar turnos del oficial buscado
+  // Filtrar turnos del oficial buscado EN LOS DATOS FILTRADOS POR FECHA
   const officerShifts = shiftHistory.filter(s => s.officer.toLowerCase().includes(searchTerm));
   
   if (officerShifts.length === 0) {
     statsContainer.style.display = 'none';
-    document.getElementById('shiftHistoryTable').innerHTML = '<tr><td colspan="7" class="loading">No se encontraron turnos para este oficial</td></tr>';
+    document.getElementById('shiftHistoryTable').innerHTML = '<tr><td colspan="7" class="loading">No se encontraron turnos para este oficial en el período seleccionado</td></tr>';
     return;
   }
   

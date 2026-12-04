@@ -290,16 +290,14 @@ body::after {
 .txid-card{
    position:relative;width:100%;max-width:480px;aspect-ratio:1.586;
    border-radius:16px;overflow:hidden;justify-self:center;
-   border:1.5px solid rgba(230,168,104,.3);
+   border:2px solid #d0d0d0;
    background:
-     radial-gradient(120% 90% at 100% 100%, rgba(59,111,182,.25), transparent 55%),
-     radial-gradient(90% 60% at 0% 0%, rgba(230,168,104,.12), transparent 50%),
-     linear-gradient(135deg,#252d3a,#1a1f2a 60%,#141820);
-   box-shadow:0 16px 48px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.06);
-   display:flex;color:var(--text-primary);
+     linear-gradient(135deg,#ffffff,#fafafa);
+   box-shadow:0 16px 48px rgba(0,0,0,0.25),inset 0 0 0 1px rgba(0,0,0,.03);
+   display:flex;color:#000;
    transition:transform .35s,box-shadow .35s;
  }
-.txid-card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-3deg) translateY(-5px);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.txid-card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-3deg) translateY(-8px);box-shadow:0 24px 64px rgba(0,0,0,.35)}
 .txid-card::before{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:5;
   background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.06) 48%,transparent 60%);
@@ -307,10 +305,10 @@ body::after {
 }
 .txid-card:hover::before{opacity:.35}
 .txid-left{
-  width:34%;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;
-  background:linear-gradient(180deg,#002868 0%,#0a1f3d 100%);
-  border-right:1px solid rgba(255,255,255,.08);
-}
+   width:34%;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;
+   background:linear-gradient(180deg,#1a3a5c 0%,#0d2340 100%);
+   border-right:2px solid #d0d0d0;
+ }
 .txid-photo{
   width:100%;aspect-ratio:1 / 1.18;border-radius:8px;overflow:hidden;
   background:linear-gradient(160deg,#0b1020,#1a2236);
@@ -336,12 +334,12 @@ body::after {
 }
 .txid-sub{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--text-dim);letter-spacing:1.5px;text-align:right;line-height:1.4}
 .txid-name-row{margin-top:12px}
-.txid-name{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:.5px;color:#f2f5ff;line-height:1.15}
-.txid-addr{margin-top:6px;font-size:11px;color:var(--text-secondary);line-height:1.35}
+.txid-name{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:.5px;color:#000;line-height:1.15}
+.txid-addr{margin-top:6px;font-size:11px;color:#333;line-height:1.35}
 .txid-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;margin-top:12px}
 .txid-field{min-width:0}
-.txid-field .lbl{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
-.txid-field .val{font-size:11.5px;color:var(--text-primary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txid-field .lbl{font-family:'JetBrains Mono',monospace;font-size:7px;color:#666;letter-spacing:1px;text-transform:uppercase}
+.txid-field .val{font-size:11.5px;color:#000;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txid-field .val.gold{color:var(--accent-gold)}
 .txid-bottom{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .txid-holo{
@@ -351,13 +349,13 @@ body::after {
 }
 .txid-city{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--accent-cyan);letter-spacing:2px}
 .txid-status{
-  position:absolute;top:12px;right:12px;z-index:3;
-  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;font-weight:600;
-  padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:4px;
-}
+   position:absolute;top:12px;right:12px;z-index:3;
+   font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;font-weight:600;
+   padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,0.15);
+ }
 .txid-status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
-.txid-status.on{background:rgba(74,204,143,.14);color:var(--accent-green);border:1px solid rgba(74,204,143,.35)}
-.txid-status.off{background:rgba(229,72,80,.14);color:var(--accent-red);border:1px solid rgba(229,72,80,.4)}
+.txid-status.on{background:#e8f5e9;color:#2e7d32;border:1px solid #81c784}
+.txid-status.off{background:#ffebee;color:#c62828;border:1px solid #ef5350}
 
 /* ── PASSPORT ── */
 .passp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
@@ -366,35 +364,35 @@ body::after {
 /* ── REALISTIC PASSPORT ── */
 .passport-card{
    position:relative;width:420px;aspect-ratio:1.4;border-radius:12px;overflow:hidden;
-   background:linear-gradient(135deg,#3d3d3d,#1a1a1a);
-   border:1.5px solid #5a5a5a;
-   box-shadow:0 12px 32px rgba(0,0,0,0.7);
+   background:linear-gradient(135deg,#ffffff,#f8f8f8);
+   border:2px solid #d0d0d0;
+   box-shadow:0 12px 48px rgba(0,0,0,0.25);
    transition:all 0.4s ease;
    display:flex;flex-direction:row;
    margin: 0 auto;
  }
-.passport-card:hover{transform:translateY(-6px);box-shadow:0 24px 64px rgba(0,0,0,0.9)}
+.passport-card:hover{transform:translateY(-8px);box-shadow:0 24px 64px rgba(0,0,0,0.35)}
 
 .passport-cover{
-   background:linear-gradient(180deg,#1f4788,#0a2460);
+   background:linear-gradient(180deg,#1a3a5c,#0d2340);
    padding:16px 14px;
    display:flex;flex-direction:column;align-items:center;justify-content:center;
-   text-align:center;color:white;flex:0.22;border-right:3px solid #c0a000;
+   text-align:center;color:white;flex:0.22;border-right:4px solid #d4af37;
    min-width:0;
  }
-.passport-eagle{font-size:32px;line-height:1}
+.passport-eagle{font-size:36px;line-height:1}
 .passport-title{
    font-family:'Rajdhani',sans-serif;font-weight:800;font-size:11px;letter-spacing:1.5px;
-   line-height:1.3;margin-top:8px;text-transform:uppercase
+   line-height:1.3;margin-top:10px;text-transform:uppercase;color:#f0f0f0
  }
 .passport-type{
    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;letter-spacing:1.5px;
-   color:#daa520;text-shadow:0 0 8px rgba(218,165,32,0.4);margin-top:4px
+   color:#d4af37;text-shadow:0 0 10px rgba(212,175,55,0.5);margin-top:6px;font-weight:800
  }
 
 .passport-interior{
-   flex:1;padding:16px 20px;display:grid;grid-template-columns:110px 1fr;gap:16px;background:#e8e8e0;color:#000;
-   font-family:'Courier New',monospace;font-size:10px;overflow:hidden;align-items:start
+   flex:1;padding:20px 24px;display:grid;grid-template-columns:110px 1fr;gap:16px;background:#ffffff;color:#000;
+   font-family:'Courier New',monospace;font-size:10px;overflow:hidden;align-items:start;border:1px solid #e0e0e0
  }
 
 .passport-bio-top{
