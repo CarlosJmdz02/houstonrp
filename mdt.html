@@ -2086,12 +2086,14 @@
  // ── AUDIO ──
  const audioCentral = new Audio('audios/central.mp3');
  const audioConectate = new Audio('audios/conectate.mp3');
- const audioFinaliza = new Audio('audios/finaliza.mp3');
- const audioPanic = new Audio('audios/panic-button.mp3');
- audioCentral.preload = 'auto';
- audioConectate.preload = 'auto';
- audioFinaliza.preload = 'auto';
- audioPanic.preload = 'auto';
+const audioFinaliza = new Audio('audios/finaliza.mp3');
+const audioPanic = new Audio('audios/panic-button.mp3');
+const audioSalidaDepto = new Audio('audios/salida-departamento.wav');
+audioCentral.preload = 'auto';
+audioConectate.preload = 'auto';
+audioFinaliza.preload = 'auto';
+audioPanic.preload = 'auto';
+audioSalidaDepto.preload = 'auto';
 
   function playSound(a) {
   try { a.currentTime = 0; a.play().catch(function(){}); } catch (_) {}
@@ -2688,11 +2690,11 @@
  }
 
   function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
-  playSound(audioFinaliza);
-  // Audio TTS en español
+  playSound(audioSalidaDepto);
+  // Mensaje TTS personalizado
   setTimeout(function() {
-    speakMessage('Ha abandonado el departamento. Turno finalizado.');
-  }, 100);
+    speakMessage('Te saliste del departamento, ingresa nuevamente para iniciar turno.');
+  }, 300);
   _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
   }
 
