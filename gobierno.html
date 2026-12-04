@@ -1697,10 +1697,16 @@ async function loadBankBalance(){
     balanceInsideEl.textContent = '$' + cardBalance.toLocaleString();
   }
   
+   // Update card balance (AVAILABLE BALANCE en la tarjeta)
+   const cardBalanceDisplay = $('card-balance-inside-display');
+   if(cardBalanceDisplay){
+     cardBalanceDisplay.textContent = '$' + cardBalance.toLocaleString();
+   }
+   
    // Update cash display
    const cashDisplayEl = $('cash-display');
    if(cashDisplayEl){
-     cashDisplayEl.textContent = '$' + cashBalance.toLocaleString();
+     cashDisplayEl.textContent = '$0'; // Cash siempre 0 según usuario
    }
    
    // Generate CVV (3 random digits per user/card)
