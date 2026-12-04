@@ -2087,11 +2087,35 @@
  audioFinaliza.preload = 'auto';
  audioPanic.preload = 'auto';
 
- function playSound(a) {
- try { a.currentTime = 0; a.play().catch(function(){}); } catch (_) {}
- }
+  function playSound(a) {
+  try { a.currentTime = 0; a.play().catch(function(){}); } catch (_) {}
+  }
 
- const API_BASE = window.location.port === '3001' ? 'http://localhost:3001' : '';
+  // ── TEXT-TO-SPEECH (Audio al abandonar departamento) ──
+  function speakMessage(text) {
+  if (!window.speechSynthesis) return;
+  try {
+    // Cancelar cualquier speech en progreso
+    window.speechSynthesis.cancel();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'es-ES'; // Español de España
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 0.7;
+    
+    // Buscar voz en español si existe
+    const voices = window.speechSynthesis.getVoices();
+    const spanishVoice = voices.find(v => v.lang.startsWith('es'));
+    if (spanishVoice) utterance.voice = spanishVoice;
+    
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.warn('[MDT] TTS error:', e.message);
+  }
+  }
+
+  const API_BASE = window.location.port === '3001' ? 'http://localhost:3001' : '';
 
  const DEPT_NAMES = {
  hcso: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> HCSO',
@@ -2657,10 +2681,14 @@
  _autoEndShift('completed', '🚪 Saliste de ER:LC (o cambiaste de dispositivo). El turno se cerró automáticamente.');
  }
 
- function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
- playSound(audioFinaliza);
- _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
- }
+  function _autoEndShiftLeftDept(currentTeam, requiredTeam) {
+  playSound(audioFinaliza);
+  // Audio TTS en español
+  setTimeout(function() {
+    speakMessage('Ha abandonado el departamento. Turno finalizado.');
+  }, 100);
+  _autoEndShift('completed', '👮 Cambiaste al equipo ' + currentTeam + ' y abandonaste el departamento (' + requiredTeam + '). El turno se cerró automáticamente.');
+  }
 
  function setLoading(btnId, loading, text) {
  const btn = $(btnId);
