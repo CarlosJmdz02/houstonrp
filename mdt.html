@@ -859,14 +859,15 @@
  .drawer-title { min-width: 0; }
  .drawer-title strong { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px; color: var(--text-primary); display: block; }
  .drawer-title span { font-size: 11px; color: var(--text-dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
- .drawer-close {
- margin-left: auto; width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
- background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary);
- cursor: pointer; display: flex; align-items: center; justify-content: center;
- transition: all 0.18s;
- }
- .drawer-close:hover { border-color: var(--accent-red); color: var(--accent-red); background: rgba(239,68,68,0.1); }
- .drawer-close svg { width: 16px; height: 16px; }
+  .drawer-close, .drawer-btn-fullscreen {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s; padding: 0;
+  }
+  .drawer-close:hover { border-color: var(--accent-red); color: var(--accent-red); background: rgba(239,68,68,0.1); }
+  .drawer-btn-fullscreen:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(56,189,248,0.1); }
+  .drawer-close svg, .drawer-btn-fullscreen svg { width: 16px; height: 16px; }
  .drawer-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
  .drawer-body iframe { flex: 1; width: 100%; height: 100%; border: 0; background: var(--bg-deep); }
 
@@ -1878,15 +1879,20 @@
 <div class="drawer-overlay" id="drawer-overlay" onclick="closeRecordDrawer()"></div>
 <div class="drawer" id="record-drawer" aria-hidden="true">
  <div class="drawer-head" id="drawer-head">
- <div class="drawer-icon" id="drawer-icon">👮</div>
- <div class="drawer-title">
- <strong id="drawer-title">Registrar Arresto</strong>
- <span id="drawer-sub">Completando arresto para el ciudadano...</span>
- </div>
- <button class="drawer-close" onclick="closeRecordDrawer()" title="Cerrar y volver sin perder datos" aria-label="Cerrar">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
- </button>
- </div>
+  <div class="drawer-icon" id="drawer-icon">👮</div>
+  <div class="drawer-title">
+  <strong id="drawer-title">Registrar Arresto</strong>
+  <span id="drawer-sub">Completando arresto para el ciudadano...</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+  <button class="drawer-btn-fullscreen" id="btn-fullscreen" onclick="openFullscreenTab()" title="Abrir en pantalla completa" aria-label="Pantalla completa" style="display:none;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+  <button class="drawer-close" onclick="closeRecordDrawer()" title="Cerrar y volver sin perder datos" aria-label="Cerrar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  </div>
+  </div>
  <div class="drawer-body">
  <iframe id="record-frame" title="Registro" src="about:blank"></iframe>
  </div>
@@ -3685,19 +3691,49 @@
  document.body.style.overflow = 'hidden';
  }
 
- function closeRecordDrawer() {
- const overlay = $('drawer-overlay');
- const drawer = $('record-drawer');
- const frame = $('record-frame');
- if (!overlay || !drawer) return;
- overlay.classList.remove('active');
- drawer.classList.remove('active', 'wide');
- drawer.setAttribute('aria-hidden', 'true');
- document.body.style.overflow = '';
- if (frame) setTimeout(() => { frame.src = 'about:blank'; }, 320);
- }
+  function closeRecordDrawer() {
+  const overlay = $('drawer-overlay');
+  const drawer = $('record-drawer');
+  const frame = $('record-frame');
+  if (!overlay || !drawer) return;
+  overlay.classList.remove('active');
+  drawer.classList.remove('active', 'wide');
+  drawer.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (frame) setTimeout(() => { frame.src = 'about:blank'; }, 320);
+  }
 
- // Reportar incidencias dentro del MDT (drawer con formulario embebido).
+  // ── FULLSCREEN TAB ──
+  let currentFullscreenTab = null;
+  function openFullscreenTab() {
+    const frame = $('record-frame');
+    if (!frame || frame.src === 'about:blank') return;
+    const url = frame.src;
+    currentFullscreenTab = window.open(url, 'houston-fullscreen-' + Date.now(), 'width=1400,height=900,resizable=yes,scrollbars=yes');
+    if (!currentFullscreenTab) alert('Permite ventanas emergentes para abrir en pantalla completa');
+  }
+  window.openFullscreenTab = openFullscreenTab;
+
+  // Mostrar botón fullscreen cuando se abre el drawer
+  const originalOpenRecordDrawer = openRecordDrawer;
+  window.openRecordDrawer = function(type, displayName, robloxUsername) {
+    originalOpenRecordDrawer(type, displayName, robloxUsername);
+    const btn = $('btn-fullscreen');
+    if (btn) {
+      btn.style.display = 'flex';
+      btn.title = 'Abrir en pantalla completa';
+    }
+  };
+
+  // Ocultar botón fullscreen cuando se cierra el drawer
+  const originalCloseRecordDrawer = closeRecordDrawer;
+  window.closeRecordDrawer = function() {
+    originalCloseRecordDrawer();
+    const btn = $('btn-fullscreen');
+    if (btn) btn.style.display = 'none';
+  };
+
+  // Reportar incidencias dentro del MDT (drawer con formulario embebido).
  function openIncidentDrawer() {
  const overlay = $('drawer-overlay');
  const drawer = $('record-drawer');

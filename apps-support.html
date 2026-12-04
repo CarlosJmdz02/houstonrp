@@ -34,14 +34,16 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
    body {
-     background: #121212;
-     color: var(--text-primary);
-     font-family: 'Inter', sans-serif;
-     height: 100vh;
-     display: flex;
-     overflow-x: hidden;
-     overflow-y: auto;
-   }
+      background: #121212 !important;
+      background-image: none !important;
+      background-color: #121212 !important;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
 
   body::after {
     content: '';

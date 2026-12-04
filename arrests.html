@@ -206,8 +206,8 @@
           </div>
           <div class="field">
             <label>Códigos Penales <span class="req">*</span></label>
-            <button type="button" class="btn btn-primary" onclick="openCrimePicker(function(selected) { selectedArrestCrimes = selected; updateArrestCrimeList(); updateArrestSummary(); }, selectedArrestCrimes)" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
-            <span id="arrest-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
+            <button type="button" class="btn btn-primary" onclick="openArrestCrimePicker()" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
+            <span id="arrest-crime-count" style="font-size:12px;color:var(--text-dim);">0 delitos seleccionados</span>
           </div>
         </div>
         <div id="arrest-crime-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
@@ -374,6 +374,17 @@
   }
 
   const selectedArrestCrimes = [];
+
+  // ── CRIME PICKER HANDLER ──
+  function openArrestCrimePicker() {
+    const callback = function(selected) {
+      selectedArrestCrimes.length = 0;
+      selectedArrestCrimes.push(...selected);
+      updateArrestCrimeList();
+      updateArrestSummary();
+    };
+    openCrimePicker(callback, selectedArrestCrimes);
+  }
 
   function updateArrestCrimes() {
     populateCrimeSelect();

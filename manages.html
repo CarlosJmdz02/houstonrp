@@ -889,6 +889,7 @@
     <button class="tab" onclick="switchTab('disciplina')">⚖️ DISCIPLINA</button>
     <button class="tab" onclick="switchTab('ascensos')">⬆️ ASCENSOS</button>
     <button class="tab" onclick="switchTab('formatos')">📄 FORMATOS</button>
+    <button class="tab" onclick="switchTab('historial-oficial')">📊 HISTORIAL</button>
   </div>
 
   <!-- TAB: GESTIÓN DE HORAS -->
@@ -1100,8 +1101,61 @@
         <button class="formato-btn" onclick="openFormatoModal('entrenamiento')">🎓 Entrenamiento Formato</button>
       </div>
     </div>
-  </div>
-</div>
+   </div>
+ </div>
+
+ <!-- TAB: HISTORIAL DE OFICIAL -->
+ <div id="historial-oficial" class="tab-content">
+   <div style="padding: 20px;">
+     <h2 style="color: var(--text-primary); margin-bottom: 20px; font-family: 'Rajdhani', sans-serif; font-size: 28px;">📊 HISTORIAL DE OFICIAL</h2>
+     
+     <!-- SEARCH -->
+     <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+       <input type="text" id="historialSearch" placeholder="🔍 Buscar oficial..." style="flex:1; padding:12px; background:#1a1a1a; border:1px solid #333; border-radius:8px; color:#fff; font-size:14px;">
+       <button class="btn" onclick="searchHistorialOficial()" style="padding:12px 24px; background:#3b6fb6; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Buscar</button>
+     </div>
+     
+     <!-- STATS -->
+     <div id="historialStats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; display: none;">
+       <div class="stat-card">
+         <div class="stat-label">Oficial</div>
+         <div class="stat-value" id="historialOfficerName">-</div>
+       </div>
+       <div class="stat-card">
+         <div class="stat-label">Multas Emitidas</div>
+         <div class="stat-value" id="historialFineCount">0</div>
+       </div>
+       <div class="stat-card">
+         <div class="stat-label">Arrestos Realizados</div>
+         <div class="stat-value" id="historialArrestCount">0</div>
+       </div>
+       <div class="stat-card">
+         <div class="stat-label">Notas Agregadas</div>
+         <div class="stat-value" id="historialWarningCount">0</div>
+       </div>
+       <div class="stat-card">
+         <div class="stat-label">Incidentes</div>
+         <div class="stat-value" id="historialIncidentCount">0</div>
+       </div>
+     </div>
+
+     <!-- DETAILS TABS -->
+     <div style="border-bottom: 2px solid #333; margin-bottom: 20px; display: none;" id="historialDetailsTabs">
+       <button class="tab" onclick="switchHistorialDetail('multas')" style="border:none; background:none; color:#8a93a7; padding:12px 20px; cursor:pointer; font-weight:600; border-bottom:2px solid transparent; transition:all 0.2s;">💰 Multas</button>
+       <button class="tab" onclick="switchHistorialDetail('arrestos')" style="border:none; background:none; color:#8a93a7; padding:12px 20px; cursor:pointer; font-weight:600; border-bottom:2px solid transparent; transition:all 0.2s;">🚔 Arrestos</button>
+       <button class="tab" onclick="switchHistorialDetail('notas')" style="border:none; background:none; color:#8a93a7; padding:12px 20px; cursor:pointer; font-weight:600; border-bottom:2px solid transparent; transition:all 0.2s;">📝 Notas</button>
+       <button class="tab" onclick="switchHistorialDetail('incidentes')" style="border:none; background:none; color:#8a93a7; padding:12px 20px; cursor:pointer; font-weight:600; border-bottom:2px solid transparent; transition:all 0.2s;">🚨 Incidentes</button>
+     </div>
+
+     <!-- DETAILS CONTENT -->
+     <div id="historialDetails" style="display: none;">
+       <div id="historialDetails-multas"></div>
+       <div id="historialDetails-arrestos" style="display:none;"></div>
+       <div id="historialDetails-notas" style="display:none;"></div>
+       <div id="historialDetails-incidentes" style="display:none;"></div>
+     </div>
+   </div>
+ </div>
 
 <!-- MODAL EDITAR DEPARTAMENTO/RANGO -->
 <div id="editModal" class="modal">
@@ -5014,6 +5068,177 @@ function calculateWeekHours(shifts) {
     }
   });
   return Math.round(total);
+}
+
+// ── HISTORIAL DE OFICIAL ──
+let currentHistorialOfficer = null;
+
+async function searchHistorialOficial() {
+  const searchTerm = document.getElementById('historialSearch').value.trim().toLowerCase();
+  if (!searchTerm) {
+    alert('Ingresa el nombre del oficial');
+    return;
+  }
+
+  try {
+    // Buscar oficial en characters
+    const chars = await supaSelect('characters', 'display_name, roblox_username', {
+      display_name: `ilike.%${searchTerm}%`,
+      limit: '1'
+    });
+
+    if (!chars || chars.length === 0) {
+      alert('Oficial no encontrado');
+      return;
+    }
+
+    currentHistorialOfficer = chars[0];
+    await loadHistorialData(currentHistorialOfficer);
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+async function loadHistorialData(officer) {
+  if (!officer) return;
+
+  const statsContainer = document.getElementById('historialStats');
+  const detailsContainer = document.getElementById('historialDetails');
+  const detailsTabs = document.getElementById('historialDetailsTabs');
+
+  statsContainer.style.display = 'grid';
+  detailsContainer.style.display = 'block';
+  detailsTabs.style.display = 'block';
+
+  try {
+    // Cargar multas
+    const fines = await supaSelect('police_records', '*', {
+      officer_discord: `ilike.%${officer.roblox_username}%`,
+      type: `eq.fine`
+    }).catch(() => []);
+
+    // Cargar arrestos
+    const arrests = await supaSelect('police_records', '*', {
+      officer_discord: `ilike.%${officer.roblox_username}%`,
+      type: `eq.arrest`
+    }).catch(() => []);
+
+    // Cargar notas
+    const warnings = await supaSelect('police_records', '*', {
+      officer_discord: `ilike.%${officer.roblox_username}%`,
+      type: `eq.warning`
+    }).catch(() => []);
+
+    // Cargar incidentes
+    const incidents = await supaSelect('police_records', '*', {
+      officer_discord: `ilike.%${officer.roblox_username}%`,
+      type: `eq.incident`
+    }).catch(() => []);
+
+    // Actualizar stats
+    document.getElementById('historialOfficerName').textContent = officer.display_name || officer.roblox_username;
+    document.getElementById('historialFineCount').textContent = (fines || []).length;
+    document.getElementById('historialArrestCount').textContent = (arrests || []).length;
+    document.getElementById('historialWarningCount').textContent = (warnings || []).length;
+    document.getElementById('historialIncidentCount').textContent = (incidents || []).length;
+
+    // Renderizar detalles
+    renderHistorialFines(fines);
+    renderHistorialArrests(arrests);
+    renderHistorialWarnings(warnings);
+    renderHistorialIncidents(incidents);
+
+  } catch (e) {
+    console.error('Error cargando historial:', e);
+  }
+}
+
+function renderHistorialFines(fines) {
+  const container = document.getElementById('historialDetails-multas');
+  if (!fines || fines.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#8a93a7;padding:20px;">Sin multas registradas</div>';
+    return;
+  }
+
+  container.innerHTML = fines.map((f, idx) => `
+    <div style="padding:12px;background:#1a1a1a;border:1px solid #333;border-radius:8px;margin-bottom:10px;">
+      <div style="font-weight:600;color:#e4e7ee;">Multa #${idx + 1}</div>
+      <div style="font-size:12px;color:#8a93a7;margin-top:6px;">
+        A: <strong>${f.target_name || 'Desconocido'}</strong><br>
+        Razón: <strong>${f.reason || 'Sin especificar'}</strong><br>
+        Monto: <strong style="color:#fbbf24;">$${f.amount || 0}</strong><br>
+        Fecha: ${f.created_at ? new Date(f.created_at).toLocaleString('es-ES') : 'N/A'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHistorialArrests(arrests) {
+  const container = document.getElementById('historialDetails-arrestos');
+  if (!arrests || arrests.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#8a93a7;padding:20px;">Sin arrestos registrados</div>';
+    return;
+  }
+
+  container.innerHTML = arrests.map((a, idx) => `
+    <div style="padding:12px;background:#1a1a1a;border:1px solid #333;border-radius:8px;margin-bottom:10px;">
+      <div style="font-weight:600;color:#e4e7ee;">Arresto #${idx + 1}</div>
+      <div style="font-size:12px;color:#8a93a7;margin-top:6px;">
+        A: <strong>${a.target_name || 'Desconocido'}</strong><br>
+        Razón: <strong>${a.reason || 'Sin especificar'}</strong><br>
+        Prisión: <strong style="color:#ef4444;">${a.amount || 0} meses</strong><br>
+        Fecha: ${a.created_at ? new Date(a.created_at).toLocaleString('es-ES') : 'N/A'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHistorialWarnings(warnings) {
+  const container = document.getElementById('historialDetails-notas');
+  if (!warnings || warnings.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#8a93a7;padding:20px;">Sin notas registradas</div>';
+    return;
+  }
+
+  container.innerHTML = warnings.map((w, idx) => `
+    <div style="padding:12px;background:#1a1a1a;border:1px solid #333;border-radius:8px;margin-bottom:10px;">
+      <div style="font-weight:600;color:#e4e7ee;">Nota #${idx + 1}</div>
+      <div style="font-size:12px;color:#8a93a7;margin-top:6px;">
+        A: <strong>${w.target_name || 'Desconocido'}</strong><br>
+        Contenido: <strong>${w.reason || 'Sin contenido'}</strong><br>
+        Fecha: ${w.created_at ? new Date(w.created_at).toLocaleString('es-ES') : 'N/A'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHistorialIncidents(incidents) {
+  const container = document.getElementById('historialDetails-incidentes');
+  if (!incidents || incidents.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#8a93a7;padding:20px;">Sin incidentes registrados</div>';
+    return;
+  }
+
+  container.innerHTML = incidents.map((i, idx) => `
+    <div style="padding:12px;background:#1a1a1a;border:1px solid #333;border-radius:8px;margin-bottom:10px;">
+      <div style="font-weight:600;color:#e4e7ee;">Incidente #${idx + 1}</div>
+      <div style="font-size:12px;color:#8a93a7;margin-top:6px;">
+        Descripción: <strong>${i.reason || 'Sin especificar'}</strong><br>
+        Fecha: ${i.created_at ? new Date(i.created_at).toLocaleString('es-ES') : 'N/A'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchHistorialDetail(detail) {
+  // Ocultar todos
+  document.getElementById('historialDetails-multas').style.display = 'none';
+  document.getElementById('historialDetails-arrestos').style.display = 'none';
+  document.getElementById('historialDetails-notas').style.display = 'none';
+  document.getElementById('historialDetails-incidentes').style.display = 'none';
+  
+  // Mostrar el seleccionado
+  document.getElementById('historialDetails-' + detail).style.display = 'block';
 }
 
 document.addEventListener('DOMContentLoaded', function() {

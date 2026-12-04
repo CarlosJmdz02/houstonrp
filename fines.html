@@ -177,7 +177,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
         <div class="grid2" style="margin-top:14px;">
           <div class="field">
             <label>Códigos Penales <span class="req">*</span></label>
-            <button type="button" class="btn btn-primary" onclick="openCrimePicker(function(selected) { selectedFineCrimes = selected; updateFineCrimeList(); updateFineSummary(); }, selectedFineCrimes)" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
+            <button type="button" class="btn btn-primary" onclick="openFineCrimePicker()" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos Penales</button>
             <span id="fine-crime-count" style="font-size:12px;color:var(--text-dim);">0/10 delitos</span>
           </div>
         </div>
@@ -336,6 +336,17 @@ function switchTab(tab){
 }
 
 const selectedFineCrimes = [];
+
+// ── CRIME PICKER HANDLER ──
+function openFineCrimePicker() {
+  const callback = function(selected) {
+    selectedFineCrimes.length = 0;
+    selectedFineCrimes.push(...selected);
+    updateFineCrimeList();
+    updateFineSummary();
+  };
+  openCrimePicker(callback, selectedFineCrimes);
+}
 
 function updateFineCrimeInfo(){
   const box=$('fine-crime-info');
