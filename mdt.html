@@ -3581,22 +3581,27 @@ audioSalidaDepto.preload = 'auto';
  if (fines.length === 0) {
  $('fines-body').innerHTML = '<div class="no-records">No hay multas registradas</div>';
  } else {
- $('fines-body').innerHTML = fines.map(r => {
- const d = new Date(r.created_at);
- const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
- const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
- const caseLabel = r.case_id || 'Sin número de caso';
- return `<div class="record-item" ${r.case_id ? `style="cursor:pointer;" onclick="openCaseById('${esc(r.case_id)}')"` : ''}>
- <div class="record-left">
- <div class="record-icon fine">👮</div>
- <div class="record-info">
- <div class="record-title" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)}</div>
- <div class="record-sub">📅 ${dateStr} • ${timeStr}</div>
- </div>
- </div>
- ${r.case_id ? '<div class="record-right"><span style="color:var(--text-dim);font-size:16px;">›</span></div>' : ''}
- </div>`;
- }).join('');
+  $('fines-body').innerHTML = fines.map(r => {
+  const d = new Date(r.created_at);
+  const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+  const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const caseLabel = r.case_id || 'Sin número de caso';
+  const isPaid = r.paid === true;
+  const statusBadge = isPaid 
+    ? `<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(74,207,143,0.15);color:var(--accent-green);font-size:10px;font-weight:600;">✓ Pagada</span>` 
+    : `<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(229,72,80,0.15);color:var(--accent-red);font-size:10px;font-weight:600;">⚠ No pagada</span>`;
+  return `<div class="record-item" ${r.case_id ? `style="cursor:pointer;" onclick="openCaseById('${esc(r.case_id)}')"` : ''}>
+  <div class="record-left">
+  <div class="record-icon fine">👮</div>
+  <div class="record-info">
+  <div class="record-title" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-cyan);">${esc(caseLabel)} ${statusBadge}</div>
+  <div class="record-sub">📅 ${dateStr} • ${timeStr}</div>
+  ${isPaid && r.paid_at ? `<div class="record-sub" style="font-size:10px;margin-top:4px;">Pagada el ${new Date(r.paid_at).toLocaleDateString('es-ES')}</div>` : ''}
+  </div>
+  </div>
+  ${r.case_id ? '<div class="record-right"><span style="color:var(--text-dim);font-size:16px;">›</span></div>' : ''}
+  </div>`;
+  }).join('');
  }
 
  $('vehicles-count').textContent = (currentProfile.vehicles || []).length;

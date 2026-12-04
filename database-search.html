@@ -813,23 +813,28 @@
         $('fines-body').innerHTML = '<div class="no-records">No hay multas registradas</div>';
       } else {
         $('fines-body').innerHTML = fines.map(r => {
-          const parts = (r.reason || '').split(' — ');
-          const code = parts[0] || '';
-          const crimeName = parts[1] || r.reason || '—';
-          return `<div class="record-item">
-            <div class="record-left">
-              <div class="record-icon fine">💰</div>
-              <div class="record-info">
-                <div class="record-title">${esc(crimeName)}</div>
-                <div class="record-sub">👮 ${esc(r.officer_name || '—')} ${code ? '· <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(code) + '</span>' : ''}</div>
-              </div>
-            </div>
-            <div class="record-right">
-              <div class="record-amount">$${(r.amount || 0).toLocaleString()}</div>
-              <div class="record-date">${new Date(r.created_at).toLocaleDateString()}</div>
-            </div>
-          </div>`;
-        }).join('');
+           const parts = (r.reason || '').split(' — ');
+           const code = parts[0] || '';
+           const crimeName = parts[1] || r.reason || '—';
+           const isPaid = r.paid === true;
+           const statusBadge = isPaid 
+             ? `<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(74,207,143,0.15);color:var(--accent-green);font-size:10px;font-weight:600;margin-left:8px;">✓ Pagada</span>` 
+             : `<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(229,72,80,0.15);color:var(--accent-red);font-size:10px;font-weight:600;margin-left:8px;">⚠ No pagada</span>`;
+           return `<div class="record-item">
+             <div class="record-left">
+               <div class="record-icon fine">💰</div>
+               <div class="record-info">
+                 <div class="record-title">${esc(crimeName)}${statusBadge}</div>
+                 <div class="record-sub">👮 ${esc(r.officer_name || '—')} ${code ? '· <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);">' + esc(code) + '</span>' : ''}</div>
+                 ${isPaid && r.paid_at ? `<div class="record-sub" style="margin-top:4px;font-size:10px;">Pagada el ${new Date(r.paid_at).toLocaleDateString()}</div>` : ''}
+               </div>
+             </div>
+             <div class="record-right">
+               <div class="record-amount">$${(r.amount || 0).toLocaleString()}</div>
+               <div class="record-date">${new Date(r.created_at).toLocaleDateString()}</div>
+             </div>
+           </div>`;
+         }).join('');
       }
 
       // ── VEHICLES ──
