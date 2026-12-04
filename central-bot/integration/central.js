@@ -1918,7 +1918,7 @@ async function checkEmergencyCalls(client) {
 // ── Reporte de Horas 24h ────────────────────────────────────────────
 async function sendDailyHoursReport(client) {
   try {
-    const webhookUrl = process.env.HOURS_WEBHOOK_URL || 'https://discord.com/api/webhooks/1578190293067374789/PLACEHOLDER';
+    const webhookUrl = process.env.HOURS_WEBHOOK_URL || '';
     if (!webhookUrl || webhookUrl.includes('PLACEHOLDER')) {
       console.log('[central] ⏭ webhook de horas no configurado (HOURS_WEBHOOK_URL)');
       return;
@@ -1927,7 +1927,6 @@ async function sendDailyHoursReport(client) {
     // Obtener datos de Supabase: últimas 24h de turnos
     const now = new Date();
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    const startTime = yesterday.toISOString().split('T')[0];
 
     console.log('[central] 📊 generando reporte de horas...');
 
@@ -1940,7 +1939,7 @@ async function sendDailyHoursReport(client) {
     };
 
     const url = (supabaseUrl || 'https://qqgtroxrkccftlrpqwsk.supabase.co')
-      .replace(/\/$/, '') + `/rest/v1/police_shift_sessions?select=*&start_time=gte.${yesterday.toISOString()}`;
+      .replace(/\/$/, '') + `/rest/v1/police_shift_sessions?select=*&start_time=gte.${yesterday.toISOString()}&order=start_time.desc`;
 
     const resp = await fetch(url, { headers });
     if (!resp.ok) {
@@ -1954,30 +1953,49 @@ async function sendDailyHoursReport(client) {
       return;
     }
 
-    // Agrupar por oficial y sumar horas
-    const horasPorOficial = {};
+    // Agrupar por oficial con todos los datos
+    const oficiales = {};
+    let totalHours = 0;
+    let totalTurnos = 0;
     for (const shift of shifts) {
-      const name = shift.officer_name || 'Unknown';
+      const discordId = shift.officer_discord || shift.discord_id || 'Desconocido';
+      const name = shift.officer_name || shift.username || 'Desconocido';
+      const dept = shift.department || 'Sin departamento';
+      const rank = shift.officer_rank || shift.rank || 'Sin rango';
       const start = new Date(shift.start_time);
       const end = shift.end_time ? new Date(shift.end_time) : new Date();
       const hours = (end - start) / (1000 * 60 * 60);
-      horasPorOficial[name] = (horasPorOficial[name] || 0) + hours;
+      if (!oficiales[discordId]) {
+        oficiales[discordId] = { name, discordId, dept, rank, hours: 0, turnos: 0 };
+      }
+      oficiales[discordId].hours += hours;
+      oficiales[discordId].turnos += 1;
+      totalHours += hours;
+      totalTurnos += 1;
     }
 
-    // Generar embed para Discord
+    const lista = Object.values(oficiales).sort((a, b) => b.hours - a.hours);
+
+    // Generar embed para Discord con todos los datos
+    const fields = lista.slice(0, 25).map(o => ({
+      name: `👮 ${o.name}`,
+      value: `🆔 \`${o.discordId}\`\n🏢 ${o.dept}\n🎖️ ${o.rank}\n⏱️ ${o.hours.toFixed(2)}h\n📅 ${o.turnos} turno(s)`,
+      inline: true,
+    }));
+
     const embed = {
       title: '📊 Reporte de Horas — Últimas 24h',
-      description: `Generado: ${new Date().toLocaleString('es-ES')}`,
+      description: `Generado: ${new Date().toLocaleString('es-ES')}\n🔗 Fuente: Gestión de Horas MDT`,
       color: 0x3b6fb6,
-      fields: Object.entries(horasPorOficial)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 20)
-        .map(([name, hours]) => ({
-          name: name,
-          value: `\`${hours.toFixed(2)} horas\``,
-          inline: true,
-        })),
-      footer: { text: `Total: ${Object.values(horasPorOficial).reduce((a, b) => a + b, 0).toFixed(2)} horas` },
+      fields: [
+        {
+          name: '📈 Totales',
+          value: `**Horas:** ${totalHours.toFixed(2)}h\n**Oficiales:** ${lista.length}\n**Turnos:** ${totalTurnos}`,
+          inline: false,
+        },
+        ...fields
+      ],
+      footer: { text: 'HOUSTON RP — Gestión de Horas Automática' },
     };
 
     // Enviar a webhook

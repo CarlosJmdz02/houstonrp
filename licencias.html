@@ -1123,7 +1123,8 @@
 
       <!-- TABS -->
       <div class="tabs">
-        <div class="tab active" data-tab="apply" onclick="switchTab('apply')">📋 Registrar</div>
+        <div class="tab active" data-tab="apply" onclick="switchTab('apply')">📋 Registrar Licencias</div>
+        <div class="tab" data-tab="vehicles" onclick="switchTab('vehicles')">🚗 Registrar Vehículo</div>
       </div>
 
       <!-- TAB: APPLY -->
@@ -1187,6 +1188,56 @@
               <button class="btn btn-success" id="btn-apply-ins" onclick="applyLicense('insurance')">Contratar Seguranza</button>
               <button class="btn btn-gold" id="btn-renew-ins" onclick="renewLicense('insurance')">Renovar Seguranza</button>
               <span id="ins-result" style="font-size:12px;color:var(--text-dim);"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: REGISTRAR VEHÍCULO -->
+      <div id="section-vehicles" class="tab-section">
+        <div class="panel">
+          <h2>🚗 Registrar Vehículo</h2>
+          <p class="hint">Registra tus vehículos en el DMV (máximo 10 vehículos por personaje).</p>
+          
+          <!-- MIS VEHÍCULOS -->
+          <div id="my-vehicles-panel" style="display:none;margin-bottom:20px;">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--accent-cyan);margin-bottom:12px;">📋 Tus Vehículos Registrados (<span id="vehicle-count">0</span>/10)</div>
+            <div id="my-vehicles-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;"></div>
+          </div>
+
+          <!-- FORMULARIO NUEVO VEHÍCULO -->
+          <div class="license-card" style="margin-top:20px;">
+            <div class="license-card-header">
+              <div class="license-icon">🚙</div>
+              <div class="license-card-title">Registrar Nuevo Vehículo</div>
+            </div>
+            <div class="field">
+              <label>Propietario (Nombre IC)</label>
+              <input id="vehicle-owner" type="text" placeholder="Tu nombre IC" readonly>
+            </div>
+            <div class="field">
+              <label>Placa del Vehículo *</label>
+              <input id="vehicle-plate" type="text" placeholder="ej. ABC-123" maxlength="8">
+            </div>
+            <div class="field">
+              <label>Modelo del Vehículo *</label>
+              <input id="vehicle-model" type="text" placeholder="ej. Toyota Corolla" maxlength="50">
+            </div>
+            <div class="field">
+              <label>Color *</label>
+              <input id="vehicle-color" type="text" placeholder="ej. Negro" maxlength="30">
+            </div>
+            <div class="field">
+              <label>Año *</label>
+              <input id="vehicle-year" type="number" placeholder="ej. 2024" min="1990" max="2030">
+            </div>
+            <div class="field">
+              <label>VIN (Número de Chasis)</label>
+              <input id="vehicle-vin" type="text" placeholder="Opcional" maxlength="20">
+            </div>
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-success" id="btn-register-vehicle" onclick="registerVehicle()">Registrar Vehículo</button>
+              <span id="vehicle-result" style="font-size:12px;color:var(--text-dim);"></span>
             </div>
           </div>
         </div>
@@ -1546,6 +1597,117 @@
       btn.disabled = false;
       btn.textContent = renewLabel;
     }
+
+    // ── REGISTRAR VEHÍCULO ──
+    async function loadMyVehicles() {
+      try {
+        const vehicles = await supaSelect('vehicles', '*', {
+          owner_discord: `eq.${userId}`,
+          order: 'created_at.desc',
+          limit: '10'
+        }).catch(() => []);
+
+        const panel = $('my-vehicles-panel');
+        const list = $('my-vehicles-list');
+        const count = $('vehicle-count');
+
+        if (!vehicles || vehicles.length === 0) {
+          panel.style.display = 'none';
+          return;
+        }
+
+        panel.style.display = 'block';
+        count.textContent = vehicles.length;
+        list.innerHTML = vehicles.map(v => `
+          <div style="padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;">
+            <div style="font-weight:600;color:var(--accent-cyan);margin-bottom:4px;">${v.plate || 'SIN PLACA'}</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">
+              <div>🚗 ${v.model || 'Modelo desconocido'}</div>
+              <div>🎨 Color: ${v.color || '—'}</div>
+              <div>📅 Año: ${v.year || '—'}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error('[vehicles] Error cargando:', e);
+      }
+    }
+
+    async function registerVehicle() {
+      const plate = $('vehicle-plate').value.trim().toUpperCase();
+      const model = $('vehicle-model').value.trim();
+      const color = $('vehicle-color').value.trim();
+      const year = parseInt($('vehicle-year').value);
+      const vin = $('vehicle-vin').value.trim();
+      const btn = $('btn-register-vehicle');
+      const resultEl = $('vehicle-result');
+
+      if (!plate || !model || !color || !year) {
+        resultEl.textContent = 'Completa todos los campos requeridos';
+        resultEl.style.color = 'var(--accent-red)';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+      resultEl.textContent = '';
+
+      try {
+        // Verificar que no tenga más de 10 vehículos
+        const existing = await supaSelect('vehicles', 'id', {
+          owner_discord: `eq.${userId}`
+        }).catch(() => []);
+
+        if ((existing || []).length >= 10) {
+          resultEl.textContent = 'Ya tienes 10 vehículos registrados (límite máximo)';
+          resultEl.style.color = 'var(--accent-red)';
+          btn.disabled = false;
+          btn.textContent = 'Registrar Vehículo';
+          return;
+        }
+
+        // Registrar vehículo
+        await supaInsert('vehicles', {
+          owner_discord: userId,
+          owner_name: userName,
+          plate: plate,
+          model: model,
+          color: color,
+          year: year,
+          vin: vin || null,
+          created_at: new Date().toISOString()
+        });
+
+        resultEl.textContent = `✅ Vehículo ${plate} registrado correctamente`;
+        resultEl.style.color = 'var(--accent-green)';
+
+        // Limpiar formulario
+        $('vehicle-plate').value = '';
+        $('vehicle-model').value = '';
+        $('vehicle-color').value = '';
+        $('vehicle-year').value = '';
+        $('vehicle-vin').value = '';
+
+        // Recargar lista
+        await loadMyVehicles();
+
+      } catch (e) {
+        console.error('[vehicles] Error:', e);
+        resultEl.textContent = `Error al registrar: ${e.message || 'intenta de nuevo'}`;
+        resultEl.style.color = 'var(--accent-red)';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrar Vehículo';
+      }
+    }
+
+    // ── INIT MEJORADO ──
+    const initOrig = init;
+    window.init = async function() {
+      await initOrig();
+      $('vehicle-owner').value = userName;
+      await loadMyVehicles();
+    };
 
 init();
   </script>
