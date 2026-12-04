@@ -1519,23 +1519,12 @@
 
   <div class="content">
 
-    <div class="maintenance-banner" role="status">
-      <div class="mb-icon">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      </div>
-      <div class="mb-body">
-        <div class="mb-title">Marketplace en mantenimiento</div>
-        <div class="mb-desc">
-          Estamos actualizando las propiedades al nuevo <strong>update de ERLC 2026</strong>, por lo que todas las casas est├ín <strong>no disponibles</strong> temporalmente. En este momento <strong>no se pueden comprar propiedades</strong>; la <strong>Tienda</strong> de abajo s├¡ funciona con normalidad.
-        </div>
-      </div>
-      <span class="mb-pill">Propiedades pausadas</span>
-    </div>
+    <!-- Marketplace now shows vehicles for sale -->
 
     <div class="page-header">
       <div class="page-heading">
         <div class="page-title">Market<span>Place</span></div>
-        <div class="page-subtitle">Explora propiedades disponibles para compra.</div>
+        <div class="page-subtitle">Vehículos disponibles para compra en Houston RP.</div>
       </div>
       <button class="btn-sort asc" id="btn-sort" title="Ordenar por precio">
         <span class="sort-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6,9 12,15 18,9"/></svg></span>
@@ -1546,9 +1535,9 @@
 <div class="market-toolbar">
       <div class="filter-bar" id="filter-bar">
         <button class="filter-btn active" data-filter="todos">Todos</button>
-        <button class="filter-btn" data-filter="vivienda">Viviendas</button>
-        <button class="filter-btn" data-filter="negocio">Negocios</button>
-        <button class="filter-btn" data-filter="tienda">🛒 Tienda</button>
+        <button class="filter-btn" data-filter="civil">🚗 Civil</button>
+        <button class="filter-btn" data-filter="police">🚓 Policía</button>
+        <button class="filter-btn" data-filter="emergency">🚑 Emergencia</button>
       </div>
       <div class="toolbar-right">
         <div class="search-wrap">
@@ -2614,34 +2603,110 @@
     },
   ];
 
-// Propiedades compradas por el usuario (se guardan en Supabase)
+// ━━━━ VEHICLES MARKETPLACE ━━━━
+// Vehículos disponibles para compra
+  let VEHICLES_MARKET = [];
+  const myVehicles = {};
   const RESALE_RATE = 0.75;
-  const myProps = {};
+  const myProps = {}; // Keep for compatibility
+  
+  // Precios de vehículos base por categoría
+  const VEHICLE_PRICES = {
+    'civil': {
+      'Toyota Corolla': 15000,
+      'Honda Civic': 16000,
+      'Ford Focus': 14000,
+      'Nissan Altima': 18000,
+      'Chevrolet Cruze': 13000,
+      'Hyundai Elantra': 12000,
+      'Mazda3': 17000,
+      'Volkswagen Jetta': 16500,
+      'Subaru Legacy': 20000,
+      'Kia Optima': 15500,
+      'default': 14000
+    },
+    'police': {
+      'Police Interceptor': 45000,
+      'Police Cruiser': 42000,
+      'Police SUV': 50000,
+      'default': 45000
+    },
+    'emergency': {
+      'Ambulance': 55000,
+      'Fire Truck': 65000,
+      'Rescue Vehicle': 60000,
+      'default': 55000
+    }
+  };
+
+  function getVehiclePrice(model, category = 'civil') {
+    const prices = VEHICLE_PRICES[category] || VEHICLE_PRICES['civil'];
+    return prices[model] || prices['default'];
+  }
 
   function resaleValue(prop) {
     return Math.floor((myProps[prop.id]?.price_paid || prop.price) * RESALE_RATE);
   }
 
+  async function loadVehiclesMarket() {
+    try {
+      // Cargar vehículos disponibles en venta desde tabla vehicles_market
+      let vehicles = await supaSelect('vehicles_market', '*', {}).catch(() => []);
+      
+      // Si no hay en tabla vehicles_market, generar algunos de ejemplo
+      if (!vehicles || vehicles.length === 0) {
+        const defaultModels = [
+          { model: 'Toyota Corolla', category: 'civil', color: 'Blanco' },
+          { model: 'Honda Civic', category: 'civil', color: 'Negro' },
+          { model: 'Ford Focus', category: 'civil', color: 'Plata' },
+          { model: 'Nissan Altima', category: 'civil', color: 'Azul' },
+          { model: 'Police Interceptor', category: 'police', color: 'Blanco/Negro' },
+        ];
+        vehicles = defaultModels.map((v, i) => ({
+          id: i + 1,
+          model: v.model,
+          category: v.category,
+          color: v.color,
+          year: 2024,
+          seller_discord: null,
+          image: 'images/assets/car-default.png'
+        }));
+      }
+      
+      VEHICLES_MARKET = vehicles.map(v => ({
+        ...v,
+        price: getVehiclePrice(v.model, v.category),
+        name: `${v.model} (${v.color})`,
+        type: v.category,
+        images: v.image ? [v.image] : []
+      }));
+    } catch (e) {
+      console.error('[vehicles] Error cargando:', e);
+      VEHICLES_MARKET = [];
+    }
+  }
+
   async function loadOwned() {
     if (!userId) return;
+    try {
+      // Cargar vehículos comprados por el usuario
+      const vehicles = await supaSelect('vehicles', 'id,plate,model,color,owner_discord', { 
+        owner_discord: `eq.${userId}` 
+      }).catch(() => []);
+      for (const v of vehicles || []) {
+        myVehicles[v.id] = { plate: v.plate, price_paid: getVehiclePrice(v.model) };
+      }
+    } catch (e) {
+      console.error('[vehicles] loadOwned error:', e);
+    }
+    
+    // Cargar propiedades también (para compatibilidad)
     try {
       const rows = await supaSelect('properties', 'id,owner,price_paid', { owner: `eq.${userId}` });
       for (const r of rows || []) myProps[r.id] = { price_paid: parseInt(r.price_paid) || 0 };
     } catch (e) {
       console.error('loadOwned error:', e);
     }
-    // Migrar compras guardadas en localStorage (versiones anteriores)
-    try {
-      const legacy = JSON.parse(localStorage.getItem('hrp_marketplace_owned') || '[]');
-      for (const id of legacy) {
-        if (myProps[id]) continue;
-        const p = PROPERTIES.find(x => x.id === id);
-        if (!p) continue;
-        myProps[id] = { price_paid: p.price };
-        supaUpsert('properties', { id, owner: userId, price_paid: p.price }, 'id').catch(() => {});
-      }
-    } catch {}
-    try { localStorage.removeItem('hrp_marketplace_owned'); } catch {}
   }
 
 let sortAsc = true;
@@ -2689,28 +2754,13 @@ const PER_PAGE = 10;
       console.error('ERROR: No se encontró elemento market-grid');
       return;
     }
-    console.log('renderProperties llamado, filter:', activeFilter, 'PROPERTIES length:', PROPERTIES.length);
+    console.log('renderProperties llamado, filter:', activeFilter, 'VEHICLES_MARKET length:', VEHICLES_MARKET.length);
     const pag = document.querySelector('.pagination');
-    const banner = document.querySelector('.maintenance-banner');
 
-    // ΓöÇΓöÇ Categor├¡a "Tienda": mismas tarjetas, mismo grid ΓöÇΓöÇ
-    // El aviso de mantenimiento es SOLO de propiedades: en la Tienda no va.
-    if (activeFilter === 'tienda') {
-      if (banner) banner.style.display = 'none';
-      if (pag) pag.style.display = 'none';
-      const cntT = $('market-count');
-      if (cntT) cntT.textContent = SHOP_ITEMS.length + ' art├¡culos';
-      renderShopCards(grid);
-      return;
-    }
-    if (banner) banner.style.display = '';
-    if (pag) pag.style.display = '';
-
-    // Solo propiedades completadas por el admin (con nombre o precio)
-    const all = [...PROPERTIES]
-      .filter(p => p.name || p.price > 0)
-      .filter(p => activeFilter === 'todos' || p.type === activeFilter)
-      .filter(p => !searchQuery || (p.name || '').toLowerCase().includes(searchQuery))
+    // Filtrar vehículos
+    const all = [...VEHICLES_MARKET]
+      .filter(v => activeFilter === 'todos' || v.type === activeFilter)
+      .filter(v => !searchQuery || (v.name || '').toLowerCase().includes(searchQuery))
       .sort((a, b) => sortAsc ? a.price - b.price : b.price - a.price);
 
     const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
@@ -2719,62 +2769,60 @@ const PER_PAGE = 10;
     const list = all.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
     const countEl = $('market-count');
-    if (countEl) countEl.textContent = all.length + ' de ' + PROPERTIES.filter(p => p.name || p.price > 0).length + ' propiedades';
+    if (countEl) countEl.textContent = all.length + ' vehículos disponibles';
 
     const prevBtn = $('page-prev');
     const nextBtn = $('page-next');
     const infoEl = $('page-info');
     if (prevBtn) prevBtn.disabled = currentPage <= 1;
     if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
-    if (infoEl) infoEl.textContent = 'P├ígina ' + currentPage + ' de ' + totalPages;
+    if (infoEl) infoEl.textContent = 'Página ' + currentPage + ' de ' + totalPages;
 
     grid.innerHTML = '';
 
     if (!list.length) {
       grid.innerHTML = `
         <div class="market-empty">
-          <div class="big-icon">≡ƒöì</div>
-          <h3>${searchQuery ? 'No se encontraron propiedades' : 'No hay propiedades disponibles'}</h3>
-          <p>${searchQuery ? 'Prueba con otro nombre.' : 'Vuelve m├ís tarde.'}</p>
+          <div class="big-icon">🚗</div>
+          <h3>${searchQuery ? 'No se encontraron vehículos' : 'No hay vehículos disponibles'}</h3>
+          <p>${searchQuery ? 'Prueba con otro modelo.' : 'Vuelve más tarde.'}</p>
         </div>`;
       return;
     }
 
-list.forEach(prop => {
-      const isMine = !!myProps[prop.id];
-      const title = prop.name || ('Propiedad #' + prop.id);
-      const isBusiness = prop.type === 'negocio';
-      const images = carImages(prop);
-      if (!(prop.id in carState)) carState[prop.id] = 0;
+    list.forEach(vehicle => {
+      const isMine = !!myVehicles[vehicle.id];
+      const title = vehicle.name || vehicle.model;
+      const images = carImages(vehicle);
+      if (!(vehicle.id in carState)) carState[vehicle.id] = 0;
       const card = document.createElement('div');
       card.className = 'prop-card';
-      card.id = getCardId(prop.id);
+      card.id = getCardId(vehicle.id);
       card.innerHTML = `
         <div class="prop-image">
           <div class="carousel">
-            <div class="track" id="car-track-${prop.id}">
+            <div class="track" id="car-track-${vehicle.id}">
               ${images.length
-                ? images.map(src => `<img src="${src}" alt="${title}" loading="lazy" onerror="this.style.display='none';syncCarousel(${prop.id})">`).join('')
-                : '<div class="no-photo">≡ƒÅá</div>'}
+                ? images.map(src => `<img src="${src}" alt="${title}" loading="lazy" onerror="this.style.display='none';syncCarousel(${vehicle.id})">`).join('')
+                : '<div class="no-photo">🚗</div>'}
             </div>
-            <button class="car-arrow prev" type="button" data-car="${prop.id}" data-dir="-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg></button>
-            <button class="car-arrow next" type="button" data-car="${prop.id}" data-dir="1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg></button>
-            <div class="car-dots" id="car-dots-${prop.id}"></div>
+            <button class="car-arrow prev" type="button" data-car="${vehicle.id}" data-dir="-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg></button>
+            <button class="car-arrow next" type="button" data-car="${vehicle.id}" data-dir="1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg></button>
+            <div class="car-dots" id="car-dots-${vehicle.id}"></div>
           </div>
-          <span class="prop-status ${isMine ? 'sold' : 'unavailable'}">${isMine ? 'Comprada' : 'No disponible'}</span>
-          ${isBusiness ? '<span class="prop-status business">Negocio</span>' : ''}
+          <span class="prop-status ${isMine ? 'sold' : 'available'}"><span class="category-badge">${vehicle.type.toUpperCase()}</span></span>
         </div>
         <div class="prop-body">
-          <div class="prop-price">$${prop.price.toLocaleString()}</div>
-          <div class="prop-address">${title}</div>
-          <button class="btn-view ${isMine ? 'btn-sell' : ''}" data-id="${prop.id}">
+          <div class="prop-price">$${vehicle.price.toLocaleString()}</div>
+          <div class="prop-address">${title} ${vehicle.year ? '(' + vehicle.year + ')' : ''}</div>
+          <button class="btn-view" data-id="${vehicle.id}" data-is-mine="${isMine ? 'true' : 'false'}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            ${isMine ? 'Vender por $' + resaleValue(prop).toLocaleString() : 'Ver Propiedad'}
+            ${isMine ? 'Vender por $' + Math.floor(vehicle.price * RESALE_RATE).toLocaleString() : 'Comprar'}
           </button>
-          ${isMine ? '<div class="prop-owner">Γ£ö Due├▒o: ' + userName + '</div>' : ''}
+          ${vehicle.color ? '<div class="prop-owner">🎨 Color: ' + vehicle.color + '</div>' : ''}
         </div>`;
       grid.appendChild(card);
-      syncCarousel(prop.id);
+      syncCarousel(vehicle.id);
     });
   }
 
@@ -2918,23 +2966,23 @@ list.forEach(prop => {
   let sellConfirm = false;
 
   function openModal(id) {
-    const prop = PROPERTIES.find(p => p.id === id);
-    if (!prop) return;
-    currentProp = prop;
+    const vehicle = VEHICLES_MARKET.find(v => v.id === id);
+    if (!vehicle) return;
+    currentProp = vehicle;
     sellConfirm = false;
-const title = prop.name || ('Propiedad #' + prop.id);
-    const images = carImages(prop);
+    const title = vehicle.name || vehicle.model;
+    const images = carImages(vehicle);
     modalIndex = 0;
     $('modal-track').innerHTML = images.length
       ? images.map(src => `<img src="${src}" alt="${title}" onerror="this.style.display='none';syncModalCarousel()">`).join('')
-      : '<div class="no-photo">≡ƒÅá</div>';
+      : '<div class="no-photo">🚗</div>';
     $('modal-dots').innerHTML = '';
-    $('modal-price').textContent = '$' + prop.price.toLocaleString();
+    $('modal-price').textContent = '$' + vehicle.price.toLocaleString();
     $('modal-address').textContent = title;
-    $('modal-type').textContent = prop.type === 'negocio' ? 'Negocio' : 'Vivienda';
-    $('modal-bedrooms').textContent = 'N.┬║ ' + prop.id;
-    const isMine = !!myProps[prop.id];
-    $('modal-state').textContent = isMine ? 'Comprada' : 'No disponible';
+    $('modal-type').textContent = `Categoría: ${vehicle.type.toUpperCase()}`;
+    $('modal-bedrooms').textContent = 'Color: ' + (vehicle.color || '—');
+    const isMine = !!myVehicles[vehicle.id];
+    $('modal-state').textContent = isMine ? 'Comprado' : 'Disponible';
     syncModalCarousel();
 
     const balEl = $('modal-balance');
@@ -2943,17 +2991,19 @@ const title = prop.name || ('Propiedad #' + prop.id);
     if (isMine) {
       buyBtn.classList.add('sell');
       buyBtn.classList.remove('buy');
-      buyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Vender por $${resaleValue(prop).toLocaleString()}`;
+      const resalePrice = Math.floor(vehicle.price * RESALE_RATE);
+      buyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Vender por $${resalePrice.toLocaleString()}`;
       buyBtn.disabled = false;
       if (balEl) {
         balEl.textContent = hrpFormatBalance(myBalance);
         balEl.classList.remove('insufficient');
       }
-      if (sellNote) sellNote.innerHTML = `Al vender recibes <strong>$${resaleValue(prop).toLocaleString()}</strong> (75% de los <strong>$${(myProps[prop.id]?.price_paid || prop.price).toLocaleString()}</strong> que pagaste).`;
+      const pricePaid = myVehicles[vehicle.id]?.price_paid || vehicle.price;
+      if (sellNote) sellNote.innerHTML = `Al vender recibes <strong>$${resalePrice.toLocaleString()}</strong> (75% de los <strong>$${pricePaid.toLocaleString()}</strong> que pagaste).`;
     } else {
       buyBtn.classList.remove('sell', 'confirming');
       buyBtn.classList.add('buy');
-      buyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11h14"/><path d="M12 4v14"/></svg> Comprar Propiedad`;
+      buyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11h14"/><path d="M12 4v14"/></svg> Comprar Vehículo`;
       if (sellNote) sellNote.innerHTML = '';
       if (myBalance === null) {
         if (balEl) {
@@ -2962,19 +3012,13 @@ const title = prop.name || ('Propiedad #' + prop.id);
         }
         buyBtn.disabled = true;
       } else {
-        const enough = myBalance >= prop.price;
+        const enough = myBalance >= vehicle.price;
         if (balEl) {
           balEl.textContent = hrpFormatBalance(myBalance);
           balEl.classList.toggle('insufficient', !enough);
         }
         buyBtn.disabled = !enough;
       }
-
-      // Mantenimiento: compras pausadas (update ERLC 2026)
-      buyBtn.disabled = true;
-      buyBtn.classList.remove('confirming');
-      buyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> No disponible`;
-      if (sellNote) sellNote.innerHTML = `<strong>En mantenimiento.</strong> Las compras est├ín pausadas mientras actualizamos las propiedades al <strong>update de ERLC 2026</strong>.`;
     }
     $('modal-overlay').classList.add('open');
   }
@@ -2990,40 +3034,40 @@ const title = prop.name || ('Propiedad #' + prop.id);
     if (e.target === $('modal-overlay')) closeModal();
   });
 
-// ΓöÇΓöÇ Compra / Venta ΓöÇΓöÇ
+// ━━━ Compra / Venta de Vehículos ━━━
   $('modal-buy').addEventListener('click', async () => {
     if (!currentProp || !userId) return;
-    const prop = currentProp;
+    const vehicle = currentProp;
 
-    // Mantenimiento: compras pausadas (update ERLC 2026)
-    if (!myProps[prop.id]) {
-      showToast('Las compras est├ín pausadas: el marketplace est├í en mantenimiento (update ERLC 2026).', 'error');
-      return;
-    }
-
-    // Venta: primero confirmaci├│n, luego se ejecuta
-    if (myProps[prop.id]) {
+    // Venta: primero confirmación, luego se ejecuta
+    if (myVehicles[vehicle.id]) {
       if (!sellConfirm) {
         sellConfirm = true;
         const btn = $('modal-buy');
         btn.classList.add('confirming');
-        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Confirmar venta por $${resaleValue(prop).toLocaleString()}`;
+        const resalePrice = Math.floor(vehicle.price * RESALE_RATE);
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Confirmar venta por $${resalePrice.toLocaleString()}`;
         return;
       }
-      const amount = resaleValue(prop);
+      const resalePrice = Math.floor(vehicle.price * RESALE_RATE);
       try {
-        await supaDelete('properties', { id: `eq.${prop.id}` });
-        const credited = await hrpAddBalance(userId, amount);
+        // Eliminar del inventario del usuario
+        await supaDelete('vehicles', { id: `eq.${vehicle.id}`, owner_discord: `eq.${userId}` });
+        
+        // Acreditar dinero
+        const credited = await hrpAddBalance(userId, resalePrice);
         if (!credited) {
           showToast('Error al acreditar el dinero. Intenta de nuevo.', 'error');
           return;
         }
-        delete myProps[prop.id];
-        myBalance = myBalance === null ? null : myBalance + amount;
+        delete myVehicles[vehicle.id];
+        myBalance = myBalance === null ? null : myBalance + resalePrice;
         closeModal();
+        await loadVehiclesMarket();
+        await loadOwned();
         renderProperties();
         loadBalance();
-        showToast(`┬íVendiste ${prop.name}! Recibiste $${amount.toLocaleString()} (75% de lo que pagaste).`, 'success');
+        showToast(`¡Vendiste ${vehicle.name}! Recibiste $${resalePrice.toLocaleString()} (75% de lo que pagaste).`, 'success');
       } catch (e) {
         console.error('Sell error:', e);
         showToast('Error al procesar la venta. Intenta de nuevo.', 'error');
@@ -3031,41 +3075,50 @@ const title = prop.name || ('Propiedad #' + prop.id);
       return;
     }
 
-    // Re-chequeo de fondos
+    // Compra: re-chequeo de fondos
     const balance = await hrpGetBalance(userId);
-    if (balance === null || balance < prop.price) {
+    if (balance === null || balance < vehicle.price) {
       myBalance = balance;
-      showToast('Fondos insuficientes para comprar esta propiedad.', 'error');
+      showToast('Fondos insuficientes para comprar este vehículo.', 'error');
       closeModal();
       loadBalance();
       return;
     }
 
-    // Descontar de la econom├¡a
-    const ok = await hrpDeductBalance(userId, prop.price);
+    // Descontar de la economía
+    const ok = await hrpDeductBalance(userId, vehicle.price);
     if (!ok) {
       showToast('Error al procesar el pago. Intenta de nuevo.', 'error');
       return;
     }
 
-    // Guardar el propietario en Supabase
+    // Guardar vehículo en la tabla de vehículos del usuario
     try {
-      await supaUpsert('properties', { id: prop.id, owner: userId, price_paid: prop.price }, 'id');
+      await supaInsert('vehicles', {
+        owner_discord: userId,
+        owner_name: userName,
+        plate: `${vehicle.type.substring(0,1).toUpperCase()}${Math.floor(Math.random() * 999)}`,
+        model: vehicle.model,
+        color: vehicle.color,
+        year: vehicle.year,
+        created_at: new Date().toISOString()
+      });
     } catch (e) {
-      console.error('Persist owner error:', e);
-      await hrpAddBalance(userId, prop.price);
-      showToast('Error al guardar la compra. Tu dinero fue devuelto.', 'error');
+      console.error('Persist vehicle error:', e);
+      await hrpAddBalance(userId, vehicle.price);
+      showToast('Error al guardar el vehículo. Tu dinero fue devuelto.', 'error');
       loadBalance();
       return;
     }
 
-    myProps[prop.id] = { price_paid: prop.price };
-
-    myBalance = balance - prop.price;
+    myVehicles[vehicle.id] = { price_paid: vehicle.price };
+    myBalance = balance - vehicle.price;
     closeModal();
+    await loadVehiclesMarket();
+    await loadOwned();
     renderProperties();
     loadBalance();
-    showToast(`┬íPropiedad adquirida! Se descontaron $${prop.price.toLocaleString()} de tu balance.`, 'success');
+    showToast(`¡Vehículo comprado! Se descontaron $${vehicle.price.toLocaleString()} de tu balance.`, 'success');
   });
 
 // ΓöÇΓöÇ Click en "Ver Propiedad" + flechas carrusel (event delegation) ΓöÇΓöÇ
@@ -3185,9 +3238,13 @@ const title = prop.name || ('Propiedad #' + prop.id);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
   }
 
-// Init - Mostrar propiedades directamente
-  renderProperties();
-  loadOwned().catch(() => {});
+// Init - Cargar y mostrar vehículos
+  (async () => {
+    await loadVehiclesMarket();
+    await loadOwned();
+    await loadBalance();
+    renderProperties();
+  })();
 </script>
 </body>
 </html>
