@@ -4333,11 +4333,12 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  if (e.target && e.target.id === 'warning-save') saveWarning();
  });
 
- function warningsOf(records) {
- return (records || []).filter(function (r) { return r.type === 'warning'; });
- }
-  window.openWarningModal = window.openWarningModal;
-  async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
+  function warningsOf(records) {
+  return (records || []).filter(function (r) { return r.type === 'warning'; });
+  }
+   window.openWarningModal = window.openWarningModal;
+   window.deleteWarning = deleteWarning;
+   async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
 
    async function deleteWarning(btn) {
      const card = btn.closest('.warning-card');
