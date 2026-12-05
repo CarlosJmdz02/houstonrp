@@ -3491,17 +3491,18 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  $('bolo-body').innerHTML = '';
  $('bolo-count').textContent = '0';
 
- try {
- const [avatarUrl, characters, records, vehicles, bolos] = await Promise.all([
- fetchRobloxAvatar(robloxUsername).catch(() => null),
- supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
- supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
- supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${robloxUsername}*,owner_discord.ilike.*${robloxUsername}*)` }).catch(() => []),
- boloFetchAll(100).catch(() => []),
- ]);
+  try {
+  const [avatarUrl, characters, records, vehicles, bolos, notes] = await Promise.all([
+  fetchRobloxAvatar(robloxUsername).catch(() => null),
+  supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
+  supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
+  supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${robloxUsername}*,owner_discord.ilike.*${robloxUsername}*)` }).catch(() => []),
+  boloFetchAll(100).catch(() => []),
+  supaSelect('police_notes', '*', { target_discord: `ilike.*${robloxUsername}*`, order: 'created_at.desc', limit: '100' }).catch(() => []),
+  ]);
 
- const arrests = (records || []).filter(r => r.type === 'arrest');
- const fines = (records || []).filter(r => r.type === 'fine');
+  const arrests = (records || []).filter(r => r.type === 'arrest');
+  const fines = (records || []).filter(r => r.type === 'fine');
 
  let discordIds = [];
  (characters || []).forEach(c => { if (c.user_discord) discordIds.push(c.user_discord); });
@@ -3710,20 +3711,20 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
 
       // ── NOTAS Y MARCADORES ──
       try {
-        const warnings = (records || []).filter(r => r.type === 'warning');
+        const warnings = (notes || []);
        $('warnings-count').textContent = warnings.length;
        if (warnings.length === 0) {
          $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
        } else {
           $('warnings-body').innerHTML = warnings.map((r, idx) => {
             try {
-              const isMarker = (r.reason || '').startsWith('🚨 MARCADOR:');
+              const isMarker = r.type === 'marker';
               const icon = isMarker ? '🚨' : '📝';
              const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
              const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
              const textColor = isMarker ? '#fbbf24' : '#34d399';
              const badgeBg = isMarker ? 'rgba(251,191,36,0.15)' : 'rgba(52,211,153,0.12)';
-             const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
+             const reason = r.content || '';
              const d = new Date(r.created_at);
              const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
              const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
@@ -4300,18 +4301,16 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
    const btn = document.getElementById('warning-save');
    btn.disabled = true; btn.textContent = 'Guardando...';
    try {
-   const reasonPrefix = warningType === 'marker' ? '🚨 MARCADOR: ' : '📝 NOTA: ';
    const sb = hrpGetSb();
    if (!sb) throw new Error('Supabase no disponible');
    
-   const { error } = await sb.from('police_records').insert({
-     type: 'warning',
+   const { error } = await sb.from('police_notes').insert({
+     type: warningType,
      target_name: warningTarget.name || warningTarget.roblox,
      target_discord: warningTarget.roblox,
      officer_name: userName || 'Oficial',
      officer_discord: userId,
-     reason: reasonPrefix + txt,
-     amount: 0,
+     content: txt,
      created_at: new Date().toISOString(),
    });
    
