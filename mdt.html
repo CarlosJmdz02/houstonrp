@@ -3492,20 +3492,26 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  $('bolo-count').textContent = '0';
 
   try {
-  const [avatarUrl, characters, records, vehicles, bolos, notes] = await Promise.all([
-  fetchRobloxAvatar(robloxUsername).catch(() => null),
-  supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
-  supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
-  supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${robloxUsername}*,owner_discord.ilike.*${robloxUsername}*)` }).catch(() => []),
-  boloFetchAll(100).catch(() => []),
-  supaSelect('police_notes', '*', { target_discord: `ilike.*${robloxUsername}*`, order: 'created_at.desc', limit: '100' }).catch(() => []),
-  ]);
+   const [avatarUrl, characters, records, bolos, notes] = await Promise.all([
+   fetchRobloxAvatar(robloxUsername).catch(() => null),
+   supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
+   supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
+   boloFetchAll(100).catch(() => []),
+   supaSelect('police_notes', '*', { target_discord: `ilike.*${robloxUsername}*`, order: 'created_at.desc', limit: '100' }).catch(() => []),
+   ]);
 
-  const arrests = (records || []).filter(r => r.type === 'arrest');
-  const fines = (records || []).filter(r => r.type === 'fine');
+   const arrests = (records || []).filter(r => r.type === 'arrest');
+   const fines = (records || []).filter(r => r.type === 'fine');
 
- let discordIds = [];
- (characters || []).forEach(c => { if (c.user_discord) discordIds.push(c.user_discord); });
+  let discordIds = [];
+  (characters || []).forEach(c => { if (c.user_discord) discordIds.push(c.user_discord); });
+  
+  // Cargar vehículos después de obtener discordIds
+  let vehicles = [];
+  if (discordIds.length > 0) {
+    const orFilter = `(${discordIds.map(id => `owner_discord.eq.${id}`).join(',')})`;
+    vehicles = await supaSelect('vehicles', '*', { or: orFilter }).catch(() => []);
+  }
 
  let licenses = [];
  if (discordIds.length > 0) {
