@@ -2255,11 +2255,14 @@ audioSalidaDepto.preload = 'auto';
   const main = document.getElementById('tablet-main');
   if (main) main.scrollTop = 0;
  }
- function esc(s) {
- const d = document.createElement('div');
- d.textContent = s || '';
- return d.innerHTML;
- }
+function esc(s) {
+const d = document.createElement('div');
+d.textContent = s || '';
+return d.innerHTML;
+}
+function decodeStr(s) {
+try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s || '') }
+}
 
  let toastTimer = null;
  function showToast(msg, type) {
@@ -3722,8 +3725,8 @@ audioSalidaDepto.preload = 'auto';
         const d = new Date(r.created_at);
         const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
         const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const recordData = btoa(JSON.stringify(r));
-        return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card" data-warning-id="${r.id || idx}" data-warning-data="${recordData}">
+        
+        return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card" data-warning-id="${r.id || idx}" >
         <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, ${textColor}, transparent);opacity:0.6;"></div>
         <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
           <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
@@ -3930,8 +3933,10 @@ audioSalidaDepto.preload = 'auto';
  const frame = $('record-frame');
  if (!overlay || !drawer || !frame) return;
 
- const n = encodeURIComponent(displayName || robloxUsername || '');
- const r = encodeURIComponent(robloxUsername || '');
+  const rawName = decodeStr(displayName || robloxUsername || '');
+  const rawRoblox = decodeStr(robloxUsername || '');
+  const n = encodeURIComponent(rawName);
+  const r = encodeURIComponent(rawRoblox || '');
  const isArrest = type === 'arrest';
  drawernCitizen = robloxUsername;
 
@@ -4324,19 +4329,9 @@ audioSalidaDepto.preload = 'auto';
        return;
      }
      
-     let recordData = null;
-     try {
-       const encoded = card.getAttribute('data-warning-data');
-       if (encoded) {
-         recordData = JSON.parse(atob(encoded));
-       }
-     } catch (e) {
-       console.error('Error decodificando data:', e);
-     }
-     
-     if (!recordData || !recordData.id) {
+     const recordId = card.getAttribute('data-warning-id');
+     if (!recordId) {
        showToast('Error: ID del registro no disponible', true);
-       console.error('recordData:', recordData);
        return;
      }
      
@@ -4345,11 +4340,11 @@ audioSalidaDepto.preload = 'auto';
      try {
        const sb = hrpGetSb();
        if (!sb) throw new Error('Supabase no disponible');
-       console.log('Eliminando registro con id:', recordData.id);
+       console.log('Eliminando registro con id:', recordId);
        const { error } = await sb
          .from('police_records')
          .delete()
-         .eq('id', recordData.id);
+         .eq('id', recordId);
        if (error) throw error;
        showToast('✅ Nota/Marcador eliminado');
        if (currentProfile) await openProfile(currentProfile.robloxUsername);
@@ -5744,6 +5739,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 <!-- Cache Bust: 20261103230140 -->
+
 
 
 

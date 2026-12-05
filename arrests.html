@@ -634,7 +634,7 @@ await deductArrestFine(roblox, totalFine);
         const right = isJail
           ? '<div style="font-family:Rajdhani,sans-serif;font-size:14px;font-weight:700;color:var(--accent-gold);">⛓️ ' + (r.amount || 0) + ' meses</div>'
           : '<div style="font-family:Rajdhani,sans-serif;font-size:14px;font-weight:700;color:var(--accent-gold);">$' + (r.amount || 0).toLocaleString() + '</div>';
-        return '<div class="record-row"><div class="info"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + badge + '<span style="font-weight:600;">' + esc(r.target_name) + '</span><span style="font-size:11px;color:var(--text-dim);">→ ' + esc(r.officer_name) + '</span>' + (code ? '<span style=\'font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);\'>' + code + '</span>' : '') + '</div><div class="meta">' + esc(label) + '</div></div><div style="text-align:right;">' + right + '<div class="meta">' + new Date(r.created_at).toLocaleDateString() + '</div></div></div>';
+        return '<div class="record-row"><div class="info"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + badge + '<span style="font-weight:600;">' + esc(decodeStr(r.target_name)) + '</span><span style="font-size:11px;color:var(--text-dim);">→ ' + esc(r.officer_name) + '</span>' + (code ? '<span style=\'font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-cyan);\'>' + code + '</span>' : '') + '</div><div class="meta">' + esc(label) + '</div></div><div style="text-align:right;">' + right + '<div class="meta">' + new Date(r.created_at).toLocaleDateString() + '</div></div></div>';
       }).join('');
     } catch (_) {
       list.innerHTML = '<div class="no-records" style="color:var(--accent-red);">Error al cargar historial</div>';
@@ -699,8 +699,8 @@ await deductArrestFine(roblox, totalFine);
     $('user-sub').textContent = '@' + userName;
 
     const _u = new URLSearchParams(location.search);
-    if (_u.get('name')) $('arrest-name').value = _u.get('name');
-    if (_u.get('roblox')) $('arrest-roblox').value = _u.get('roblox');
+    if (_u.get('name')) $('arrest-name').value = decodeStr(_u.get('name') || '');
+    if (_u.get('roblox')) $('arrest-roblox').value = decodeStr(_u.get('roblox') || '');
 
     $('arrest-category').addEventListener('change', updateArrestCrimes);
     selectedArrestCrimes.length = 0;

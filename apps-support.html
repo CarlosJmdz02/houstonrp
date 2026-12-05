@@ -150,6 +150,24 @@
 <link rel="stylesheet" href="assets/responsive.css">
 <link rel="stylesheet" href="assets/hrp-dock.css">
 <link rel="stylesheet" href="assets/hrp-theme.css">
+<style>
+html, body {
+  background: #121212 !important;
+  background-image: none !important;
+  background-color: #121212 !important;
+}
+body::after { display: none !important; }
+:root {
+  --bg-void: #121212;
+  --bg-panel: #1a1a1a;
+  --bg-card: #1f1f1f;
+  --bg-hover: #252525;
+  --border: #2a2a2a;
+}
+.sidebar, .topbar { background: var(--bg-panel) !important; }
+.panel { background: var(--bg-panel) !important; }
+.card { background: var(--bg-card) !important; }
+</style>
 </head>
 <body>
 
@@ -202,7 +220,7 @@
     <div>
       <h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Aplicación & Soporte</h1>
     </div>
-    <a href="/mdt" class="btn btn-primary" style="margin:0;padding:10px 20px;font-size:13px;">← Regresar a la MDT</a>
+    <a href="mdt.html" class="btn btn-primary" style="margin:0;padding:10px 20px;font-size:13px;">← Regresar a la MDT</a>
   </div>
 
   <div class="content">

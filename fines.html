@@ -519,7 +519,7 @@ async function loadFines(){
         <div class="info">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="type-badge fine">💰 Multa</span>
-            <span style="font-weight:600;">${esc(r.target_name)}</span>
+            <span style="font-weight:600;">${esc(decodeStr(r.target_name))}</span>
             <span style="color:var(--accent-gold);font-family:'JetBrains Mono',monospace;font-size:13px;">$${(r.amount||0).toLocaleString()}</span>
             <span style="font-size:11px;color:var(--text-dim);">→ ${esc(r.officer_name)}</span>
           </div>
@@ -552,8 +552,8 @@ async function init(){
     }
     userId=session.id;userName=session.username||'User';
     const _u = new URLSearchParams(location.search);
-    if (_u.get('name')) $('fine-name').value = _u.get('name');
-    if (_u.get('roblox')) $('fine-roblox').value = _u.get('roblox');
+    if (_u.get('name')) $('fine-name').value = decodeStr(_u.get('name') || '');
+    if (_u.get('roblox')) $('fine-roblox').value = decodeStr(_u.get('roblox') || '');
     const av=$('user-avatar');
     if(av){av.innerHTML=session.avatar?`<img src="https://cdn.discordapp.com/avatars/${session.id}/${session.avatar}.png">`:(userName.charAt(0)||'?').toUpperCase()}
     const nu=$('user-name');if(nu)nu.textContent=userName;
