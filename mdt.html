@@ -3711,35 +3711,36 @@ audioSalidaDepto.preload = 'auto';
    if (warnings.length === 0) {
      $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
    } else {
-     $('warnings-body').innerHTML = warnings.map(r => {
-       const isMarker = r.type === 'incident';
-       const icon = isMarker ? '🚨' : '📝';
-       const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
-       const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
-       const textColor = isMarker ? '#fbbf24' : '#34d399';
-       const badgeBg = isMarker ? 'rgba(251,191,36,0.15)' : 'rgba(52,211,153,0.12)';
-       const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
-       const d = new Date(r.created_at);
-       const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-       const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-       return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card">
-       <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, ${textColor}, transparent);opacity:0.6;"></div>
-       <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
-         <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
-           <div style="font-size:28px;line-height:1;">${icon}</div>
-           <div style="flex:1;min-width:0;">
-             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-               <div style="background:${badgeBg};border:1px solid ${textColor}40;color:${textColor};padding:4px 10px;border-radius:6px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;font-family:'Rajdhani',sans-serif;">${isMarker ? '🚨 MARCADOR' : '📝 NOTA'}</div>
-               <div style="color:#8a93a7;font-size:10px;font-family:'JetBrains Mono',monospace;white-space:nowrap;">${dateStr} ${timeStr}</div>
-             </div>
-             <div style="color:#8a93a7;font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">👮 ${esc(r.officer_name || '-')} (Oficial)</div>
-             <div style="color:var(--text-primary);font-size:13.5px;line-height:1.6;word-break:break-word;">${esc(reason)}</div>
-           </div>
-         </div>
-         <button onclick="deleteWarning(this, '${r.id}')" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:var(--accent-red);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600;flex-shrink:0;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.3)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">✕ Eliminar</button>
-       </div>
-       </div>`;
-     }).join('');
+      $('warnings-body').innerHTML = warnings.map((r, idx) => {
+        const isMarker = r.type === 'incident';
+        const icon = isMarker ? '🚨' : '📝';
+        const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
+        const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
+        const textColor = isMarker ? '#fbbf24' : '#34d399';
+        const badgeBg = isMarker ? 'rgba(251,191,36,0.15)' : 'rgba(52,211,153,0.12)';
+        const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
+        const d = new Date(r.created_at);
+        const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+        const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const recordData = btoa(JSON.stringify(r));
+        return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card" data-warning-id="${r.id || idx}" data-warning-data="${recordData}">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, ${textColor}, transparent);opacity:0.6;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
+            <div style="font-size:28px;line-height:1;">${icon}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <div style="background:${badgeBg};border:1px solid ${textColor}40;color:${textColor};padding:4px 10px;border-radius:6px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;font-family:'Rajdhani',sans-serif;">${isMarker ? '🚨 MARCADOR' : '📝 NOTA'}</div>
+                <div style="color:#8a93a7;font-size:10px;font-family:'JetBrains Mono',monospace;white-space:nowrap;">${dateStr} ${timeStr}</div>
+              </div>
+              <div style="color:#8a93a7;font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">👮 ${esc(r.officer_name || '-')} (Oficial)</div>
+              <div style="color:var(--text-primary);font-size:13.5px;line-height:1.6;word-break:break-word;">${esc(reason)}</div>
+            </div>
+          </div>
+          <button onclick="deleteWarning(this)" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:var(--accent-red);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600;flex-shrink:0;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.3)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">✕ Eliminar</button>
+        </div>
+        </div>`;
+      }).join('');
    }
    
    // Agregar estilos para las tarjetas de warning
@@ -4283,16 +4284,39 @@ audioSalidaDepto.preload = 'auto';
   window.openWarningModal = window.openWarningModal;
   async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
 
-   async function deleteWarning(btn, recordId) {
+   async function deleteWarning(btn) {
+     const card = btn.closest('.warning-card');
+     if (!card) {
+       showToast('Error: Tarjeta no encontrada', true);
+       return;
+     }
+     
+     let recordData = null;
+     try {
+       const encoded = card.getAttribute('data-warning-data');
+       if (encoded) {
+         recordData = JSON.parse(atob(encoded));
+       }
+     } catch (e) {
+       console.error('Error decodificando data:', e);
+     }
+     
+     if (!recordData || !recordData.id) {
+       showToast('Error: ID del registro no disponible', true);
+       console.error('recordData:', recordData);
+       return;
+     }
+     
      if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
      btn.disabled = true;
      try {
        const sb = hrpGetSb();
        if (!sb) throw new Error('Supabase no disponible');
+       console.log('Eliminando registro con id:', recordData.id);
        const { error } = await sb
          .from('police_records')
          .delete()
-         .eq('id', recordId);
+         .eq('id', recordData.id);
        if (error) throw error;
        showToast('✅ Nota/Marcador eliminado');
        if (currentProfile) await openProfile(currentProfile.robloxUsername);
