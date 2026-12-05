@@ -1994,13 +1994,16 @@
 
       console.log("Character data:", { id: character.id, roblox_id: character.roblox_id, roblox: character.roblox });
 
-       const [balance, shifts, adjustments, records, vehicles] = await Promise.all([
-         hrpGetBalance(userId).catch(() => null),
-         supaSelect("police_shift_sessions", "total_seconds", { discord_id: `eq.${userId}`, status: "eq.completed" }).catch(() => []),
-         supaSelect("police_hours_adjustments", "adjustment_seconds", { discord_id: `eq.${userId}` }).catch(() => []),
-         supaSelect("police_records", "type", { officer_discord: `eq.${userId}` }).catch(() => []),
-         supaSelect("vehicles", "id", { owner_discord: `eq.${userId}` }).catch(() => []),
-       ]);
+       // Cargar solo datos esenciales para evitar timeout
+       const [balance, shifts] = await Promise.all([
+          hrpGetBalance(userId).catch(() => null),
+          supaSelect("police_shift_sessions", "total_seconds", { discord_id: `eq.${userId}`, status: "eq.completed" }).catch(() => []),
+        ]);
+       
+       // Cargar datos secundarios sin bloquear
+       const adjustments = await supaSelect("police_hours_adjustments", "adjustment_seconds", { discord_id: `eq.${userId}` }).catch(() => []);
+       const records = await supaSelect("police_records", "type", { officer_discord: `eq.${userId}` }).catch(() => []);
+       const vehicles = await supaSelect("vehicles", "id", { owner_discord: `eq.${userId}` }).catch(() => []);
 
        let totalSeconds = 0;
        (shifts || []).forEach(s => { totalSeconds += (s.total_seconds || 0); });

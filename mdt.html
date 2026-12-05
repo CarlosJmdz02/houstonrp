@@ -3423,13 +3423,16 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  $('btn-search').disabled = true;
 
   try {
-  const [characters, records, vehicles, bolos, notes] = await Promise.all([
+  // Cargar datos esenciales primero
+  const [characters, records, vehicles] = await Promise.all([
   supaSelect('characters', '*', { or: `(roblox.ilike.*${q}*,user_discord.ilike.*${q}*,nombres.ilike.*${q}*,apellidos.ilike.*${q}*)`, limit: '10' }).catch(() => []),
   supaSelect('police_records', '*', { or: `(target_name.ilike.*${q}*,target_discord.ilike.*${q}*)`, order: 'created_at.desc', limit: '50' }).catch(() => []),
   supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${q}*,owner_discord.ilike.*${q}*)` }).catch(() => []),
-  boloFetchAll(100).catch(() => []),
-  supaSelect('police_notes', '*', { target_discord: `ilike.*${q}*` }).catch(() => []),
   ]);
+  
+  // Cargar bolos y notas secuencialmente
+  const bolos = await boloFetchAll(100).catch(() => []);
+  const notes = await supaSelect('police_notes', '*', { target_discord: `ilike.*${q}*` }).catch(() => []);
 
   const arrests = (records || []).filter(rec => rec.type === 'arrest');
   const fines = (records || []).filter(rec => rec.type === 'fine');
@@ -3495,14 +3498,17 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  $('bolo-body').innerHTML = '';
  $('bolo-count').textContent = '0';
 
-  try {
-   const [avatarUrl, characters, records, bolos, notes] = await Promise.all([
-   fetchRobloxAvatar(robloxUsername).catch(() => null),
-   supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
-   supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
-   boloFetchAll(100).catch(() => []),
-   supaSelect('police_notes', '*', { target_discord: `ilike.*${robloxUsername}*`, order: 'created_at.desc', limit: '100' }).catch(() => []),
-   ]);
+   try {
+    // Cargar datos en dos fases para evitar timeout
+    const [avatarUrl, characters, records] = await Promise.all([
+    fetchRobloxAvatar(robloxUsername).catch(() => null),
+    supaSelect('characters', '*', { or: `(roblox.ilike.*${robloxUsername}*,user_discord.ilike.*${robloxUsername}*,nombres.ilike.*${robloxUsername}*,apellidos.ilike.*${robloxUsername}*)`, limit: '10' }).catch(() => []),
+    supaSelect('police_records', '*', { or: `(target_name.ilike.*${robloxUsername}*,target_discord.ilike.*${robloxUsername}*)`, order: 'created_at.desc', limit: '100' }).catch(() => []),
+    ]);
+    
+    // Cargar bolos y notas secuencialmente para no sobrecargar
+    const bolos = await boloFetchAll(100).catch(() => []);
+    const notes = await supaSelect('police_notes', '*', { target_discord: `ilike.*${robloxUsername}*`, order: 'created_at.desc', limit: '100' }).catch(() => []);
 
    const arrests = (records || []).filter(r => r.type === 'arrest');
    const fines = (records || []).filter(r => r.type === 'fine');
