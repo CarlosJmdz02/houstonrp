@@ -3705,15 +3705,15 @@ audioSalidaDepto.preload = 'auto';
   }).join('');
  }
 
-    // ── NOTAS Y MARCADORES ──
-    const warnings = (records || []).filter(r => r.type === 'warning' || r.type === 'incident');
-   $('warnings-count').textContent = warnings.length;
-   if (warnings.length === 0) {
-     $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
-   } else {
-      $('warnings-body').innerHTML = warnings.map((r, idx) => {
-        const isMarker = r.type === 'incident';
-        const icon = isMarker ? '🚨' : '📝';
+     // ── NOTAS Y MARCADORES ──
+     const warnings = (records || []).filter(r => r.type === 'warning');
+    $('warnings-count').textContent = warnings.length;
+    if (warnings.length === 0) {
+      $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
+    } else {
+       $('warnings-body').innerHTML = warnings.map((r, idx) => {
+         const isMarker = (r.reason || '').startsWith('🚨 MARCADOR:');
+         const icon = isMarker ? '🚨' : '📝';
         const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
         const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
         const textColor = isMarker ? '#fbbf24' : '#34d399';
@@ -4021,25 +4021,59 @@ audioSalidaDepto.preload = 'auto';
  // ===== NOTAS / ADVERTENCIAS (type = 'warning' en police_records) =====
  let warningTarget = null;
   window.openWarningModal = function (displayName, robloxUsername) {
-  warningTarget = { name: decodeURIComponent(displayName || ''), roblox: decodeURIComponent(robloxUsername || '') };
-  const el = document.getElementById('warning-modal');
-  if (!el) return;
-  document.getElementById('warning-target').textContent =
-  warningTarget.roblox + (warningTarget.name ? ' • ' + warningTarget.name : '');
-  document.getElementById('warning-text').value = '';
-  document.getElementById('warning-msg').textContent = '';
-  document.getElementById('warning-char-count').textContent = '0';
-  el.style.display = 'flex';
-  
-  // Event listener para contar caracteres
-  const textArea = document.getElementById('warning-text');
-  if (textArea) {
-    textArea.onkeyup = function() {
-      document.getElementById('warning-char-count').textContent = this.value.length;
-    };
-    textArea.focus();
-  }
-  };
+   warningTarget = { name: decodeURIComponent(displayName || ''), roblox: decodeURIComponent(robloxUsername || '') };
+   const el = document.getElementById('warning-modal');
+   if (!el) return;
+   document.getElementById('warning-target').textContent =
+   warningTarget.roblox + (warningTarget.name ? ' • ' + warningTarget.name : '');
+   document.getElementById('warning-text').value = '';
+   document.getElementById('warning-msg').textContent = '';
+   document.getElementById('warning-char-count').textContent = '0';
+   document.querySelector('input[name="warning-type"][value="note"]').checked = true;
+   el.style.display = 'flex';
+   
+   // Event listener para contar caracteres
+   const textArea = document.getElementById('warning-text');
+   if (textArea) {
+     textArea.onkeyup = function() {
+       document.getElementById('warning-char-count').textContent = this.value.length;
+     };
+     textArea.focus();
+   }
+   
+   // Event listeners para selector visual de tipo
+   const markerOption = document.querySelector('.marker-option');
+   const noteOption = document.querySelector('.note-option');
+   const updateVisuals = () => {
+     const selected = document.querySelector('input[name="warning-type"]:checked').value;
+     if (selected === 'marker') {
+       markerOption.style.borderColor = 'rgba(251,191,36,0.8)';
+       markerOption.style.background = 'rgba(251,191,36,0.15)';
+       markerOption.style.boxShadow = '0 0 16px rgba(251,191,36,0.3)';
+       noteOption.style.borderColor = 'rgba(52,211,153,0.3)';
+       noteOption.style.background = 'rgba(52,211,153,0.04)';
+       noteOption.style.boxShadow = 'none';
+     } else {
+       noteOption.style.borderColor = 'rgba(52,211,153,0.8)';
+       noteOption.style.background = 'rgba(52,211,153,0.12)';
+       noteOption.style.boxShadow = '0 0 16px rgba(52,211,153,0.3)';
+       markerOption.style.borderColor = 'rgba(251,191,36,0.4)';
+       markerOption.style.background = 'rgba(251,191,36,0.06)';
+       markerOption.style.boxShadow = 'none';
+     }
+   };
+   if (markerOption && noteOption) {
+     markerOption.addEventListener('click', () => {
+       document.querySelector('input[name="warning-type"][value="marker"]').checked = true;
+       updateVisuals();
+     });
+     noteOption.addEventListener('click', () => {
+       document.querySelector('input[name="warning-type"][value="note"]').checked = true;
+       updateVisuals();
+     });
+     updateVisuals();
+   }
+   };
   function closeWarningModal() {
   const el = document.getElementById('warning-modal');
   if (el) el.style.display = 'none';
@@ -4251,10 +4285,9 @@ audioSalidaDepto.preload = 'auto';
   const btn = document.getElementById('warning-save');
   btn.disabled = true; btn.textContent = 'Guardando...';
   try {
-  const recordType = warningType === 'marker' ? 'incident' : 'warning';
   const reasonPrefix = warningType === 'marker' ? '🚨 MARCADOR: ' : '📝 NOTA: ';
   await hrpInsertPoliceRecord({
-  type: recordType,
+  type: 'warning',
   target_name: warningTarget.name || warningTarget.roblox,
   target_discord: warningTarget.roblox,
   officer_name: userName || 'Oficial',
