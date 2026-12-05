@@ -74,7 +74,9 @@ async function hrpSendToJail(username, months) {
 // =============================
 // 🔵 DISCORD WEBHOOKS
 // =============================
-const HRP_DISCORD_WEBHOOKS = {
+// Los webhooks se cargan desde Netlify env variables (más seguro)
+// Si no están configurados, usa estos valores como fallback
+let HRP_DISCORD_WEBHOOKS = {
   incident: "https://discord.com/api/webhooks/1559298420051542190/I6H79Q0A0Qn9C445iTl2MVv5izSy6AgVMs-Ts4RdQqoFSuXGBj_YsAScMJ1cy7hgkbNC",
   character: "https://discord.com/api/webhooks/1559297416258392256/uQa9XzL0Oc6ogBWGuHgOeD-Z4qCXs-tTJlS036Rrw69nLD8xQ245Mdec7BCoFPncFpIS",
   arrest: "https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP",
@@ -82,6 +84,23 @@ const HRP_DISCORD_WEBHOOKS = {
   license: "https://discord.com/api/webhooks/1559298420051542190/I6H79Q0A0Qn9C445iTl2MVv5izSy6AgVMs-Ts4RdQqoFSuXGBj_YsAScMJ1cy7hgkbNC",
   security: "https://discord.com/api/webhooks/1533626963023888477/f81fV7CyDyU2CEPjygsSwPwxQd4l67uCGoHT8GlGr95sPrelOHD-cQu_-AzbUr6lMDEg",
 };
+
+// Función para cargar webhooks desde servidor (más seguro)
+(async function loadWebhooks() {
+  try {
+    const response = await fetch("/.netlify/functions/get-webhooks");
+    if (response.ok) {
+      const data = await response.json();
+      // Solo reemplaza si tiene valores
+      if (data.incident && data.incident.startsWith('https://discord.com/api/webhooks')) {
+        HRP_DISCORD_WEBHOOKS = data;
+        console.log('[Auth] Webhooks cargados desde servidor seguro');
+      }
+    }
+  } catch (err) {
+    console.log('[Auth] Usando webhooks por defecto', err.message);
+  }
+})();
 
 function hrpGetSiteOrigin() {
   try {
