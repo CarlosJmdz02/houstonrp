@@ -1666,25 +1666,14 @@
            return;
          }
 
-         // Generar VIN único automáticamente
-         const generateVIN = () => {
-           const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-           let vin = '';
-           for (let i = 0; i < 17; i++) {
-             vin += chars.charAt(Math.floor(Math.random() * chars.length));
-           }
-           return vin;
-         };
-
-         // Registrar vehículo (sin created_at y con VIN autogenerado)
+         // Registrar vehículo (solo con columnas que existen en la tabla)
          await supaInsert('vehicles', {
            owner_discord: userId,
            owner_name: userName,
            plate: plate,
            model: model,
            color: color,
-           year: year,
-           vin: generateVIN()
+           year: year
          });
 
          resultEl.textContent = `✅ Vehículo ${plate} registrado correctamente`;
