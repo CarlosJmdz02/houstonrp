@@ -5208,82 +5208,75 @@ async function openHistorialOficial(discordId, displayName) {
 }
 
 async function searchHistorialOficial() {
-  const searchTerm = document.getElementById('historialSearch').value.trim();
-  if (!searchTerm) {
-    alert('Ingresa el discord_id del oficial (ej: CarlosJndz002)');
-    return;
-  }
+   const searchTerm = document.getElementById('historialSearch').value.trim();
+   if (!searchTerm) {
+     alert('Ingresa el nombre y apellido del oficial (ej: Carlos Jimenez)');
+     return;
+   }
 
-  try {
-    // Verificar que supaSelect existe
-    if (typeof supaSelect !== 'function') {
-      alert('Error: Funciones de base de datos no cargadas. Recarga la página.');
-      console.error('[historial] supaSelect no está disponible');
-      return;
-    }
+   try {
+     // Verificar que supaSelect existe
+     if (typeof supaSelect !== 'function') {
+       alert('Error: Funciones de base de datos no cargadas. Recarga la página.');
+       console.error('[historial] supaSelect no está disponible');
+       return;
+     }
 
-    // 1. Buscar oficial exacto en police_members por discord_id (case-insensitive)
-    console.log('[historial] Buscando oficial con discord_id:', searchTerm);
-    let officers = [];
-    try {
-      // Intentar búsqueda exacta primero (case-sensitive)
-      officers = await supaSelect('police_members', 'discord_id,username', {
-        discord_id: `eq.${searchTerm}`,
-        limit: '1'
-      });
-      
-      // Si no encuentra, cargar todos y buscar case-insensitive
-      if (!officers || officers.length === 0) {
-        const allOfficers = await supaSelect('police_members', 'discord_id,username', {
-          limit: '1000'
-        }) || [];
-        const searchLower = searchTerm.toLowerCase();
-        const matches = allOfficers.filter(o => 
-          (o.discord_id || '').toLowerCase() === searchLower
-        );
-        if (matches.length > 0) {
-          officers = matches;
-        }
-      }
-    } catch (e) {
-      console.warn('[historial] Error buscando en police_members:', e);
-      // Intentar búsqueda alternativa en characters
-      try {
-        const chars = await supaSelect('characters', '*', { limit: '500' });
-        if (chars && Array.isArray(chars)) {
-          const searchLower = searchTerm.toLowerCase();
-          const charMatches = chars.filter(c => 
-            (c.user_discord || '').toLowerCase() === searchLower
-          );
-          if (charMatches.length > 0) {
-            officers = charMatches.map(c => ({
-              discord_id: c.user_discord,
-              username: `${c.nombres || ''} ${c.apellidos || ''}`.trim()
-            }));
-          }
-        }
-      } catch (e2) {
-        console.warn('[historial] Error en búsqueda alternativa:', e2);
-      }
-    }
+     console.log('[historial] Buscando oficial por nombre:', searchTerm);
+     let officers = [];
+     
+     try {
+       // Buscar en police_members
+       const allOfficers = await supaSelect('police_members', 'discord_id,username', {
+         limit: '1000'
+       }) || [];
+       
+       const searchLower = searchTerm.toLowerCase();
+       const matches = allOfficers.filter(o => 
+         (o.username || '').toLowerCase().includes(searchLower)
+       );
+       
+       if (matches.length > 0) {
+         officers = matches;
+       } else {
+         // Búsqueda en characters por nombres/apellidos
+         const chars = await supaSelect('characters', '*', { limit: '500' }) || [];
+         if (Array.isArray(chars)) {
+           const charMatches = chars.filter(c => {
+             const fullName = `${c.nombres || ''} ${c.apellidos || ''}`.toLowerCase();
+             return fullName.includes(searchLower);
+           });
+           
+           if (charMatches.length > 0) {
+             officers = charMatches.map(c => ({
+               discord_id: c.user_discord,
+               username: `${c.nombres || ''} ${c.apellidos || ''}`.trim()
+             }));
+           }
+         }
+       }
+     } catch (e) {
+       console.warn('[historial] Error en búsqueda:', e);
+     }
 
-    if (!officers || !Array.isArray(officers) || officers.length === 0) {
-      alert('Oficial no encontrado. Verifica el discord_id (ej: CarlosJndz002) e intenta de nuevo.');
-      return;
-    }
+     if (!officers || !Array.isArray(officers) || officers.length === 0) {
+       alert('Oficial no encontrado. Ingresa nombre y apellido (ej: Carlos Jimenez)');
+       return;
+     }
 
-    const officer = officers[0];
-    currentHistorialOfficer = {
-      discord_id: officer.discord_id,
-      display_name: officer.discord_id,  // Mostrar discord_id como identificador
-      username: officer.username
-    };
-    console.log('[historial] Oficial encontrado:', currentHistorialOfficer);
-    await loadHistorialData(currentHistorialOfficer);
-  } catch (e) {
-    console.error('[historial] Error en searchHistorialOficial:', e);
-    alert('Error al buscar: ' + (e.message || 'Error desconocido'));
-  }
+     // Si hay múltiples resultados, tomar el primero
+     const officer = officers[0];
+     currentHistorialOfficer = {
+       discord_id: officer.discord_id,
+       display_name: officer.username || officer.discord_id,
+       username: officer.username
+     };
+     console.log('[historial] Oficial encontrado:', currentHistorialOfficer);
+     await loadHistorialData(currentHistorialOfficer);
+   } catch (e) {
+     console.error('[historial] Error en searchHistorialOficial:', e);
+     alert('Error al buscar: ' + (e.message || 'Error desconocido'));
+   }
 }
 
 async function loadHistorialData(officer) {
