@@ -4360,24 +4360,18 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
         console.log('Eliminando nota con id:', recordId);
         const noteId = parseInt(recordId);
         
-        // Usar la API de Supabase directamente
-        const response = await fetch(
-          `https://dxkblwbvxbnwmhttxaoe.supabase.co/rest/v1/police_notes?id=eq.${noteId}`,
-          {
-            method: 'DELETE',
-            headers: {
-              'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4a2Jsd2J2eGJud21odHR4YW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTk1MDA0NjgsImV4cCI6MTk5NTAwMDQ2OH0.3rczkkHXiVQPa9lOh-m8u4IEJ4WKRYg_zK-p3v7_w-g',
-              'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4a2Jsd2J2eGJud21odHR4YW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTk1MDA0NjgsImV4cCI6MTk5NTAwMDQ2OH0.3rczkkHXiVQPa9lOh-m8u4IEJ4WKRYg_zK-p3v7_w-g`,
-              'Content-Type': 'application/json'
-            }
-          }
-        );
+        const sb = hrpGetSb();
+        if (!sb) throw new Error('Supabase no disponible');
         
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-        }
+        const { data, error } = await sb
+          .from('police_notes')
+          .delete()
+          .eq('id', noteId);
         
-        console.log('Nota eliminada exitosamente');
+        console.log('Resultado de eliminación:', { data, error });
+        
+        if (error) throw error;
+        
         showToast('✅ Nota/Marcador eliminado');
         if (currentProfile) await openProfile(currentProfile.robloxUsername);
       } catch (err) {
