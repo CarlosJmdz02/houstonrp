@@ -3626,8 +3626,8 @@ audioSalidaDepto.preload = 'auto';
   }).join('');
  }
 
-  // ── NOTAS Y MARCADORES ──
-  const warnings = (allRecords || []).filter(r => r.type === 'warning' || r.type === 'incident');
+   // ── NOTAS Y MARCADORES ──
+   const warnings = (records || []).filter(r => r.type === 'warning' || r.type === 'incident');
   $('warnings-count').textContent = warnings.length;
   if (warnings.length === 0) {
     $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
