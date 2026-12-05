@@ -4360,17 +4360,9 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
         console.log('Eliminando nota con id:', recordId);
         const noteId = parseInt(recordId);
         
-        const sb = hrpGetSb();
-        if (!sb) throw new Error('Supabase no disponible');
+        const result = await supaDelete('police_notes', { id: `eq.${noteId}` });
         
-        const { data, error } = await sb
-          .from('police_notes')
-          .delete()
-          .eq('id', noteId);
-        
-        console.log('Resultado de eliminación:', { data, error });
-        
-        if (error) throw error;
+        console.log('Resultado de eliminación:', result);
         
         showToast('✅ Nota/Marcador eliminado');
         if (currentProfile) await openProfile(currentProfile.robloxUsername);
