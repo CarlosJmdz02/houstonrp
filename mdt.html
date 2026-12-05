@@ -2870,12 +2870,20 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
       return;
     }
 
-    // Heartbeat válido
-    console.log('[Anti-Farmeo] Verificación OK - Heartbeat hace:', Math.floor((now - lastHeartbeat) / 1000) + 's');
-  } catch (err) {
-    console.error('[Anti-Farmeo] Error en verificación de servidor:', err);
-  }
-  }
+     // Heartbeat válido - actualizar el timestamp
+     try {
+       await supaUpdate('police_shift_sessions', {
+         last_heartbeat: new Date().toISOString(),
+         verified_in_server: true
+       }, { id: `eq.${currentShift.id}` });
+       console.log('[Anti-Farmeo] Verificación OK - Heartbeat actualizado');
+     } catch (err) {
+       console.warn('[Anti-Farmeo] Error actualizando heartbeat:', err);
+     }
+   } catch (err) {
+     console.error('[Anti-Farmeo] Error en verificación de servidor:', err);
+   }
+   }
 
   // ── INICIAR VERIFICADOR DE ANTI-FARMEO ──
   function startServerHeartbeatVerifier() {

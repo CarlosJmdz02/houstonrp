@@ -699,6 +699,8 @@ async function hrpStartShift(discordId, username, department) {
       status: "active",
       department: department || 'hpd',
       status_code: '10-8',
+      last_heartbeat: new Date().toISOString(),
+      verified_in_server: true,
     });
     return data?.[0] || null;
   } catch (err) {
