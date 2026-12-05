@@ -3794,7 +3794,7 @@ audioSalidaDepto.preload = 'auto';
  title.textContent = isArrest ? 'Registrar Arresto' : 'Registrar Multa';
  sub.textContent = (isArrest ? 'Cargando formulario de arresto...' : 'Cargando formulario de multa...') + (displayName ? ' • ' + displayName : '');
 
- frame.src = (isArrest ? 'arrests.html' : 'fines.html') + '?name=' + n + '&roblox=' + r;
+  frame.src = (isArrest ? 'arrests-form-only.html' : 'fines-form-only.html') + '?name=' + n + '&roblox=' + r;
 
  overlay.classList.add('active');
  drawer.classList.add('active');
@@ -4125,7 +4125,7 @@ audioSalidaDepto.preload = 'auto';
  window.openWarningModal = window.openWarningModal;
  async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
 
- // Escucha avisos del iframe (arrests.html / fines.html) cuando guardan un registro.
+  // Escucha avisos del iframe (arrests-form-only.html / fines-form-only.html) cuando guardan un registro.
  window.addEventListener('message', function (ev) {
  if (!ev.data || typeof ev.data !== 'object') return;
  if (ev.data.source === 'hrp-record' && ev.data.action === 'saved') {

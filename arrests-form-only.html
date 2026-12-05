@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registrar Arresto</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="images/favicon.png?v=2">
+<meta name="theme-color" content="#3b6fb6">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root {
+    --bg-void: #0d1424; --bg-panel: #131d2f; --bg-card: #17223a; --bg-hover: #1f304f;
+    --accent-blue: #3b6fb6; --accent-cyan: #3b6fb6; --accent-gold: #e6a868;
+    --accent-red: #e54850; --accent-green: #4acf8f;
+    --text-primary: #e4e7ee; --text-secondary: #8a93a7; --text-dim: #4c5a72;
+    --border: #263552; --border-glow: #314466;
+    --glow-blue: rgba(59,111,182,0.15); --glow-cyan: rgba(230,168,104,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-void);
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(59,111,182,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(230,168,104,0.05) 0%, transparent 50%);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif; 
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 9999;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+  .container {
+    width: 100%;
+    max-width: 500px;
+  }
+  .panel { 
+    background: var(--bg-panel); 
+    border: 1px solid var(--border); 
+    border-radius: 12px; 
+    padding: 24px;
+  }
+  .panel h2 { 
+    font-family: 'Rajdhani', sans-serif; 
+    font-weight: 700; 
+    font-size: 18px; 
+    color: var(--text-primary); 
+    margin-bottom: 4px; 
+  }
+  .panel p.hint { 
+    font-size: 12.5px; 
+    color: var(--text-dim); 
+    margin-bottom: 20px; 
+  }
+  .field { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .field label { 
+    font-family: 'Rajdhani', sans-serif; 
+    font-size: 12px; 
+    font-weight: 600; 
+    color: var(--text-secondary); 
+    letter-spacing: .3px; 
+    text-transform: uppercase; 
+  }
+  .field label .req { 
+    color: var(--accent-red); 
+  }
+  .field input, .field select, .field textarea { 
+    padding: 9px 12px; 
+    background: var(--bg-void); 
+    border: 1px solid var(--border); 
+    border-radius: 6px; 
+    color: var(--text-primary); 
+    font-family: 'Inter', sans-serif; 
+    font-size: 13px; 
+    outline: none; 
+    transition: border-color .2s; 
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { 
+    border-color: var(--accent-blue); 
+    box-shadow: 0 0 0 3px rgba(59,111,182,0.12); 
+  }
+  .field textarea { 
+    resize: vertical; 
+    min-height: 80px; 
+  }
+  .btn { 
+    padding: 10px 24px; 
+    border-radius: 8px; 
+    font-family: 'Rajdhani', sans-serif; 
+    font-weight: 600; 
+    font-size: 14px; 
+    letter-spacing: .5px; 
+    cursor: pointer; 
+    transition: all .2s; 
+    border: none; 
+    text-transform: uppercase; 
+  }
+  .btn-primary { 
+    background: linear-gradient(160deg, #3b6fb6, #2a528b); 
+    color: #fff; 
+    box-shadow: 0 0 12px rgba(59,111,182,0.2); 
+  }
+  .btn-primary:hover { 
+    box-shadow: 0 0 24px rgba(59,111,182,0.35); 
+    transform: translateY(-1px); 
+  }
+  .btn-primary:disabled { 
+    opacity: .5; 
+    cursor: not-allowed; 
+    transform: none; 
+  }
+  .btn-danger { 
+    background: linear-gradient(160deg, #e54850, #a82e38); 
+    color: #fff; 
+    box-shadow: 0 0 12px rgba(229,72,80,0.2); 
+  }
+  .btn-danger:hover { 
+    box-shadow: 0 0 24px rgba(229,72,80,0.35); 
+    transform: translateY(-1px); 
+  }
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .btn-cancel:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+  }
+  .crime-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .crime-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-cyan);
+    flex-shrink: 0;
+  }
+  .crime-name {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-primary);
+  }
+  .crime-fine {
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .crime-remove {
+    background: none;
+    border: none;
+    color: var(--accent-red);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px;
+  }
+  .crime-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    margin-top: 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-glow);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .modal-overlay { 
+    position: fixed; 
+    inset: 0; 
+    background: rgba(6,10,20,.78); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    z-index: 2000; 
+    padding: 20px; 
+  }
+  .modal-box { 
+    background: var(--bg-card); 
+    border: 1px solid var(--border-glow); 
+    border-radius: 12px; 
+    padding: 24px; 
+    width: 100%; 
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); 
+  }
+  .toast { 
+    position: fixed; 
+    bottom: 32px; 
+    right: 32px; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    padding: 14px 22px; 
+    background: var(--bg-card); 
+    border: 1px solid var(--accent-green); 
+    border-radius: 10px; 
+    color: var(--text-primary); 
+    font-size: 13px; 
+    box-shadow: 0 8px 32px rgba(0,0,0,.5); 
+    transform: translateY(20px); 
+    opacity: 0; 
+    transition: all .25s; 
+    z-index: 1000; 
+    pointer-events: none; 
+  }
+  .toast.show { 
+    transform: translateY(0); 
+    opacity: 1; 
+  }
+  .toast.error { 
+    border-color: var(--accent-red); 
+  }
+  .hidden { 
+    display: none !important; 
+  }
+  .button-group {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .message {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel">
+    <h2>🚔 Registrar Arresto</h2>
+    <p class="hint">Complete todos los campos obligatorios marcados con <span class="req">*</span></p>
+    
+    <div class="field">
+      <label>Nombre del Arrestado <span class="req">*</span></label>
+      <input id="arrest-name" type="text" placeholder="Nombre completo" required>
+    </div>
+    
+    <div class="field">
+      <label>Usuario de Roblox <span class="req">*</span></label>
+      <input id="arrest-roblox" type="text" placeholder="Username de Roblox" required>
+    </div>
+    
+    <div class="field">
+      <label>Códigos Penales <span class="req">*</span></label>
+      <button type="button" class="btn btn-primary" onclick="openArrestCrimePicker()" style="width:100%;margin-bottom:10px;">📋 Selector de Códigos</button>
+      <span id="arrest-crime-count" style="font-size:12px;color:var(--text-dim);">0 delitos seleccionados</span>
+    </div>
+    
+    <div id="arrest-crime-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+    
+    <div class="field" style="margin-top:14px;">
+      <label>Detalles</label>
+      <textarea id="arrest-details" placeholder="Información adicional sobre el arresto..."></textarea>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-danger" id="btn-arrest" onclick="registerArrest()">🚔 REGISTRAR</button>
+      <button class="btn btn-cancel" onclick="cancelArrest()">CANCELAR</button>
+      <span id="arrest-msg" class="message"></span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-text"></span></div>
+
+<script src="assets/criminal-codes.js"></script>
+<script src="assets/crime-picker.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const decodeStr = (s) => { try { return decodeURIComponent(String(s || '')) } catch(_) { return String(s || '') } };
+  let session = null, userId = null, userName = null;
+  
+  const CRIMES = {
+    "CP-101": { name: "Homicidio en Primer Grado", cat: "Homicidio", prison: 60, fine: 12000 },
+    "CP-102": { name: "Homicidio en Segundo Grado", cat: "Homicidio", prison: 45, fine: 9000 },
+    "CP-103": { name: "Homicidio Vehicular", cat: "Homicidio", prison: 35, fine: 7000 },
+    "CP-104": { name: "Intento de Homicidio", cat: "Homicidio", prison: 40, fine: 8000 },
+    "CP-105": { name: "Asesinato de Oficial", cat: "Homicidio", prison: 90, fine: 40000 },
+    "CP-106": { name: "Lesiones Graves", cat: "Homicidio", prison: 25, fine: 4000 },
+    "CP-107": { name: "Agresión con Arma Mortal", cat: "Homicidio", prison: 30, fine: 5000 },
+    "CP-108": { name: "Secuestro", cat: "Homicidio", prison: 45, fine: 9000 },
+    "CP-109": { name: "Toma de Rehenes", cat: "Homicidio", prison: 55, fine: 11000 },
+    "CP-110": { name: "Tortura", cat: "Homicidio", prison: 60, fine: 14000 },
+    "CP-201": { name: "Resistencia al Arresto", cat: "Contra la Justicia", prison: 8, fine: 800 },
+    "CP-202": { name: "Obstrucción de la Justicia", cat: "Contra la Justicia", prison: 12, fine: 1200 },
+    "CP-203": { name: "Evasión Policial", cat: "Contra la Justicia", prison: 15, fine: 1600 },
+    "CP-204": { name: "Evasión Vehicular Grave", cat: "Contra la Justicia", prison: 25, fine: 3000 },
+    "CP-205": { name: "Agresión a un Oficial", cat: "Contra la Justicia", prison: 30, fine: 5000 },
+    "CP-206": { name: "Soborno a Funcionario", cat: "Contra la Justicia", prison: 20, fine: 2500 },
+    "CP-207": { name: "Fuga de Custodia", cat: "Contra la Justicia", prison: 20, fine: 2000 },
+    "CP-208": { name: "Suplantación de Oficial", cat: "Contra la Justicia", prison: 30, fine: 6000 },
+    "CP-209": { name: "Interferencia en Operativo SWAT", cat: "Contra la Justicia", prison: 25, fine: 3600 },
+    "CP-210": { name: "Negarse a Identificarse", cat: "Contra la Justicia", prison: 4, fine: 400 },
+    "CP-211": { name: "Desobediencia al Oficial", cat: "Contra la Justicia", prison: 4, fine: 500 },
+    "CP-301": { name: "Portación Ilegal de Arma", cat: "Armas", prison: 15, fine: 2000 },
+    "CP-302": { name: "Disparos en Vía Pública", cat: "Armas", prison: 20, fine: 3000 },
+    "CP-303": { name: "Uso Criminal de Arma de Fuego", cat: "Armas", prison: 30, fine: 5000 },
+    "CP-304": { name: "Posesión de Arma Automática", cat: "Armas", prison: 35, fine: 7000 },
+    "CP-305": { name: "Tráfico de Armas", cat: "Armas", prison: 45, fine: 12000 },
+    "CP-306": { name: "Amenazas con Arma", cat: "Armas", prison: 18, fine: 2400 },
+    "CP-401": { name: "Robo Menor", cat: "Robo", prison: 8, fine: 600 },
+    "CP-402": { name: "Robo Mayor", cat: "Robo", prison: 15, fine: 2000 },
+    "CP-403": { name: "Robo Armado", cat: "Robo", prison: 35, fine: 6000 },
+    "CP-404": { name: "Robo a Banco", cat: "Robo", prison: 50, fine: 16000 },
+    "CP-405": { name: "Robo a Joyería", cat: "Robo", prison: 45, fine: 12000 },
+    "CP-406": { name: "Robo de Vehículo", cat: "Robo", prison: 20, fine: 2400 },
+    "CP-407": { name: "Robo de Patrulla", cat: "Robo", prison: 30, fine: 5000 },
+    "CP-408": { name: "Allanamiento de Morada", cat: "Robo", prison: 18, fine: 2000 },
+    "CP-501": { name: "Posesión de Drogas", cat: "Drogas", prison: 15, fine: 800 },
+    "CP-502": { name: "Distribución de Drogas", cat: "Drogas", prison: 30, fine: 4000 },
+    "CP-503": { name: "Tráfico Internacional", cat: "Drogas", prison: 50, fine: 15000 },
+    "CP-504": { name: "Producción de Sustancias", cat: "Drogas", prison: 35, fine: 6000 },
+    "CP-505": { name: "Lavado de Dinero", cat: "Drogas", prison: 40, fine: 10000 },
+    "CP-601": { name: "Exceso de Velocidad", cat: "Tránsito", prison: 0, fine: 100 },
+    "CP-602": { name: "Conducción Temeraria", cat: "Tránsito", prison: 8, fine: 500 },
+    "CP-603": { name: "DUI (Manejo bajo influencia)", cat: "Tránsito", prison: 15, fine: 1500 },
+    "CP-604": { name: "Conducir sin Licencia", cat: "Tránsito", prison: 0, fine: 400 },
+    "CP-605": { name: "Atropello y Fuga", cat: "Tránsito", prison: 20, fine: 3000 },
+    "CP-606": { name: "Carreras Ilegales", cat: "Tránsito", prison: 15, fine: 2000 },
+    "CP-607": { name: "No Portar Licencia", cat: "Tránsito", prison: 0, fine: 150 },
+    "CP-608": { name: "Choque (Colisión)", cat: "Tránsito", prison: 0, fine: 350 },
+    "CP-609": { name: "No Usar Cinturón de Seguridad", cat: "Tránsito", prison: 0, fine: 75 },
+    "CP-610": { name: "No Respetar Semáforo", cat: "Tránsito", prison: 0, fine: 150 },
+    "CP-611": { name: "No Respetar Señal de Pare", cat: "Tránsito", prison: 0, fine: 180 },
+    "CP-612": { name: "Estacionar en Zona Prohibida", cat: "Tránsito", prison: 0, fine: 100 },
+    "CP-613": { name: "Luces Apagadas de Noche", cat: "Tránsito", prison: 0, fine: 60 },
+    "CP-614": { name: "No Respetar Paso Peatonal", cat: "Tránsito", prison: 0, fine: 150 },
+    "CP-615": { name: "Uso Ilegal de Bocina", cat: "Tránsito", prison: 0, fine: 50 },
+    "CP-616": { name: "Conducir por Acera", cat: "Tránsito", prison: 0, fine: 400 },
+    "CP-617": { name: "Choque con Fuga", cat: "Tránsito", prison: 10, fine: 1600 },
+    "CP-618": { name: "Falta de Registro Vehicular", cat: "Tránsito", prison: 0, fine: 250 },
+    "CP-619": { name: "Conducir sin Seguro", cat: "Tránsito", prison: 0, fine: 300 },
+    "CP-620": { name: "Ocupar la Vía sin Permiso", cat: "Tránsito", prison: 0, fine: 350 },
+    "CP-621": { name: "Portar Niño o Bebé en el Frente del Vehículo", cat: "Tránsito", prison: 0, fine: 400 },
+    "CP-701": { name: "Fraude", cat: "Fraude", prison: 20, fine: 3000 },
+    "CP-702": { name: "Falsificación", cat: "Fraude", prison: 15, fine: 2000 },
+    "CP-703": { name: "Robo de Identidad", cat: "Fraude", prison: 25, fine: 3600 },
+    "CP-704": { name: "Estafa Bancaria", cat: "Fraude", prison: 30, fine: 5000 },
+    "CP-801": { name: "Terrorismo", cat: "Terrorismo", prison: 90, fine: 40000 },
+    "CP-802": { name: "Posesión de Explosivos", cat: "Terrorismo", prison: 45, fine: 12000 },
+    "CP-803": { name: "Sabotaje a Infraestructura", cat: "Terrorismo", prison: 60, fine: 16000 },
+    "CP-804": { name: "Organización Criminal", cat: "Terrorismo", prison: 55, fine: 14000 },
+    "CP-805": { name: "Corrupción", cat: "Terrorismo", prison: 35, fine: 8000 },
+    "CP-901": { name: "Vandalismo", cat: "Otros", prison: 5, fine: 300 },
+    "CP-902": { name: "Daño a Propiedad Privada", cat: "Otros", prison: 8, fine: 600 },
+    "CP-903": { name: "Perturbación de la Paz", cat: "Otros", prison: 5, fine: 250 },
+    "CP-904": { name: "Conducta Desordenada", cat: "Otros", prison: 3, fine: 150 },
+    "CP-905": { name: "Invadir Propiedad Privada", cat: "Otros", prison: 10, fine: 500 },
+    "CP-906": { name: "Posesión de Equipos de Robo", cat: "Otros", prison: 12, fine: 1000 },
+    "CP-907": { name: "Intimidación", cat: "Otros", prison: 10, fine: 800 },
+    "CP-908": { name: "Portar Capucha con Intención", cat: "Otros", prison: 5, fine: 400 },
+    "CP-909": { name: "Arrojar Basura en Vía Pública", cat: "Otros", prison: 0, fine: 150 },
+    "CP-910": { name: "Lenguaje Ofensivo en Público", cat: "Otros", prison: 0, fine: 200 },
+    "CP-911": { name: "Venta de Alcohol a Menores", cat: "Otros", prison: 6, fine: 1200 },
+  };
+
+  if (window.HRP_CRIMES) {
+    Object.keys(CRIMES).forEach(k => {
+      const shared = window.HRP_CRIMES[k];
+      if (shared && shared.desc) CRIMES[k].desc = shared.desc;
+    });
+  }
+
+  const WEBHOOK_URL = 'https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP';
+  const selectedArrestCrimes = [];
+
+  function openCrimePickerModal() {
+    const overlay = document.createElement('div');
+    overlay.id = 'crime-picker-modal';
+    overlay.className = 'modal-overlay';
+    
+    const categories = {};
+    for (const [code, crime] of Object.entries(CRIMES)) {
+      const cat = crime.cat || crime.category || 'Otros';
+      if (!categories[cat]) categories[cat] = [];
+      categories[cat].push({ code, ...crime });
+    }
+    
+    let html = `
+      <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="font-size:20px;font-weight:700;margin:0;">📋 Selector de Códigos Penales</h2>
+          <button onclick="document.getElementById('crime-picker-modal').remove()" style="background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:24px;">×</button>
+        </div>
+    `;
+    
+    for (const [cat, crimes] of Object.entries(categories)) {
+      html += `<div style="margin-bottom:20px;">
+        <div style="font-weight:600;color:var(--accent-cyan);margin-bottom:10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;">${cat}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">`;
+      
+      crimes.forEach(c => {
+        const isSelected = selectedArrestCrimes.includes(c.code);
+        html += `<div style="padding:10px 12px;border:1px solid ${isSelected ? 'var(--accent-blue)' : 'var(--border)'};border-radius:6px;background:${isSelected ? 'rgba(59,111,182,0.1)' : 'transparent'};cursor:pointer;transition:all 0.2s;" onclick="toggleArrestCrime('${c.code}');">
+          <div style="font-size:11px;font-family:JetBrains Mono,monospace;color:var(--accent-cyan);font-weight:600;">${c.code}</div>
+          <div style="font-size:12px;color:var(--text-primary);">${c.name}</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Multa: <strong style="color:var(--accent-gold);">$${c.fine.toLocaleString()}</strong> | Cárcel: <strong>${c.prison}m</strong></div>
+        </div>`;
+      });
+      html += '</div></div>';
+    }
+    
+    html += `
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:10px;">
+        <button onclick="document.getElementById('crime-picker-modal').remove()" class="btn btn-cancel" style="flex:1;">Cancelar</button>
+        <button onclick="closeCrimePickerModal()" class="btn btn-primary" style="flex:1;">Confirmar</button>
+      </div>
+    </div>`;
+    
+    overlay.innerHTML = html;
+    document.body.appendChild(overlay);
+  }
+
+  function toggleArrestCrime(code) {
+    const idx = selectedArrestCrimes.indexOf(code);
+    if (idx !== -1) {
+      selectedArrestCrimes.splice(idx, 1);
+    } else {
+      if (selectedArrestCrimes.length >= 10) {
+        showToast('Máximo 10 delitos por arresto');
+        return;
+      }
+      selectedArrestCrimes.push(code);
+    }
+    updateArrestCrimeList();
+  }
+
+  function closeCrimePickerModal() {
+    const modal = document.getElementById('crime-picker-modal');
+    if (modal) modal.remove();
+    updateArrestCrimeList();
+  }
+
+  function openArrestCrimePicker() {
+    openCrimePickerModal();
+  }
+
+  function removeArrestCrime(code) {
+    const idx = selectedArrestCrimes.indexOf(code);
+    if (idx !== -1) selectedArrestCrimes.splice(idx, 1);
+    updateArrestCrimeList();
+  }
+
+  function updateArrestCrimeList() {
+    const container = $('arrest-crime-list');
+    const count = $('arrest-crime-count');
+    count.textContent = selectedArrestCrimes.length + '/10 delitos seleccionados';
+    if (selectedArrestCrimes.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+    let totalFine = 0, totalPrison = 0;
+    container.innerHTML = selectedArrestCrimes.map(code => {
+      const c = CRIMES[code];
+      totalFine += c.fine;
+      totalPrison += c.prison;
+      return '<div class="crime-item">' +
+        '<span class="crime-code">' + code + '</span>' +
+        '<span class="crime-name">' + esc(c.name) + '</span>' +
+        '<span class="crime-fine">$' + c.fine.toLocaleString() + '</span>' +
+        '<button onclick="removeArrestCrime(\'' + code + '\')" class="crime-remove">×</button>' +
+        '</div>';
+    }).join('');
+    container.innerHTML += '<div class="crime-total">' +
+      '<span style="color:var(--text-dim);">Total: <strong style="color:var(--accent-red);">' + totalPrison + 'm</strong></span>' +
+      '<span style="color:var(--text-dim);">Multa: <strong style="color:var(--accent-gold);">$' + totalFine.toLocaleString() + '</strong></span>' +
+      '</div>';
+  }
+
+  async function deductArrestFine(robloxUsername, amount) {
+    try {
+      let discordId = null;
+      try {
+        const chars = await supaSelect('characters', 'user_discord', { roblox: `eq.${robloxUsername}`, limit: '1' }).catch(() => null);
+        if (chars && chars[0] && chars[0].user_discord) discordId = chars[0].user_discord;
+      } catch (_) {}
+      if (!discordId) discordId = robloxUsername;
+      if (typeof hrpDeductBalance === 'function') await hrpDeductBalance(discordId, amount);
+    } catch (_) {}
+  }
+
+  async function registerArrest() {
+    let _ok = false;
+    try { if (typeof hrpHasPoliceRole === 'function') _ok = await hrpHasPoliceRole(); } catch (_) { _ok = false; }
+    if (!_ok) { showToast('⛔ No tienes permiso de Policía'); return; }
+    
+    const name = decodeStr($('arrest-name').value.trim());
+    const roblox = decodeStr($('arrest-roblox').value.trim());
+    const details = $('arrest-details').value.trim();
+    const msg = $('arrest-msg');
+    const btn = $('btn-arrest');
+
+    if (!name || !roblox) { msg.textContent = '⚠️ Nombre y Usuario son obligatorios'; return; }
+    if (selectedArrestCrimes.length === 0) { msg.textContent = '⚠️ Agrega al menos un delito'; return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Procesando...';
+    msg.textContent = '';
+
+    const crimes = selectedArrestCrimes.map(code => CRIMES[code]).filter(Boolean);
+    const totalFine = crimes.reduce((s, c) => s + c.fine, 0);
+    const totalPrison = crimes.reduce((s, c) => s + c.prison, 0);
+    const reason = selectedArrestCrimes.map(code => `${code} — ${CRIMES[code].name}`).join('; ');
+    const categories = [...new Set(crimes.map(c => c.cat))].join(', ');
+
+    try {
+      let caseId = null;
+      if (typeof hrpNextCaseId === 'function') caseId = await hrpNextCaseId('A').catch(()=>null);
+      await hrpInsertPoliceRecord({
+        type: 'arrest',
+        target_name: name,
+        target_discord: roblox,
+        officer_name: userName,
+        officer_discord: userId,
+        reason: reason + (details ? ' — ' + details : ''),
+        amount: totalFine,
+        case_id: caseId || null,
+        case_status: 'abierta',
+        officer_description: details || '',
+        created_at: new Date().toISOString(),
+      });
+
+      await deductArrestFine(roblox, totalFine);
+
+      try {
+        await hrpSendDiscordWebhook(WEBHOOK_URL, {
+          embeds: [hrpCreateDiscordEmbed({
+            title: '🚔 Nuevo Arresto',
+            color: 0xff3b5c,
+            fields: [
+              { name: '👤 Arrestado', value: name, inline: true },
+              { name: '🎮 Roblox', value: roblox, inline: true },
+              { name: '⚖️ Delitos', value: selectedArrestCrimes.length + ' delito(s)', inline: true },
+              { name: '📂 Categorías', value: categories || '—', inline: true },
+              { name: '⛓️ Prisión Total', value: `${totalPrison} meses`, inline: true },
+              { name: '💰 Multa Total', value: `$${totalFine.toLocaleString()}`, inline: true },
+              { name: '👮 Oficial', value: userName, inline: true },
+              { name: '📝 Detalles', value: reason.substring(0, 500), inline: false },
+            ],
+          })],
+        });
+      } catch (_) {}
+
+      showToast('✅ Arresto registrado exitosamente');
+      notifyParentSaved('arrest');
+      msg.textContent = '';
+      $('arrest-name').value = '';
+      $('arrest-roblox').value = '';
+      $('arrest-details').value = '';
+      selectedArrestCrimes.length = 0;
+      updateArrestCrimeList();
+    } catch (err) {
+      msg.textContent = '❌ Error: ' + (err.message || 'desconocido');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚔 REGISTRAR';
+    }
+  }
+
+  function cancelArrest() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: 'hrp-record', action: 'cancel' }, '*');
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    const txt = $('toast-text');
+    if (!t || !txt) return;
+    txt.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  function notifyParentSaved(type) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'hrp-record', action: 'saved', saved: type }, '*');
+      }
+    } catch (_) {}
+  }
+
+  async function init() {
+    try {
+      if (typeof hrpRequireSession !== 'function') { 
+        console.warn('Session function not available');
+        return; 
+      }
+      session = hrpRequireSession();
+      if (!session) return;
+      userId = session.id;
+      userName = session.username || 'User';
+
+      let canAccess = false;
+      try {
+        if (typeof hrpHasPoliceRole === 'function') canAccess = await hrpHasPoliceRole();
+      } catch (_) { canAccess = false; }
+      if (!canAccess) {
+        showToast('⛔ No tienes permiso de Policía para registrar arrestos');
+        $('arrest-name').disabled = true;
+        $('arrest-roblox').disabled = true;
+        $('btn-arrest').disabled = true;
+        return;
+      }
+
+      const _u = new URLSearchParams(location.search);
+      if (_u.get('name')) $('arrest-name').value = _u.get('name');
+      if (_u.get('roblox')) $('arrest-roblox').value = _u.get('roblox');
+
+      selectedArrestCrimes.length = 0;
+      updateArrestCrimeList();
+    } catch (err) {
+      console.error('Init error:', err);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+<script src="assets/auth.js"></script>
+</body>
+</html>

@@ -6,120 +6,8 @@
 const $ = id => document.getElementById(id);
 
 // ========== PROPIEDADES DE HOUSTON RP ==========
-// Se cargan desde images/propiedades/1 hasta 11
-// Cada propiedad usa 5 fotos: 01.png - 05.png de su carpeta
-const PROPERTIES = [
-  {
-    id: 1,
-    name: "Loft Downtown Moderno",
-    price: 285000,
-    zone: "Downtown",
-    address: "Main Street 2847",
-    type: "Loft Moderno",
-    folder: 1,
-    images: ['images/propiedades/1/01.png', 'images/propiedades/1/02.png', 'images/propiedades/1/03.png', 'images/propiedades/1/04.png', 'images/propiedades/1/05.png'],
-  },
-  {
-    id: 2,
-    name: "Villa Familiar Suburbs",
-    price: 380000,
-    zone: "Suburbs",
-    address: "Meadow Lane 5641",
-    type: "Villa Familiar",
-    folder: 2,
-    images: ['images/propiedades/2/01.png', 'images/propiedades/2/02.png', 'images/propiedades/2/03.png', 'images/propiedades/2/04.png', 'images/propiedades/2/05.png'],
-  },
-  {
-    id: 3,
-    name: "Penthouse Beachfront",
-    price: 650000,
-    zone: "Beachfront",
-    address: "Ocean Drive 1203",
-    type: "Penthouse",
-    folder: 3,
-    images: ['images/propiedades/3/01.png', 'images/propiedades/3/02.png', 'images/propiedades/3/03.png', 'images/propiedades/3/04.png', 'images/propiedades/3/05.png'],
-  },
-  {
-    id: 4,
-    name: "Casa Colonial Histórica",
-    price: 420000,
-    zone: "Historic District",
-    address: "Oak Avenue 876",
-    type: "Casa Colonial",
-    folder: 4,
-    images: ['images/propiedades/4/01.png', 'images/propiedades/4/02.png', 'images/propiedades/4/03.png', 'images/propiedades/4/04.png', 'images/propiedades/4/05.png'],
-  },
-  {
-    id: 5,
-    name: "Apartamento Premium Centro",
-    price: 215000,
-    zone: "Downtown",
-    address: "Central Plaza 1540",
-    type: "Apartamento",
-    folder: 5,
-    images: ['images/propiedades/5/01.png', 'images/propiedades/5/02.png', 'images/propiedades/5/03.png', 'images/propiedades/5/04.png', 'images/propiedades/5/05.png'],
-  },
-  {
-    id: 6,
-    name: "Casa de Campo Tranquila",
-    price: 275000,
-    zone: "Rural",
-    address: "Country Road 2089",
-    type: "Casa de Campo",
-    folder: 6,
-    images: ['images/propiedades/6/01.png', 'images/propiedades/6/02.png', 'images/propiedades/6/03.png', 'images/propiedades/6/04.png', 'images/propiedades/6/05.png'],
-  },
-  {
-    id: 7,
-    name: "Loft Industrial Arts District",
-    price: 325000,
-    zone: "Arts District",
-    address: "Factory Street 445",
-    type: "Loft Industrial",
-    folder: 7,
-    images: ['images/propiedades/7/01.png', 'images/propiedades/7/02.png', 'images/propiedades/7/03.png', 'images/propiedades/7/04.png', 'images/propiedades/7/05.png'],
-  },
-  {
-    id: 8,
-    name: "Villa Lujo Waterfront",
-    price: 580000,
-    zone: "Waterfront",
-    address: "Harbor View 3021",
-    type: "Villa Lujo",
-    folder: 8,
-    images: ['images/propiedades/8/01.png', 'images/propiedades/8/02.png', 'images/propiedades/8/03.png', 'images/propiedades/8/04.png', 'images/propiedades/8/05.png'],
-  },
-  {
-    id: 9,
-    name: "Casa Familiar Confortable",
-    price: 310000,
-    zone: "Suburbs",
-    address: "Riverside Drive 712",
-    type: "Casa Familiar",
-    folder: 9,
-    images: ['images/propiedades/9/01.png', 'images/propiedades/9/02.png', 'images/propiedades/9/03.png', 'images/propiedades/9/04.png', 'images/propiedades/9/05.png'],
-  },
-  {
-    id: 10,
-    name: "Studio Compacto Downtown",
-    price: 155000,
-    zone: "Downtown",
-    address: "Compact Plaza 89",
-    type: "Studio",
-    folder: 10,
-    images: ['images/propiedades/10/01.png', 'images/propiedades/10/02.png'],
-  },
-  {
-    id: 11,
-    name: "Mansión de Lujo Elite",
-    price: 850000,
-    zone: "Elite District",
-    address: "Luxury Heights 7002",
-    type: "Mansión",
-    folder: 11,
-    images: ['images/propiedades/11/01.png', 'images/propiedades/11/02.png', 'images/propiedades/11/03.png'],
-  }
-];
+// VACÍO - Sin propiedades disponibles
+const PROPERTIES = [];
 
 // ========== ESTADO GLOBAL ==========
 let currentModalProperty = null;
@@ -165,6 +53,11 @@ function renderProperties() {
    const count = $('count-casas');
    const availableCount = PROPERTIES.filter(p => !userProperties.find(up => up.id === p.id)).length;
    if (count) count.textContent = `${availableCount} propiedades disponibles`;
+
+   if (availableCount === 0) {
+     grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--text-dim);">Sin propiedades disponibles</div>';
+     return;
+   }
 
    grid.innerHTML = PROPERTIES
      .filter(p => !userProperties.find(up => up.id === p.id))
