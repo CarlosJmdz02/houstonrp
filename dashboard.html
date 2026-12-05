@@ -2032,11 +2032,13 @@
 
     } catch (err) {
       console.error("Error loading character:", err);
+      const isSupabaseError = err.code === 504 || (err.message && err.message.includes('504'));
+      const errorMsg = isSupabaseError ? 'Supabase Error 504' : 'Error al cargar personaje';
       container.innerHTML = `
-        <div class="char-empty" style="grid-column:1/-1">
-          <div class="big-icon">⚠️</div>
-          <h3>Error al cargar personaje</h3>
-          <p>${err.message || 'Ocurrió un error inesperado.'}</p>
+         <div class="char-empty" style="grid-column:1/-1">
+           <div class="big-icon">⚠️</div>
+           <h3>${errorMsg}</h3>
+           <p>${isSupabaseError ? 'Los servidores están temporalmente caídos. Intenta más tarde.' : (err.message || 'Ocurrió un error inesperado.')}</p>
         </div>
       `;
     }
