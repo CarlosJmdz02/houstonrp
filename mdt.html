@@ -1446,13 +1446,21 @@
  <div class="section-body" id="fines-body"></div>
  </div>
 
- <div class="profile-section fade-in" style="animation-delay:0.15s;">
- <div class="section-header" onclick="toggleSection('vehicles')">
- <h3>🚗 Vehiculos Registrados<span class="qtag">REG</span></h3>
- <span class="section-count" id="vehicles-count">0</span>
- </div>
- <div class="section-body" id="vehicles-body"></div>
- </div>
+  <div class="profile-section fade-in" style="animation-delay:0.17s;">
+  <div class="section-header" onclick="toggleSection('warnings')">
+  <h3>📝 Notas & Marcadores</h3>
+  <span class="section-count" id="warnings-count">0</span>
+  </div>
+  <div class="section-body" id="warnings-body"></div>
+  </div>
+
+  <div class="profile-section fade-in" style="animation-delay:0.15s;">
+  <div class="section-header" onclick="toggleSection('vehicles')">
+  <h3>🚗 Vehiculos Registrados<span class="qtag">REG</span></h3>
+  <span class="section-count" id="vehicles-count">0</span>
+  </div>
+  <div class="section-body" id="vehicles-body"></div>
+  </div>
 
  <div class="profile-section fade-in" style="animation-delay:0.2s;">
  <div class="section-header" onclick="toggleSection('bolo')">
@@ -1899,20 +1907,34 @@
 </div>
 
  <!-- Modal: Nota / Advertencia -->
- <div id="warning-modal" style="display:none;position:fixed;inset:0;z-index:100001;background:#121212;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;">
- <div style="width:100%;max-width:520px;background:#1a1a1a;border:1px solid #263552;border-radius:14px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.6);">
- <div style="font-family:Rajdhani,sans-serif;font-size:22px;font-weight:700;color:#e6a868;margin-bottom:4px;">Agregar Nota / Advertencia</div>
- <div id="warning-target" style="font-size:13px;color:#8a93a7;margin-bottom:16px;"></div>
+  <div id="warning-modal" style="display:none;position:fixed;inset:0;z-index:100001;background:#121212;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;">
+  <div style="width:100%;max-width:520px;background:#1a1a1a;border:1px solid #263552;border-radius:14px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+  <div style="font-family:Rajdhani,sans-serif;font-size:22px;font-weight:700;color:#e6a868;margin-bottom:4px;">Agregar Nota / Marcador</div>
+  <div id="warning-target" style="font-size:13px;color:#8a93a7;margin-bottom:16px;"></div>
 
- <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#4c5a72;margin-bottom:6px;">Nota para el expediente</label>
- <textarea id="warning-text" rows="4" maxlength="400" placeholder="Ej: Advertido por conduccion imprudente. Se le informo las consecuencias." style="width:100%;background:#252525;border:1px solid #263552;border-radius:8px;color:#e4e7ee;padding:12px;font-family:Inter,sans-serif;font-size:14px;resize:vertical;"></textarea>
+  <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#4c5a72;margin-bottom:8px;font-weight:600;">* Tipo de Registro</label>
+  <div style="display:flex;gap:10px;margin-bottom:16px;">
+    <label style="flex:1;cursor:pointer;">
+      <input type="radio" name="warning-type" value="marker" style="margin-right:8px;cursor:pointer;">
+      <span style="color:#38bdf8;font-weight:600;">🚨 Marcador</span>
+      <div style="font-size:11px;color:#8a93a7;margin-top:4px;">Alerta roja. La persona será marcada.</div>
+    </label>
+    <label style="flex:1;cursor:pointer;">
+      <input type="radio" name="warning-type" value="note" checked style="margin-right:8px;cursor:pointer;">
+      <span style="color:#4acf8f;font-weight:600;">📝 Nota</span>
+      <div style="font-size:11px;color:#8a93a7;margin-top:4px;">Información para seguimiento.</div>
+    </label>
+  </div>
 
- <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;">
- <button id="warning-cancel" style="padding:10px 20px;border-radius:8px;border:1px solid #263552;background:transparent;color:#8a93a7;font-weight:600;cursor:pointer;">Cancelar</button>
- <button id="warning-save" style="padding:10px 22px;border-radius:8px;border:1px solid #e6a868;background:#e6a868;color:#0d1424;font-weight:700;cursor:pointer;">Guardar Nota</button>
- </div>
- <div id="warning-msg" style="font-size:12.5px;margin-top:10px;min-height:16px;color:#e54850;"></div>
- </div>
+  <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#4c5a72;margin-bottom:6px;">* Contenido</label>
+  <textarea id="warning-text" rows="4" maxlength="400" placeholder="Ej: Marcador por tener vidrios negros. Poner normal en 2 días o será ticket." style="width:100%;background:#252525;border:1px solid #263552;border-radius:8px;color:#e4e7ee;padding:12px;font-family:Inter,sans-serif;font-size:14px;resize:vertical;"></textarea>
+
+  <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;">
+  <button id="warning-cancel" style="padding:10px 20px;border-radius:8px;border:1px solid #263552;background:transparent;color:#8a93a7;font-weight:600;cursor:pointer;">Cancelar</button>
+  <button id="warning-save" style="padding:10px 22px;border-radius:8px;border:1px solid #e6a868;background:#e6a868;color:#0d1424;font-weight:700;cursor:pointer;">Guardar</button>
+  </div>
+  <div id="warning-msg" style="font-size:12.5px;margin-top:10px;min-height:16px;color:#e54850;"></div>
+  </div>
 </div>
 
 <!-- Modal: Historial Completo -->
@@ -3604,22 +3626,55 @@ audioSalidaDepto.preload = 'auto';
   }).join('');
  }
 
- $('vehicles-count').textContent = (currentProfile.vehicles || []).length;
- if (currentProfile.vehicles.length === 0) {
- $('vehicles-body').innerHTML = '<div class="no-records">No hay vehículos registrados</div>';
- } else {
- $('vehicles-body').innerHTML = currentProfile.vehicles.map(v => `
- <div class="record-item">
- <div class="record-left">
- <div class="record-icon vehicle">🚗</div>
- <div class="record-info">
- <div class="record-title">${esc(v.model || '-')}</div>
- <div class="record-sub"><span style="font-family:JetBrains Mono,monospace;color:var(--accent-cyan);">${esc(v.plate || '-')}</span> • Color: ${esc(v.color || '-')}</div>
- </div>
- </div>
- </div>
- `).join('');
- }
+  // ── NOTAS Y MARCADORES ──
+  const warnings = (allRecords || []).filter(r => r.type === 'warning' || r.type === 'incident');
+  $('warnings-count').textContent = warnings.length;
+  if (warnings.length === 0) {
+    $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
+  } else {
+    $('warnings-body').innerHTML = warnings.map(r => {
+      const isMarker = r.type === 'incident';
+      const icon = isMarker ? '🚨' : '📝';
+      const bgColor = isMarker ? 'rgba(229,72,80,0.1)' : 'rgba(74,207,143,0.1)';
+      const textColor = isMarker ? 'var(--accent-red)' : 'var(--accent-green)';
+      const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
+      const d = new Date(r.created_at);
+      const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      return `<div class="record-item" style="background:${bgColor};border:1px solid ${textColor}20;border-radius:8px;padding:12px;margin-bottom:8px;">
+      <div class="record-left" style="width:100%;">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">${icon}</span>
+          <div>
+            <div class="record-title" style="color:${textColor};font-weight:600;margin-bottom:4px;">${isMarker ? '🚨 MARCADOR' : '📝 NOTA'}</div>
+            <div class="record-sub" style="font-size:11px;">👮 ${esc(r.officer_name || '-')} • ${dateStr} ${timeStr}</div>
+          </div>
+        </div>
+        <button onclick="deleteWarning(this, '${r.id}')" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:var(--accent-red);padding:4px 8px;border-radius:4px;font-size:12px;cursor:pointer;font-weight:600;">✕ Eliminar</button>
+      </div>
+      <div style="color:var(--text-secondary);font-size:13px;line-height:1.5;padding:8px 0 0 24px;border-top:1px solid ${textColor}20;padding-top:8px;">${esc(reason)}</div>
+      </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('vehicles-count').textContent = (currentProfile.vehicles || []).length;
+  if (currentProfile.vehicles.length === 0) {
+  $('vehicles-body').innerHTML = '<div class="no-records">No hay vehículos registrados</div>';
+  } else {
+  $('vehicles-body').innerHTML = currentProfile.vehicles.map(v => `
+  <div class="record-item">
+  <div class="record-left">
+  <div class="record-icon vehicle">🚗</div>
+  <div class="record-info">
+  <div class="record-title">${esc(v.model || '-')}</div>
+  <div class="record-sub"><span style="font-family:JetBrains Mono,monospace;color:var(--accent-cyan);">${esc(v.plate || '-')}</span> • Color: ${esc(v.color || '-')}</div>
+  </div>
+  </div>
+  </div>
+  `).join('');
+  }
 
  loadProfileBolos(robloxUsername, discordIds);
 
@@ -4084,37 +4139,40 @@ audioSalidaDepto.preload = 'auto';
     if (e.target && e.target.id === 'history-modal') closeHistoryModal();
   });
 
- async function saveWarning() {
- const txt = (document.getElementById('warning-text').value || '').trim();
- const msg = document.getElementById('warning-msg');
- if (!warningTarget) return;
- if (txt.length < 5) { msg.textContent = 'Escribe una nota de al menos 5 caracteres.'; return; }
- if (!(await hrpHasPoliceRole())) { msg.textContent = 'Solo la Policia puede agregar notas.'; return; }
+  async function saveWarning() {
+  const txt = (document.getElementById('warning-text').value || '').trim();
+  const warningType = document.querySelector('input[name="warning-type"]:checked')?.value || 'note';
+  const msg = document.getElementById('warning-msg');
+  if (!warningTarget) return;
+  if (txt.length < 5) { msg.textContent = 'Escribe una nota de al menos 5 caracteres.'; return; }
+  if (!(await hrpHasPoliceRole())) { msg.textContent = 'Solo la Policia puede agregar notas.'; return; }
 
- const btn = document.getElementById('warning-save');
- btn.disabled = true; btn.textContent = 'Guardando...';
- try {
- await hrpInsertPoliceRecord({
- type: 'warning',
- target_name: warningTarget.name || warningTarget.roblox,
- target_discord: warningTarget.roblox,
- officer_name: userName || 'Oficial',
- officer_discord: userId,
- reason: txt,
- amount: 0,
- created_at: new Date().toISOString(),
- });
- const roblox = warningTarget.roblox;
- closeWarningModal();
- showToast('Nota agregada al expediente');
- loadHistoryWarnings();
- if (currentProfile && currentProfile.robloxUsername === roblox) openProfile(roblox);
- } catch (err) {
- msg.textContent = 'Error al guardar: ' + (err && err.message ? err.message : 'intenta de nuevo');
- } finally {
- btn.disabled = false; btn.textContent = 'Guardar Nota';
- }
- }
+  const btn = document.getElementById('warning-save');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try {
+  const recordType = warningType === 'marker' ? 'incident' : 'warning';
+  const reasonPrefix = warningType === 'marker' ? '🚨 MARCADOR: ' : '📝 NOTA: ';
+  await hrpInsertPoliceRecord({
+  type: recordType,
+  target_name: warningTarget.name || warningTarget.roblox,
+  target_discord: warningTarget.roblox,
+  officer_name: userName || 'Oficial',
+  officer_discord: userId,
+  reason: reasonPrefix + txt,
+  amount: 0,
+  created_at: new Date().toISOString(),
+  });
+  const roblox = warningTarget.roblox;
+  closeWarningModal();
+  showToast(warningType === 'marker' ? '✅ Marcador agregado' : '✅ Nota agregada al expediente');
+  loadHistoryWarnings();
+  if (currentProfile && currentProfile.robloxUsername === roblox) openProfile(roblox);
+  } catch (err) {
+  msg.textContent = 'Error al guardar: ' + (err && err.message ? err.message : 'intenta de nuevo');
+  } finally {
+  btn.disabled = false; btn.textContent = 'Guardar';
+  }
+  }
  document.addEventListener('click', function (e) {
  if (e.target && e.target.id === 'warning-save') saveWarning();
  });
@@ -4122,10 +4180,24 @@ audioSalidaDepto.preload = 'auto';
  function warningsOf(records) {
  return (records || []).filter(function (r) { return r.type === 'warning'; });
  }
- window.openWarningModal = window.openWarningModal;
- async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
+  window.openWarningModal = window.openWarningModal;
+  async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
 
-  // Escucha avisos del iframe (arrests-form-only.html / fines-form-only.html) cuando guardan un registro.
+  async function deleteWarning(btn, recordId) {
+    if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
+    btn.disabled = true;
+    try {
+      await supaDelete('police_records', { id: `eq.${recordId}` });
+      showToast('✅ Nota/Marcador eliminado');
+      if (currentProfile) await openProfile(currentProfile.robloxUsername);
+    } catch (err) {
+      showToast('Error al eliminar: ' + (err?.message || 'intenta de nuevo'), true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+   // Escucha avisos del iframe (arrests-form-only.html / fines-form-only.html) cuando guardan un registro.
  window.addEventListener('message', function (ev) {
  if (!ev.data || typeof ev.data !== 'object') return;
  if (ev.data.source === 'hrp-record' && ev.data.action === 'saved') {
