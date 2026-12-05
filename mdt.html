@@ -3634,28 +3634,28 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  const licList = Object.keys(bestByType)
  .map(k => bestByType[k])
  .sort((a, b) => ((LIC_TYPES[a.type] || {}).order || 9) - ((LIC_TYPES[b.type] || {}).order || 9));
- $('licenses-body').innerHTML = licList.map(l => {
-  const meta = LIC_TYPES[l.type] || { name: 'Licencia', icon: '❓' };
- const icon = meta.icon;
- const typeName = meta.name;
- const now = Date.now();
- const expired = l.expires_at && new Date(l.expires_at).getTime() < now;
- const status = expired ? 'expired' : l.status;
- const statusClass = status === 'active' ? 'badge-active' : status === 'pending' ? 'badge-pending' : 'badge-expired';
- const statusText = status === 'active' ? 'Activa' : status === 'pending' ? 'Pendiente' : 'Expirada';
- return `<div class="record-item">
- <div class="record-left">
- <div class="record-icon license">${icon}</div>
- <div class="record-info">
- <div class="record-title">${esc(typeName)}</div>
- <div class="record-sub">${esc(l.full_name || '-')}</div>
- </div>
- </div>
- <div class="record-right">
- <span class="badge ${statusClass}">${statusText}</span>
- </div>
- </div>`;
- }).join('');
+  $('licenses-body').innerHTML = licList.map(l => {
+   const meta = LIC_TYPES[l.type] || { name: 'Licencia', icon: '❓' };
+  const icon = meta.icon;
+  const typeName = l.type === 'drivers' ? `ID: ${esc(l.id || '-')}` : meta.name;
+  const now = Date.now();
+  const expired = l.expires_at && new Date(l.expires_at).getTime() < now;
+  const status = expired ? 'expired' : l.status;
+  const statusClass = status === 'active' ? 'badge-active' : status === 'pending' ? 'badge-pending' : 'badge-expired';
+  const statusText = status === 'active' ? 'Activa' : status === 'pending' ? 'Pendiente' : 'Expirada';
+  return `<div class="record-item">
+  <div class="record-left">
+  <div class="record-icon license">${icon}</div>
+  <div class="record-info">
+  <div class="record-title">${esc(typeName)}</div>
+  <div class="record-sub">${esc(l.full_name || '-')}</div>
+  </div>
+  </div>
+  <div class="record-right">
+  <span class="badge ${statusClass}">${statusText}</span>
+  </div>
+  </div>`;
+  }).join('');
  }
 
  $('arrests-count').textContent = arrests.length;
