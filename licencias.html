@@ -1231,10 +1231,10 @@
               <label>Año *</label>
               <input id="vehicle-year" type="number" placeholder="ej. 2024" min="1990" max="2030">
             </div>
-            <div class="field">
-              <label>VIN (Número de Chasis)</label>
-              <input id="vehicle-vin" type="text" placeholder="Opcional" maxlength="20">
-            </div>
+             <div class="field" style="display:none;">
+               <label>VIN (Número de Chasis)</label>
+               <input id="vehicle-vin" type="text" placeholder="Opcional" maxlength="20">
+             </div>
             <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn btn-success" id="btn-register-vehicle" onclick="registerVehicle()">Registrar Vehículo</button>
               <span id="vehicle-result" style="font-size:12px;color:var(--text-dim);"></span>
@@ -1653,43 +1653,52 @@
       resultEl.textContent = '';
 
       try {
-        // Verificar que no tenga más de 10 vehículos
-        const existing = await supaSelect('vehicles', 'id', {
-          owner_discord: `eq.${userId}`
-        }).catch(() => []);
+         // Verificar que no tenga más de 10 vehículos
+         const existing = await supaSelect('vehicles', 'id', {
+           owner_discord: `eq.${userId}`
+         }).catch(() => []);
 
-        if ((existing || []).length >= 10) {
-          resultEl.textContent = 'Ya tienes 10 vehículos registrados (límite máximo)';
-          resultEl.style.color = 'var(--accent-red)';
-          btn.disabled = false;
-          btn.textContent = 'Registrar Vehículo';
-          return;
-        }
+         if ((existing || []).length >= 10) {
+           resultEl.textContent = 'Ya tienes 10 vehículos registrados (límite máximo)';
+           resultEl.style.color = 'var(--accent-red)';
+           btn.disabled = false;
+           btn.textContent = 'Registrar Vehículo';
+           return;
+         }
 
-        // Registrar vehículo
-        await supaInsert('vehicles', {
-          owner_discord: userId,
-          owner_name: userName,
-          plate: plate,
-          model: model,
-          color: color,
-          year: year,
-          vin: vin || null,
-          created_at: new Date().toISOString()
-        });
+         // Generar VIN único automáticamente
+         const generateVIN = () => {
+           const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+           let vin = '';
+           for (let i = 0; i < 17; i++) {
+             vin += chars.charAt(Math.floor(Math.random() * chars.length));
+           }
+           return vin;
+         };
 
-        resultEl.textContent = `✅ Vehículo ${plate} registrado correctamente`;
-        resultEl.style.color = 'var(--accent-green)';
+         // Registrar vehículo (sin created_at y con VIN autogenerado)
+         await supaInsert('vehicles', {
+           owner_discord: userId,
+           owner_name: userName,
+           plate: plate,
+           model: model,
+           color: color,
+           year: year,
+           vin: generateVIN()
+         });
 
-        // Limpiar formulario
-        $('vehicle-plate').value = '';
-        $('vehicle-model').value = '';
-        $('vehicle-color').value = '';
-        $('vehicle-year').value = '';
-        $('vehicle-vin').value = '';
+         resultEl.textContent = `✅ Vehículo ${plate} registrado correctamente`;
+         resultEl.style.color = 'var(--accent-green)';
 
-        // Recargar lista
-        await loadMyVehicles();
+         // Limpiar formulario
+         $('vehicle-plate').value = '';
+         $('vehicle-model').value = '';
+         $('vehicle-color').value = '';
+         $('vehicle-year').value = '';
+         $('vehicle-vin').value = '';
+
+         // Recargar lista
+         await loadMyVehicles();
 
       } catch (e) {
         console.error('[vehicles] Error:', e);
