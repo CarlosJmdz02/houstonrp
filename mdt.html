@@ -3558,22 +3558,20 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
   <div class="profile-username">${heroSub}</div>
   </div>
   </div>
-  ${activeBolos.length > 0 ? `<div style="margin:16px 0;padding:16px 20px;border:2px solid rgba(239,68,68,0.6);background:rgba(239,68,68,0.15);border-radius:14px;">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-  <span style="font-size:28px;">⚠️</span>
-  <div style="flex:1;">
-  <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1.5px;">PERSONA BUSCADA</div>
-  <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;letter-spacing:0.5px;">BOLO ${activeBolos.length > 1 ? '• ' + activeBolos.length + ' BOLOS ACTIVOS' : 'ACTIVO'}</div>
-  </div>
-  </div>
-  <div style="border-top:1px solid rgba(239,68,68,0.3);padding-top:12px;margin-top:12px;">
-  <div style="font-size:13px;line-height:1.6;color:#e4e7ee;">
-  <div style="margin-bottom:8px;"><strong style="color:var(--accent-red);">Emitido por:</strong> ${esc((activeBolos[0].oficial_name || 'Oficial').toUpperCase())}</div>
-  <div><strong style="color:var(--accent-red);">Motivo:</strong> ${esc(activeBolos[0].motivo || 'Sin especificar')}</div>
-  ${activeBolos[0].created_at ? `<div style="margin-top:6px;font-size:11px;color:var(--text-dim);">Fecha: ${new Date(activeBolos[0].created_at).toLocaleString('es-ES')}</div>` : ''}
-  </div>
-  </div>
-  </div>` : ''}
+   ${activeBolos.length > 0 ? `<div style="margin:14px auto;max-width:600px;padding:14px 18px;border:1.5px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.08);border-radius:12px;">
+   <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;">
+   <span style="font-size:22px;flex-shrink:0;">⚠️</span>
+   <div style="flex:1;min-width:0;">
+   <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1px;">PERSONA BUSCADA</div>
+   <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;letter-spacing:0.4px;">BOLO ${activeBolos.length > 1 ? '• ' + activeBolos.length + ' ACTIVOS' : 'ACTIVO'}</div>
+   </div>
+   </div>
+   <div style="border-top:1px solid rgba(239,68,68,0.25);padding-top:10px;margin-top:10px;font-size:12px;line-height:1.5;color:#e4e7ee;">
+   <div style="margin-bottom:6px;"><strong style="color:var(--accent-red);font-size:11px;">Emitido:</strong> ${esc((activeBolos[0].oficial_name || 'Oficial').toUpperCase())}</div>
+   <div style="margin-bottom:4px;"><strong style="color:var(--accent-red);font-size:11px;">Motivo:</strong> ${esc(activeBolos[0].motivo || 'Sin especificar')}</div>
+   ${activeBolos[0].created_at ? `<div style="font-size:10px;color:var(--text-dim);">Fecha: ${new Date(activeBolos[0].created_at).toLocaleString('es-ES')}</div>` : ''}
+   </div>
+   </div>` : ''}
  <div class="profile-actions">${citizenActions(displayName, robloxUsername)}</div>
  ${(function(){
  var w = (records||[]).filter(function(r){ return r.type === 'warning'; });
@@ -4356,29 +4354,24 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
        return;
      }
      
-     if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
-     btn.disabled = true;
-     try {
-       const sb = hrpGetSb();
-       if (!sb) throw new Error('Supabase no disponible');
-       console.log('Eliminando nota con id:', recordId);
-       
-       const { error, data } = await sb
-         .from('police_notes')
-         .delete()
-         .eq('id', parseInt(recordId));
-       
-       console.log('Resultado de eliminación:', { error, data });
-       
-       if (error) throw error;
-       showToast('✅ Nota/Marcador eliminado');
-       if (currentProfile) await openProfile(currentProfile.robloxUsername);
-     } catch (err) {
-       showToast('Error al eliminar: ' + (err?.message || 'intenta de nuevo'), true);
-       console.error('Error eliminando nota:', err);
-     } finally {
-       btn.disabled = false;
-     }
+      if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
+      btn.disabled = true;
+      try {
+        console.log('Eliminando nota con id:', recordId);
+        
+        const result = await supaDelete('police_notes', { id: `eq.${recordId}` });
+        
+        console.log('Resultado de eliminación:', result);
+        
+        if (result.error) throw result.error;
+        showToast('✅ Nota/Marcador eliminado');
+        if (currentProfile) await openProfile(currentProfile.robloxUsername);
+      } catch (err) {
+        showToast('Error al eliminar: ' + (err?.message || 'intenta de nuevo'), true);
+        console.error('Error eliminando nota:', err);
+      } finally {
+        btn.disabled = false;
+      }
    }
 
    // Escucha avisos del iframe (arrests-form-only.html / fines-form-only.html) cuando guardan un registro.
