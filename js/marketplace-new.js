@@ -7,105 +7,117 @@ const $ = id => document.getElementById(id);
 
 // ========== PROPIEDADES DE HOUSTON RP ==========
 // Se cargan desde images/propiedades/1 hasta 11
+// Cada propiedad usa 5 fotos: 01.png - 05.png de su carpeta
 const PROPERTIES = [
   {
     id: 1,
-    name: "Casa Downtown Premium",
-    price: 250000,
+    name: "Loft Downtown Moderno",
+    price: 285000,
     zone: "Downtown",
-    address: "Colonial Drive 6001",
-    type: "Residencial",
-    images: ['images/propiedades/1/01.png', 'images/propiedades/1/02.png', 'images/propiedades/1/03.png'],
+    address: "Main Street 2847",
+    type: "Loft Moderno",
+    folder: 1,
+    images: ['images/propiedades/1/01.png', 'images/propiedades/1/02.png', 'images/propiedades/1/03.png', 'images/propiedades/1/04.png', 'images/propiedades/1/05.png'],
   },
   {
     id: 2,
     name: "Villa Familiar Suburbs",
     price: 380000,
     zone: "Suburbs",
-    address: "Franklin Court 7061",
-    type: "Residencial",
-    images: ['images/propiedades/1/04.png', 'images/propiedades/1/05.png'],
+    address: "Meadow Lane 5641",
+    type: "Villa Familiar",
+    folder: 2,
+    images: ['images/propiedades/2/01.png', 'images/propiedades/2/02.png', 'images/propiedades/2/03.png', 'images/propiedades/2/04.png', 'images/propiedades/2/05.png'],
   },
   {
     id: 3,
-    name: "Penthouse Moderno",
+    name: "Penthouse Beachfront",
     price: 650000,
-    zone: "Downtown",
-    address: "Vine Street 5063",
-    type: "Lujo",
-    images: ['images/propiedades/1/06.png', 'images/propiedades/1/07.png', 'images/propiedades/1/08.png'],
+    zone: "Beachfront",
+    address: "Ocean Drive 1203",
+    type: "Penthouse",
+    folder: 3,
+    images: ['images/propiedades/3/01.png', 'images/propiedades/3/02.png', 'images/propiedades/3/03.png', 'images/propiedades/3/04.png', 'images/propiedades/3/05.png'],
   },
   {
     id: 4,
-    name: "Casa Colonial",
+    name: "Casa Colonial Histórica",
     price: 420000,
     zone: "Historic District",
-    address: "Terrace Drive 1109",
-    type: "Residencial",
-    images: ['images/propiedades/1/09.png', 'images/propiedades/1/10.png'],
+    address: "Oak Avenue 876",
+    type: "Casa Colonial",
+    folder: 4,
+    images: ['images/propiedades/4/01.png', 'images/propiedades/4/02.png', 'images/propiedades/4/03.png', 'images/propiedades/4/04.png', 'images/propiedades/4/05.png'],
   },
   {
     id: 5,
-    name: "Apartamento Céntrico",
-    price: 180000,
+    name: "Apartamento Premium Centro",
+    price: 215000,
     zone: "Downtown",
-    address: "Vine Street 5044",
+    address: "Central Plaza 1540",
     type: "Apartamento",
-    images: ['images/propiedades/2/11.png', 'images/propiedades/2/12.png'],
+    folder: 5,
+    images: ['images/propiedades/5/01.png', 'images/propiedades/5/02.png', 'images/propiedades/5/03.png', 'images/propiedades/5/04.png', 'images/propiedades/5/05.png'],
   },
   {
     id: 6,
-    name: "Casa de Campo",
-    price: 220000,
+    name: "Casa de Campo Tranquila",
+    price: 275000,
     zone: "Rural",
-    address: "Franklin Court 7053",
-    type: "Residencial",
-    images: ['images/propiedades/2/13.png', 'images/propiedades/2/14.png', 'images/propiedades/2/15.png'],
+    address: "Country Road 2089",
+    type: "Casa de Campo",
+    folder: 6,
+    images: ['images/propiedades/6/01.png', 'images/propiedades/6/02.png', 'images/propiedades/6/03.png', 'images/propiedades/6/04.png', 'images/propiedades/6/05.png'],
   },
   {
     id: 7,
-    name: "Loft Industrial",
-    price: 320000,
-    zone: "Downtown",
-    address: "Lee Street 5042",
-    type: "Loft",
-    images: ['images/propiedades/2/16.png', 'images/propiedades/2/17.png'],
+    name: "Loft Industrial Arts District",
+    price: 325000,
+    zone: "Arts District",
+    address: "Factory Street 445",
+    type: "Loft Industrial",
+    folder: 7,
+    images: ['images/propiedades/7/01.png', 'images/propiedades/7/02.png', 'images/propiedades/7/03.png', 'images/propiedades/7/04.png', 'images/propiedades/7/05.png'],
   },
   {
     id: 8,
-    name: "Villa Beachfront",
+    name: "Villa Lujo Waterfront",
     price: 580000,
-    zone: "Beachfront",
-    address: "Terrace Drive 11031",
-    type: "Lujo",
-    images: ['images/propiedades/2/18.png', 'images/propiedades/2/19.png', 'images/propiedades/2/20.png'],
+    zone: "Waterfront",
+    address: "Harbor View 3021",
+    type: "Villa Lujo",
+    folder: 8,
+    images: ['images/propiedades/8/01.png', 'images/propiedades/8/02.png', 'images/propiedades/8/03.png', 'images/propiedades/8/04.png', 'images/propiedades/8/05.png'],
   },
   {
     id: 9,
-    name: "Casa Familiar",
-    price: 290000,
+    name: "Casa Familiar Confortable",
+    price: 310000,
     zone: "Suburbs",
-    address: "Gibson Lane 5022",
-    type: "Residencial",
-    images: ['images/propiedades/3/21.png', 'images/propiedades/3/22.png'],
+    address: "Riverside Drive 712",
+    type: "Casa Familiar",
+    folder: 9,
+    images: ['images/propiedades/9/01.png', 'images/propiedades/9/02.png', 'images/propiedades/9/03.png', 'images/propiedades/9/04.png', 'images/propiedades/9/05.png'],
   },
   {
     id: 10,
-    name: "Studio Moderno",
-    price: 150000,
+    name: "Studio Compacto Downtown",
+    price: 155000,
     zone: "Downtown",
-    address: "Franklin Court 7094",
-    type: "Apartamento",
-    images: ['images/propiedades/3/23.png', 'images/propiedades/3/24.png'],
+    address: "Compact Plaza 89",
+    type: "Studio",
+    folder: 10,
+    images: ['images/propiedades/10/01.png', 'images/propiedades/10/02.png'],
   },
   {
     id: 11,
-    name: "Mansión de Lujo",
+    name: "Mansión de Lujo Elite",
     price: 850000,
     zone: "Elite District",
-    address: "Academy Place 7002",
+    address: "Luxury Heights 7002",
     type: "Mansión",
-    images: ['images/propiedades/3/25.png', 'images/propiedades/3/27.png', 'images/propiedades/3/28.png'],
+    folder: 11,
+    images: ['images/propiedades/11/01.png', 'images/propiedades/11/02.png', 'images/propiedades/11/03.png'],
   }
 ];
 
@@ -147,92 +159,156 @@ function showCategory(type) {
 // ========== RENDERIZADO DE PROPIEDADES DISPONIBLES ==========
 
 function renderProperties() {
-  const grid = $('grid-casas');
-  if (!grid) return;
+   const grid = $('grid-casas');
+   if (!grid) return;
 
-  const count = $('count-casas');
-  const availableCount = PROPERTIES.filter(p => !userProperties.find(up => up.id === p.id)).length;
-  if (count) count.textContent = `${availableCount} propiedades disponibles`;
+   const count = $('count-casas');
+   const availableCount = PROPERTIES.filter(p => !userProperties.find(up => up.id === p.id)).length;
+   if (count) count.textContent = `${availableCount} propiedades disponibles`;
 
-  grid.innerHTML = PROPERTIES
-    .filter(p => !userProperties.find(up => up.id === p.id))
-    .map(prop => `
-      <div class="prop-card">
-        <div class="prop-image">
-          <div style="width:100%;height:100%;position:relative;overflow:hidden;">
-            <img src="${prop.images[0]}" alt="${prop.name}" style="width:100%;height:100%;object-fit:cover;">
-            <div style="position:absolute;top:12px;left:12px;z-index:5;">
-              <span class="prop-status available">DISPONIBLE</span>
-            </div>
-          </div>
-        </div>
-        <div class="prop-body">
-          <div class="prop-price">$${prop.price.toLocaleString()}</div>
-          <div class="prop-address">${prop.name}</div>
-          <div class="prop-zone">
-            <span class="pin">📍</span> ${prop.zone}
-          </div>
-          <button class="btn-view" data-id="${prop.id}" onclick="openPropertyModal(${prop.id})">
-            Ver Detalles
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9,18 15,12 9,6"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-    `).join('');
-}
+   grid.innerHTML = PROPERTIES
+     .filter(p => !userProperties.find(up => up.id === p.id))
+     .map(prop => {
+       const hasMultipleImages = prop.images && prop.images.length > 1;
+       return `
+         <div class="prop-card" data-prop-id="${prop.id}">
+           <div class="prop-image">
+             <div class="carousel" style="width:100%;height:100%;position:relative;">
+               <div class="track" style="display:flex;height:100%;transition:transform 0.45s cubic-bezier(0.25, 0.8, 0.35, 1);transform:translateX(0%);">
+                 ${prop.images.map((img, idx) => `
+                   <img src="${img}" alt="Foto ${idx + 1}" style="width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+                 `).join('')}
+               </div>
+               
+               ${hasMultipleImages ? `
+                 <button class="car-arrow prev" data-prop-id="${prop.id}" data-direction="prev" style="left:10px;display:none;" onclick="slideCarousel(${prop.id}, 'prev')">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                 </button>
+                 <button class="car-arrow next" data-prop-id="${prop.id}" data-direction="next" style="right:10px;" onclick="slideCarousel(${prop.id}, 'next')">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                 </button>
+               ` : ''}
+               
+               <div class="car-dots" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:4;">
+                 ${prop.images.map((_, idx) => `
+                   <div class="car-dot ${idx === 0 ? 'active' : ''}" data-prop-id="${prop.id}" data-index="${idx}"></div>
+                 `).join('')}
+               </div>
+               
+               <div style="position:absolute;top:12px;left:12px;z-index:5;">
+                 <span class="prop-status available">DISPONIBLE</span>
+               </div>
+               
+               ${hasMultipleImages ? `
+                 <div style="position:absolute;bottom:8px;right:12px;z-index:5;font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(8,12,24,0.75);padding:4px 10px;border-radius:6px;color:var(--text-secondary);border:1px solid var(--border-glow);backdrop-filter:blur(4px);">
+                   <span class="car-counter">1</span>/${prop.images.length}
+                 </div>
+               ` : ''}
+             </div>
+           </div>
+           <div class="prop-body">
+             <div class="prop-price">$${prop.price.toLocaleString()}</div>
+             <div class="prop-address">${prop.name}</div>
+             <div class="prop-zone">
+               <span class="pin">📍</span> ${prop.zone}
+             </div>
+             <button class="btn-view" data-id="${prop.id}" onclick="openPropertyModal(${prop.id})">
+               Ver Detalles
+               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                 <polyline points="9,18 15,12 9,6"></polyline>
+               </svg>
+             </button>
+           </div>
+         </div>
+       `;
+     }).join('');
+     
+     // Inicializar estado de carruseles
+     initializeCarousels();
+ }
 
 // ========== RENDERIZADO DE MIS PROPIEDADES ==========
 
 function renderMyProperties() {
-  const grid = $('grid-mis-casas');
-  const countEl = $('count-mis-casas');
-  
-  if (!grid) {
-    // Si no existe la sección, crearla primero
-    return;
-  }
+   const grid = $('grid-mis-casas');
+   const countEl = $('count-mis-casas');
+   
+   if (!grid) {
+     // Si no existe la sección, crearla primero
+     return;
+   }
 
-  if (countEl) countEl.textContent = `${userProperties.length} propiedades`;
+   if (countEl) countEl.textContent = `${userProperties.length} propiedades`;
 
-  if (userProperties.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-message" style="grid-column: 1/-1;">
-        <div class="empty-icon">🏠</div>
-        <h3>No tienes propiedades aún</h3>
-        <p>¡Compra una casa en la sección "Casas en Venta" para comenzar!</p>
-      </div>
-    `;
-    return;
-  }
+   if (userProperties.length === 0) {
+     grid.innerHTML = `
+       <div class="empty-message" style="grid-column: 1/-1;">
+         <div class="empty-icon">🏠</div>
+         <h3>No tienes propiedades aún</h3>
+         <p>¡Compra una casa en la sección "Casas en Venta" para comenzar!</p>
+       </div>
+     `;
+     return;
+   }
 
-  grid.innerHTML = userProperties.map(prop => `
-    <div class="prop-card">
-      <div class="prop-image">
-        <div style="width:100%;height:100%;position:relative;overflow:hidden;">
-          <img src="${prop.images[0]}" alt="${prop.name}" style="width:100%;height:100%;object-fit:cover;">
-          <div style="position:absolute;top:12px;left:12px;z-index:5;">
-            <span class="prop-status available">PROPIA</span>
-          </div>
-        </div>
-      </div>
-      <div class="prop-body">
-        <div class="prop-price">$${prop.price.toLocaleString()}</div>
-        <div class="prop-address">${prop.name}</div>
-        <div class="prop-zone">
-          <span class="pin">📍</span> ${prop.zone}
-        </div>
-        <button class="btn-view btn-sell" onclick="openSellModal(${prop.id})">
-          Vender Propiedad
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9,18 15,12 9,6"></polyline>
-          </svg>
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
+   grid.innerHTML = userProperties.map(prop => {
+     const hasMultipleImages = prop.images && prop.images.length > 1;
+     return `
+       <div class="prop-card" data-prop-id="${prop.id}">
+         <div class="prop-image">
+           <div class="carousel" style="width:100%;height:100%;position:relative;">
+             <div class="track" style="display:flex;height:100%;transition:transform 0.45s cubic-bezier(0.25, 0.8, 0.35, 1);transform:translateX(0%);">
+               ${prop.images.map((img, idx) => `
+                 <img src="${img}" alt="Foto ${idx + 1}" style="width:100%;height:100%;object-fit:cover;flex-shrink:0;">
+               `).join('')}
+             </div>
+             
+             ${hasMultipleImages ? `
+               <button class="car-arrow prev" data-prop-id="${prop.id}" data-direction="prev" style="left:10px;display:none;" onclick="slideCarousel(${prop.id}, 'prev')">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+               </button>
+               <button class="car-arrow next" data-prop-id="${prop.id}" data-direction="next" style="right:10px;" onclick="slideCarousel(${prop.id}, 'next')">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+               </button>
+             ` : ''}
+             
+             <div class="car-dots" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:4;">
+               ${prop.images.map((_, idx) => `
+                 <div class="car-dot ${idx === 0 ? 'active' : ''}" data-prop-id="${prop.id}" data-index="${idx}"></div>
+               `).join('')}
+             </div>
+             
+             <div style="position:absolute;top:12px;left:12px;z-index:5;">
+               <span class="prop-status available">PROPIA</span>
+             </div>
+             
+             ${hasMultipleImages ? `
+               <div style="position:absolute;bottom:8px;right:12px;z-index:5;font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(8,12,24,0.75);padding:4px 10px;border-radius:6px;color:var(--text-secondary);border:1px solid var(--border-glow);backdrop-filter:blur(4px);">
+                 <span class="car-counter">1</span>/${prop.images.length}
+               </div>
+             ` : ''}
+           </div>
+         </div>
+         <div class="prop-body">
+           <div class="prop-price">$${prop.price.toLocaleString()}</div>
+           <div class="prop-address">${prop.name}</div>
+           <div class="prop-zone">
+             <span class="pin">📍</span> ${prop.zone}
+           </div>
+           <button class="btn-view btn-sell" onclick="openSellModal(${prop.id})">
+             Vender Propiedad
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+               <polyline points="9,18 15,12 9,6"></polyline>
+             </svg>
+           </button>
+         </div>
+       </div>
+     `;
+   }).join('');
+   
+   // Inicializar estado de carruseles
+   initializeCarousels();
+ }
 
 // ========== MODAL DE COMPRA ==========
 
@@ -515,6 +591,92 @@ function showToast(message, type = 'success') {
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
+// ========== CARRUSEL DE PROPIEDADES EN GRID ==========
+
+// Almacenar índices actuales de cada carrusel
+const carouselState = {};
+
+function initializeCarousels() {
+  // Inicializar estado de todos los carruseles
+  PROPERTIES.forEach(prop => {
+    if (!carouselState[prop.id]) {
+      carouselState[prop.id] = 0;
+    }
+  });
+  
+  userProperties.forEach(prop => {
+    if (!carouselState[prop.id]) {
+      carouselState[prop.id] = 0;
+    }
+  });
+  
+  // Agregar event listeners a los dots
+  document.querySelectorAll('.car-dot').forEach(dot => {
+    dot.addEventListener('click', function() {
+      const propId = parseInt(this.dataset.propId);
+      const index = parseInt(this.dataset.index);
+      slideCarouselToIndex(propId, index);
+    });
+  });
+}
+
+function slideCarousel(propId, direction) {
+  const prop = PROPERTIES.find(p => p.id === propId) || userProperties.find(p => p.id === propId);
+  if (!prop || !prop.images) return;
+  
+  const currentIndex = carouselState[propId] || 0;
+  let newIndex = currentIndex;
+  
+  if (direction === 'next') {
+    newIndex = (currentIndex + 1) % prop.images.length;
+  } else if (direction === 'prev') {
+    newIndex = (currentIndex - 1 + prop.images.length) % prop.images.length;
+  }
+  
+  slideCarouselToIndex(propId, newIndex);
+}
+
+function slideCarouselToIndex(propId, index) {
+  const prop = PROPERTIES.find(p => p.id === propId) || userProperties.find(p => p.id === propId);
+  if (!prop || !prop.images) return;
+  
+  // Clamp index
+  index = Math.max(0, Math.min(index, prop.images.length - 1));
+  carouselState[propId] = index;
+  
+  // Encontrar la tarjeta
+  const card = document.querySelector(`[data-prop-id="${propId}"]`);
+  if (!card) return;
+  
+  const track = card.querySelector('.track');
+  const dots = card.querySelectorAll('.car-dot');
+  const counter = card.querySelector('.car-counter');
+  const prevBtn = card.querySelector('[data-direction="prev"]');
+  const nextBtn = card.querySelector('[data-direction="next"]');
+  
+  if (track) {
+    track.style.transform = `translateX(-${index * 100}%)`;
+  }
+  
+  // Actualizar dots
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === index);
+  });
+  
+  // Actualizar contador
+  if (counter) {
+    counter.textContent = index + 1;
+  }
+  
+  // Actualizar visibilidad de botones
+  if (prevBtn) {
+    prevBtn.style.display = index > 0 ? 'flex' : 'none';
+  }
+  if (nextBtn) {
+    nextBtn.style.display = index < prop.images.length - 1 ? 'flex' : 'none';
+  }
+}
+
 // ========== CARGAR PROPIEDADES DEL USUARIO ==========
 
 async function loadUserProperties() {
@@ -597,3 +759,6 @@ window.openPropertyModal = openPropertyModal;
 window.openSellModal = openSellModal;
 window.buyProperty = buyProperty;
 window.sellProperty = sellProperty;
+window.slideCarousel = slideCarousel;
+window.slideCarouselToIndex = slideCarouselToIndex;
+window.initializeCarousels = initializeCarousels;
