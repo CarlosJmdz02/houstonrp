@@ -3708,43 +3708,53 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
   }).join('');
  }
 
-     // ── NOTAS Y MARCADORES ──
-     const warnings = (records || []).filter(r => r.type === 'warning');
-    $('warnings-count').textContent = warnings.length;
-    if (warnings.length === 0) {
-      $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
-    } else {
-       $('warnings-body').innerHTML = warnings.map((r, idx) => {
-         const isMarker = (r.reason || '').startsWith('🚨 MARCADOR:');
-         const icon = isMarker ? '🚨' : '📝';
-        const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
-        const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
-        const textColor = isMarker ? '#fbbf24' : '#34d399';
-        const badgeBg = isMarker ? 'rgba(251,191,36,0.15)' : 'rgba(52,211,153,0.12)';
-        const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
-        const d = new Date(r.created_at);
-        const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-        const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        
-        return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card" data-warning-id="${r.id || idx}" >
-        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, ${textColor}, transparent);opacity:0.6;"></div>
-        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
-          <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
-            <div style="font-size:28px;line-height:1;">${icon}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <div style="background:${badgeBg};border:1px solid ${textColor}40;color:${textColor};padding:4px 10px;border-radius:6px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;font-family:'Rajdhani',sans-serif;">${isMarker ? '🚨 MARCADOR' : '📝 NOTA'}</div>
-                <div style="color:#8a93a7;font-size:10px;font-family:'JetBrains Mono',monospace;white-space:nowrap;">${dateStr} ${timeStr}</div>
-              </div>
-              <div style="color:#8a93a7;font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">👮 ${esc(r.officer_name || '-')} (Oficial)</div>
-              <div style="color:var(--text-primary);font-size:13.5px;line-height:1.6;word-break:break-word;">${esc(reason)}</div>
-            </div>
-          </div>
-          <button onclick="deleteWarning(this)" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:var(--accent-red);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600;flex-shrink:0;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.3)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">✕ Eliminar</button>
-        </div>
-        </div>`;
-      }).join('');
-   }
+      // ── NOTAS Y MARCADORES ──
+      try {
+        const warnings = (records || []).filter(r => r.type === 'warning');
+       $('warnings-count').textContent = warnings.length;
+       if (warnings.length === 0) {
+         $('warnings-body').innerHTML = '<div class="no-records">Sin notas ni marcadores</div>';
+       } else {
+          $('warnings-body').innerHTML = warnings.map((r, idx) => {
+            try {
+              const isMarker = (r.reason || '').startsWith('🚨 MARCADOR:');
+              const icon = isMarker ? '🚨' : '📝';
+             const gradientBg = isMarker ? 'linear-gradient(135deg, rgba(251,191,36,0.12) 0%, rgba(245,158,11,0.06) 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.08) 0%, rgba(34,211,153,0.03) 100%)';
+             const borderColor = isMarker ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.2)';
+             const textColor = isMarker ? '#fbbf24' : '#34d399';
+             const badgeBg = isMarker ? 'rgba(251,191,36,0.15)' : 'rgba(52,211,153,0.12)';
+             const reason = (r.reason || '').replace(/^(🚨 MARCADOR:|📝 NOTA:)\s*/, '');
+             const d = new Date(r.created_at);
+             const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+             const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+             
+             return `<div style="background:${gradientBg};border:1px solid ${borderColor};border-radius:12px;padding:16px;margin-bottom:10px;overflow:hidden;position:relative;" class="warning-card" data-warning-id="${r.id || idx}" >
+             <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, ${textColor}, transparent);opacity:0.6;"></div>
+             <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+               <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
+                 <div style="font-size:28px;line-height:1;">${icon}</div>
+                 <div style="flex:1;min-width:0;">
+                   <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                     <div style="background:${badgeBg};border:1px solid ${textColor}40;color:${textColor};padding:4px 10px;border-radius:6px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;font-family:'Rajdhani',sans-serif;">${isMarker ? '🚨 MARCADOR' : '📝 NOTA'}</div>
+                     <div style="color:#8a93a7;font-size:10px;font-family:'JetBrains Mono',monospace;white-space:nowrap;">${dateStr} ${timeStr}</div>
+                   </div>
+                   <div style="color:#8a93a7;font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">👮 ${esc(r.officer_name || '-')} (Oficial)</div>
+                   <div style="color:var(--text-primary);font-size:13.5px;line-height:1.6;word-break:break-word;">${esc(reason)}</div>
+                 </div>
+               </div>
+               <button onclick="deleteWarning(this)" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:var(--accent-red);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600;flex-shrink:0;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.3)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">✕ Eliminar</button>
+             </div>
+             </div>`;
+            } catch (e) {
+              console.error('Error renderizando warning:', e, r);
+              return '';
+            }
+           }).join('');
+        }
+      } catch (e) {
+        console.error('Error en warnings:', e);
+        $('warnings-body').innerHTML = '<div class="no-records">Error cargando notas</div>';
+      }
    
    // Agregar estilos para las tarjetas de warning
    if (!document.getElementById('warning-card-styles')) {
@@ -4279,39 +4289,46 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
     if (e.target && e.target.id === 'history-modal') closeHistoryModal();
   });
 
-  async function saveWarning() {
-  const txt = (document.getElementById('warning-text').value || '').trim();
-  const warningType = document.querySelector('input[name="warning-type"]:checked')?.value || 'note';
-  const msg = document.getElementById('warning-msg');
-  if (!warningTarget) return;
-  if (txt.length < 5) { msg.textContent = 'Escribe una nota de al menos 5 caracteres.'; return; }
-  if (!(await hrpHasPoliceRole())) { msg.textContent = 'Solo la Policia puede agregar notas.'; return; }
+   async function saveWarning() {
+   const txt = (document.getElementById('warning-text').value || '').trim();
+   const warningType = document.querySelector('input[name="warning-type"]:checked')?.value || 'note';
+   const msg = document.getElementById('warning-msg');
+   if (!warningTarget) return;
+   if (txt.length < 5) { msg.textContent = 'Escribe una nota de al menos 5 caracteres.'; return; }
+   if (!(await hrpHasPoliceRole())) { msg.textContent = 'Solo la Policia puede agregar notas.'; return; }
 
-  const btn = document.getElementById('warning-save');
-  btn.disabled = true; btn.textContent = 'Guardando...';
-  try {
-  const reasonPrefix = warningType === 'marker' ? '🚨 MARCADOR: ' : '📝 NOTA: ';
-  await hrpInsertPoliceRecord({
-  type: 'warning',
-  target_name: warningTarget.name || warningTarget.roblox,
-  target_discord: warningTarget.roblox,
-  officer_name: userName || 'Oficial',
-  officer_discord: userId,
-  reason: reasonPrefix + txt,
-  amount: 0,
-  created_at: new Date().toISOString(),
-  });
-  const roblox = warningTarget.roblox;
-  closeWarningModal();
-  showToast(warningType === 'marker' ? '✅ Marcador agregado' : '✅ Nota agregada al expediente');
-  loadHistoryWarnings();
-  if (currentProfile && currentProfile.robloxUsername === roblox) openProfile(roblox);
-  } catch (err) {
-  msg.textContent = 'Error al guardar: ' + (err && err.message ? err.message : 'intenta de nuevo');
-  } finally {
-  btn.disabled = false; btn.textContent = 'Guardar';
-  }
-  }
+   const btn = document.getElementById('warning-save');
+   btn.disabled = true; btn.textContent = 'Guardando...';
+   try {
+   const reasonPrefix = warningType === 'marker' ? '🚨 MARCADOR: ' : '📝 NOTA: ';
+   const sb = hrpGetSb();
+   if (!sb) throw new Error('Supabase no disponible');
+   
+   const { error } = await sb.from('police_records').insert({
+     type: 'warning',
+     target_name: warningTarget.name || warningTarget.roblox,
+     target_discord: warningTarget.roblox,
+     officer_name: userName || 'Oficial',
+     officer_discord: userId,
+     reason: reasonPrefix + txt,
+     amount: 0,
+     created_at: new Date().toISOString(),
+   });
+   
+   if (error) throw error;
+   
+   const roblox = warningTarget.roblox;
+   closeWarningModal();
+   showToast(warningType === 'marker' ? '✅ Marcador agregado' : '✅ Nota agregada al expediente');
+   loadHistoryWarnings();
+   if (currentProfile && currentProfile.robloxUsername === roblox) openProfile(roblox);
+   } catch (err) {
+   msg.textContent = 'Error al guardar: ' + (err && err.message ? err.message : 'intenta de nuevo');
+   console.error('Error en saveWarning:', err);
+   } finally {
+   btn.disabled = false; btn.textContent = 'Guardar';
+   }
+   }
  document.addEventListener('click', function (e) {
  if (e.target && e.target.id === 'warning-save') saveWarning();
  });
