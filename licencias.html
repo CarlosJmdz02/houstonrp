@@ -1223,17 +1223,9 @@
               <label>Modelo del Vehículo *</label>
               <input id="vehicle-model" type="text" placeholder="ej. Toyota Corolla" maxlength="50">
             </div>
-            <div class="field">
-              <label>Color *</label>
-              <input id="vehicle-color" type="text" placeholder="ej. Negro" maxlength="30">
-            </div>
-            <div class="field">
-              <label>Año *</label>
-              <input id="vehicle-year" type="number" placeholder="ej. 2024" min="1990" max="2030">
-            </div>
-             <div class="field" style="display:none;">
-               <label>VIN (Número de Chasis)</label>
-               <input id="vehicle-vin" type="text" placeholder="Opcional" maxlength="20">
+             <div class="field">
+               <label>Color *</label>
+               <input id="vehicle-color" type="text" placeholder="ej. Negro" maxlength="30">
              </div>
             <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn btn-success" id="btn-register-vehicle" onclick="registerVehicle()">Registrar Vehículo</button>
@@ -1603,7 +1595,6 @@
       try {
         const vehicles = await supaSelect('vehicles', '*', {
           owner_discord: `eq.${userId}`,
-          order: 'created_at.desc',
           limit: '10'
         }).catch(() => []);
 
@@ -1624,7 +1615,6 @@
             <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">
               <div>🚗 ${v.model || 'Modelo desconocido'}</div>
               <div>🎨 Color: ${v.color || '—'}</div>
-              <div>📅 Año: ${v.year || '—'}</div>
             </div>
           </div>
         `).join('');
@@ -1637,12 +1627,10 @@
       const plate = $('vehicle-plate').value.trim().toUpperCase();
       const model = $('vehicle-model').value.trim();
       const color = $('vehicle-color').value.trim();
-      const year = parseInt($('vehicle-year').value);
-      const vin = $('vehicle-vin').value.trim();
       const btn = $('btn-register-vehicle');
       const resultEl = $('vehicle-result');
 
-      if (!plate || !model || !color || !year) {
+      if (!plate || !model || !color) {
         resultEl.textContent = 'Completa todos los campos requeridos';
         resultEl.style.color = 'var(--accent-red)';
         return;
@@ -1672,8 +1660,7 @@
            owner_name: userName,
            plate: plate,
            model: model,
-           color: color,
-           year: year
+           color: color
          });
 
          resultEl.textContent = `✅ Vehículo ${plate} registrado correctamente`;
@@ -1683,8 +1670,6 @@
          $('vehicle-plate').value = '';
          $('vehicle-model').value = '';
          $('vehicle-color').value = '';
-         $('vehicle-year').value = '';
-         $('vehicle-vin').value = '';
 
          // Recargar lista
          await loadMyVehicles();
