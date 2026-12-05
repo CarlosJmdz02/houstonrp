@@ -3549,12 +3549,12 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
   ${avatarUrl ? `<img src="${avatarUrl}" alt="${esc(robloxUsername)}">` : esc(robloxUsername.charAt(0).toUpperCase())}
   </div>
   <div class="profile-info">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-    <div class="profile-name"${dh ? ' style="color:var(--accent-gold);font-size:22px;letter-spacing:.5px;"' : ''}>${heroName}</div>
-    <!-- BADGES DE ALERTA -->
-    ${(records || []).some(r => r.type === 'incident') ? '<div style="background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;font-family:Rajdhani,sans-serif;">🟨 MARCADOR</div>' : ''}
-    ${activeBolos.length > 0 ? '<div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#ef4444;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;font-family:Rajdhani,sans-serif;">🔴 BOLO ACTIVO</div>' : ''}
-  </div>
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+     <div class="profile-name"${dh ? ' style="color:var(--accent-gold);font-size:22px;letter-spacing:.5px;"' : ''}>${heroName}</div>
+     <!-- BADGES DE ALERTA -->
+     ${(notes || []).some(n => n.type === 'marker') ? '<div style="background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;font-family:Rajdhani,sans-serif;">🟨 MARCADOR</div>' : ''}
+     ${activeBolos.length > 0 ? '<div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#ef4444;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;font-family:Rajdhani,sans-serif;">🔴 BOLO ACTIVO</div>' : ''}
+   </div>
   <div class="profile-username">${heroSub}</div>
   </div>
   </div>
