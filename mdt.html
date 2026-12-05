@@ -3637,7 +3637,7 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
   $('licenses-body').innerHTML = licList.map(l => {
    const meta = LIC_TYPES[l.type] || { name: 'Licencia', icon: '❓' };
   const icon = meta.icon;
-  const typeName = l.type === 'drivers' ? `ID: ${esc(l.id || '-')}` : meta.name;
+  const typeName = meta.name;
   const now = Date.now();
   const expired = l.expires_at && new Date(l.expires_at).getTime() < now;
   const status = expired ? 'expired' : l.status;
