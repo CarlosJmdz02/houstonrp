@@ -4283,19 +4283,26 @@ audioSalidaDepto.preload = 'auto';
   window.openWarningModal = window.openWarningModal;
   async function loadHistoryWarnings() { if (currentProfile) { try { await openProfile(currentProfile.robloxUsername); } catch (_) {} } }
 
-  async function deleteWarning(btn, recordId) {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
-    btn.disabled = true;
-    try {
-      await supaDelete('police_records', { id: `eq.${recordId}` });
-      showToast('✅ Nota/Marcador eliminado');
-      if (currentProfile) await openProfile(currentProfile.robloxUsername);
-    } catch (err) {
-      showToast('Error al eliminar: ' + (err?.message || 'intenta de nuevo'), true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
+   async function deleteWarning(btn, recordId) {
+     if (!confirm('¿Estás seguro de que deseas eliminar esta nota/marcador?')) return;
+     btn.disabled = true;
+     try {
+       const sb = hrpGetSb();
+       if (!sb) throw new Error('Supabase no disponible');
+       const { error } = await sb
+         .from('police_records')
+         .delete()
+         .eq('id', recordId);
+       if (error) throw error;
+       showToast('✅ Nota/Marcador eliminado');
+       if (currentProfile) await openProfile(currentProfile.robloxUsername);
+     } catch (err) {
+       showToast('Error al eliminar: ' + (err?.message || 'intenta de nuevo'), true);
+       console.error('Error eliminando warning:', err);
+     } finally {
+       btn.disabled = false;
+     }
+   }
 
    // Escucha avisos del iframe (arrests-form-only.html / fines-form-only.html) cuando guardan un registro.
  window.addEventListener('message', function (ev) {
