@@ -3422,17 +3422,19 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  r.innerHTML = '<div style="padding:12px;color:var(--text-dim);font-size:13px;">🔍 Buscando en la base de datos...</div>';
  $('btn-search').disabled = true;
 
- try {
- const [characters, records, vehicles, bolos] = await Promise.all([
- supaSelect('characters', '*', { or: `(roblox.ilike.*${q}*,user_discord.ilike.*${q}*,nombres.ilike.*${q}*,apellidos.ilike.*${q}*)`, limit: '10' }).catch(() => []),
- supaSelect('police_records', '*', { or: `(target_name.ilike.*${q}*,target_discord.ilike.*${q}*)`, order: 'created_at.desc', limit: '50' }).catch(() => []),
- supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${q}*,owner_discord.ilike.*${q}*)` }).catch(() => []),
- boloFetchAll(100).catch(() => []),
- ]);
+  try {
+  const [characters, records, vehicles, bolos, notes] = await Promise.all([
+  supaSelect('characters', '*', { or: `(roblox.ilike.*${q}*,user_discord.ilike.*${q}*,nombres.ilike.*${q}*,apellidos.ilike.*${q}*)`, limit: '10' }).catch(() => []),
+  supaSelect('police_records', '*', { or: `(target_name.ilike.*${q}*,target_discord.ilike.*${q}*)`, order: 'created_at.desc', limit: '50' }).catch(() => []),
+  supaSelect('vehicles', '*', { or: `(owner_name.ilike.*${q}*,owner_discord.ilike.*${q}*)` }).catch(() => []),
+  boloFetchAll(100).catch(() => []),
+  supaSelect('police_notes', '*', { target_discord: `ilike.*${q}*` }).catch(() => []),
+  ]);
 
- const arrests = (records || []).filter(rec => rec.type === 'arrest');
- const fines = (records || []).filter(rec => rec.type === 'fine');
- const activeBolos = (bolos || []).filter(b => b.estado === 'activo' && [b.roblox_user, b.target_name].some(h => h && String(h).toLowerCase().includes(q.toLowerCase())));
+  const arrests = (records || []).filter(rec => rec.type === 'arrest');
+  const fines = (records || []).filter(rec => rec.type === 'fine');
+  const activeBolos = (bolos || []).filter(b => b.estado === 'activo' && [b.roblox_user, b.target_name].some(h => h && String(h).toLowerCase().includes(q.toLowerCase())));
+  const hasMarker = (notes || []).some(n => n.type === 'marker');
 
   const decodeNames = (n) => { try { return decodeURIComponent(String(n || '')) } catch(_) { return String(n || '') } };
    const charNames = (characters || []).map(c => decodeNames((c.nombres || '') + ' ' + (c.apellidos || ''))).filter(Boolean);
@@ -3443,17 +3445,19 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
    $('btn-search').disabled = false;
    return;
    }
-   r.innerHTML = `<div class="search-result compact-result">
-   <button type="button" class="search-hit" onclick="openProfile('${esc(q)}')">
-   <div style="display:flex;align-items:center;gap:10px;width:100%;">
-   <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--accent-blue),#2563eb);">
-   ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;">${esc(q.charAt(0).toUpperCase())}</div>`}
-   </div>
-   <span>${esc(displayName)}</span>
-   </div>
-   <span class="search-hit-arrow">›</span>
-   </button>
-   </div>`;
+    r.innerHTML = `<div class="search-result compact-result">
+    <button type="button" class="search-hit" onclick="openProfile('${esc(q)}')">
+    <div style="display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;">
+    <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--accent-blue),#2563eb);">
+    ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;">${esc(q.charAt(0).toUpperCase())}</div>`}
+    </div>
+    <span>${esc(displayName)}</span>
+    ${activeBolos.length > 0 ? '<div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#ef4444;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;">🔴 BOLO</div>' : ''}
+    ${hasMarker ? '<div style="background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;">🟨 MARCADOR</div>' : ''}
+    </div>
+    <span class="search-hit-arrow">›</span>
+    </button>
+    </div>`;
  } catch (err) {
  r.innerHTML = '<div class="search-result not-found">ERROR: ' + (err.message || 'desconocido') + '</div>';
  }
@@ -3564,20 +3568,20 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
   <div class="profile-username">${heroSub}</div>
   </div>
   </div>
-    ${activeBolos.length > 0 ? `<div style="margin:16px auto;max-width:600px;padding:16px 20px;border:1.5px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.08);border-radius:12px;">
-    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;">
-    <span style="font-size:28px;flex-shrink:0;">⚠️</span>
-    <div style="flex:1;min-width:0;">
-    <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1px;">PERSONA BUSCADA</div>
-    <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;letter-spacing:0.4px;">BOLO ${activeBolos.length > 1 ? '• ' + activeBolos.length + ' ACTIVOS' : 'ACTIVO'}</div>
-    </div>
-    </div>
-    <div style="border-top:1px solid rgba(239,68,68,0.25);padding-top:12px;margin-top:12px;font-size:13px;line-height:1.5;color:#e4e7ee;">
-    <div style="margin-bottom:7px;"><strong style="color:var(--accent-red);font-size:12px;">Emitido:</strong> ${esc((activeBolos[0].oficial_name || 'Oficial').toUpperCase())}</div>
-    <div style="margin-bottom:5px;"><strong style="color:var(--accent-red);font-size:12px;">Motivo:</strong> ${esc(activeBolos[0].motivo || 'Sin especificar')}</div>
-    ${activeBolos[0].created_at ? `<div style="font-size:11px;color:var(--text-dim);">Fecha: ${new Date(activeBolos[0].created_at).toLocaleString('es-ES')}</div>` : ''}
-    </div>
-    </div>` : ''}
+     ${activeBolos.length > 0 ? `<div style="margin:18px auto;max-width:650px;padding:20px 24px;border:2px solid rgba(239,68,68,0.6);background:rgba(239,68,68,0.1);border-radius:14px;">
+     <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
+     <span style="font-size:32px;flex-shrink:0;">⚠️</span>
+     <div style="flex:1;min-width:0;">
+     <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;color:var(--accent-red);text-transform:uppercase;letter-spacing:1px;">PERSONA BUSCADA</div>
+     <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;letter-spacing:0.4px;">BOLO ${activeBolos.length > 1 ? '• ' + activeBolos.length + ' ACTIVOS' : 'ACTIVO'}</div>
+     </div>
+     </div>
+     <div style="border-top:1px solid rgba(239,68,68,0.3);padding-top:14px;margin-top:14px;font-size:14px;line-height:1.6;color:#e4e7ee;">
+     <div style="margin-bottom:8px;"><strong style="color:var(--accent-red);font-size:13px;">Emitido:</strong> ${esc((activeBolos[0].oficial_name || 'Oficial').toUpperCase())}</div>
+     <div style="margin-bottom:6px;"><strong style="color:var(--accent-red);font-size:13px;">Motivo:</strong> ${esc(activeBolos[0].motivo || 'Sin especificar')}</div>
+     ${activeBolos[0].created_at ? `<div style="font-size:12px;color:var(--text-dim);">Fecha: ${new Date(activeBolos[0].created_at).toLocaleString('es-ES')}</div>` : ''}
+     </div>
+     </div>` : ''}
  <div class="profile-actions">${citizenActions(displayName, robloxUsername)}</div>
  ${(function(){
  var w = (records||[]).filter(function(r){ return r.type === 'warning'; });
