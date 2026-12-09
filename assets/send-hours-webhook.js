@@ -2,7 +2,7 @@
 // AUTOMATIC HOURS REPORT - SENDS TO DISCORD EVERY 24 HOURS
 // ════════════════════════════════════════════════════════════════
 
-const WEBHOOK_URL = 'https://discord.com/api/webhooks/1570955929346904134/VZX4lT9YRoyPGb_PyE2CIMJtUT3Sa1ElYux8O2Devet_IIFcA7B7ZxfEEF2-SayWZ0E8';
+const WEBHOOK_URL = "";
 
 async function sendHoursReportWebhook() {
   try {

@@ -75,14 +75,15 @@ async function hrpSendToJail(username, months) {
 // 🔵 DISCORD WEBHOOKS
 // =============================
 // Los webhooks se cargan desde Netlify env variables (más seguro)
-// Si no están configurados, usa estos valores como fallback
+// NUNCA hardcodear URLs de webhooks en el código fuente
+// Se cargan de forma segura desde get-webhooks endpoint
 let HRP_DISCORD_WEBHOOKS = {
-  incident: "https://discord.com/api/webhooks/1559298420051542190/I6H79Q0A0Qn9C445iTl2MVv5izSy6AgVMs-Ts4RdQqoFSuXGBj_YsAScMJ1cy7hgkbNC",
-  character: "https://discord.com/api/webhooks/1559297416258392256/uQa9XzL0Oc6ogBWGuHgOeD-Z4qCXs-tTJlS036Rrw69nLD8xQ245Mdec7BCoFPncFpIS",
-  arrest: "https://discord.com/api/webhooks/1524885469022912642/-YPmfTUQ8h2_VvF_E1hwXc79wZ0pyn8m6n16X1DVTxKdnJ_b0PQq19rTKk_4-SCrZSmP",
-  fine: "https://discord.com/api/webhooks/1520733812001210458/85wg66oMWahaLU9MGc-p__ebvrqPv90-rXynmxTILUtbb1Yf-UuFu4Jyc0ENpSBmWVn-",
-  license: "https://discord.com/api/webhooks/1559298420051542190/I6H79Q0A0Qn9C445iTl2MVv5izSy6AgVMs-Ts4RdQqoFSuXGBj_YsAScMJ1cy7hgkbNC",
-  security: "https://discord.com/api/webhooks/1533626963023888477/f81fV7CyDyU2CEPjygsSwPwxQd4l67uCGoHT8GlGr95sPrelOHD-cQu_-AzbUr6lMDEg",
+  incident: "",
+  character: "",
+  arrest: "",
+  fine: "",
+  license: "",
+  security: "",
 };
 
 // Función para cargar webhooks desde servidor (más seguro)
@@ -699,8 +700,8 @@ async function hrpStartShift(discordId, username, department) {
       status: "active",
       department: department || 'hpd',
       status_code: '10-8',
-      last_heartbeat: new Date().toISOString(),
-      verified_in_server: true,
+      // Nota: last_heartbeat y verified_in_server fueron removidos
+      // porque no existen en la tabla actual. Se agregarán en migración futura.
     });
     return data?.[0] || null;
   } catch (err) {

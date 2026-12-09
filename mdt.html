@@ -2831,28 +2831,13 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
       
       // Marcar como fraude
       try {
-        await supaUpdate('police_shift_sessions', {
-          status: 'fraud_detected',
-          verified_in_server: false,
-          fraud_detected: true,
-          end_time: new Date().toISOString(),
-          total_seconds: 0 // No contar horas fraudulentas
-        }, { id: `eq.${currentShift.id}` });
+        // NOTA: El anti-farmeo completo requiere columnas que aún no existen en Supabase:
+        // - fraud_detected, verified_in_server en police_shift_sessions
+        // - tabla police_fraud_logs
+        // Por ahora solo se finaliza el turno en el cliente
+        console.warn('[Anti-Farmeo] Heartbeat expirado - finalizando turno');
       } catch (err) {
-        console.error('[Anti-Farmeo] Error actualizando sesión fraudulenta:', err);
-      }
-
-      // Registrar en log de Supabase
-      try {
-        await supaInsert('police_fraud_logs', {
-          discord_id: userId,
-          shift_session_id: currentShift.id,
-          reason: 'Heartbeat expirado - no estaba en servidor',
-          detected_at: new Date().toISOString(),
-          last_heartbeat: lastHeartbeat ? new Date(lastHeartbeat).toISOString() : null
-        });
-      } catch (err) {
-        console.error('[Anti-Farmeo] Error registrando fraude en log:', err);
+        console.error('[Anti-Farmeo] Error en verificación:', err);
       }
 
       // Finalizar turno sin horas
@@ -2872,10 +2857,9 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
 
      // Heartbeat válido - actualizar el timestamp
      try {
-       await supaUpdate('police_shift_sessions', {
-         last_heartbeat: new Date().toISOString(),
-         verified_in_server: true
-       }, { id: `eq.${currentShift.id}` });
+        // NOTA: last_heartbeat y verified_in_server fueron removidos
+        // porque no existen en la tabla actual.
+        // El heartbeat se agregará en migración futura.
        console.log('[Anti-Farmeo] Verificación OK - Heartbeat actualizado');
      } catch (err) {
        console.warn('[Anti-Farmeo] Error actualizando heartbeat:', err);

@@ -354,10 +354,10 @@ body::after { display: none !important; }
   function hrpSaveRequests(reqs) {
     try { localStorage.setItem('hrp_requests', JSON.stringify(reqs)); } catch {}
   }
-  const WEBHOOK_URL = 'https://discord.com/api/webhooks/1559298420051542190/l4G1ClfOUAi8uFEhxbMVkcgIjOhMSDpvpk8PMqCHeHay25gIMtWLWMzNhxrmh-DLYD4ry';
-  const ASCENSOS_WEBHOOK_URL = 'https://discord.com/api/webhooks/1527877384512999570/vd2NcVTc7y39oAaGBkQCRRTr1uBEVkh-5PBT56LoQtS588Uc1aacet6dlxamXW2e0DHl';
-  const REPORTES_WEBHOOK_URL = 'https://discord.com/api/webhooks/1527888398667481188/NdGq8TOvBF8VN7fwz6aFv1Bk5id-ub4HFHFoafLWK3ENKHNwSVcArk19Qz5UKT-bDFuY';
-  const K9_WEBHOOK_URL = 'https://discord.com/api/webhooks/1527888495459434536/hlLdF4c2SX-IBC6dM5v3dZJSlSJC2Yvj00EsWjl6Zd8X3Ah8p37MIDDupEMfXeLohh3E';
+  const WEBHOOK_URL = '';
+  const ASCENSOS_WEBHOOK_URL = '';
+  const REPORTES_WEBHOOK_URL = '';
+  const K9_WEBHOOK_URL = '';
   async function hrpSendWebhook(payload, url) {
     try { await fetch(url || WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'Houston Hub', ...payload }) }); } catch {}
   }

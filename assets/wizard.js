@@ -554,7 +554,7 @@ function buildFinalLicense(){
 /* 🔵 DISCORD WEBHOOK */
 /* ============================= */
 
-const WEBHOOK_URL = "https://discord.com/api/webhooks/1559297416258392256/VnGPkai2LSZm7SVGvnJNGOREDG6gEdyRo2AyDRv1UvKSTGele_PIxN1cwoxMdTCbCGaD";
+const WEBHOOK_URL = "";
 
 async function sendWebhook(payload){
   try {

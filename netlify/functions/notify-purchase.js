@@ -5,7 +5,7 @@ const https = require('https');
 //  variables de entorno en Netlify.)
 const WEBHOOK_URL =
   process.env.MARKET_WEBHOOK_URL ||
-  'https://discord.com/api/webhooks/1558266220590137415/TPmXqVnXT6ZvhTUkCUijEk1Qbs0my9F5lUVXCbSJDVKVH94eZIwezKer38x74GwR66eo';
+  "";
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://qqgtroxrkccftlrpqwsk.supabase.co').replace(/\/$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || 'sb_publishable_ZTcgdobN4BxLtxo59UUCuA_raeLls6H';
