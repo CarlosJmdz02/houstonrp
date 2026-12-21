@@ -1,41 +1,25 @@
 /**
- * THEME MANAGER - Sistema Global de Temas de Color
+ * THEME MANAGER - Sistema de Cambio de Color GLOBAL
  * 
- * Cambia el color de fondo de TODA la web en tiempo real
+ * CAMBIA EL COLOR DE FONDO EN TODA LA WEB INMEDIATAMENTE
  * Se guarda en localStorage y persiste entre sesiones
  */
 
 const AVAILABLE_THEMES = {
-  'dark': {
-    name: '🌑 Negro (Predeterminado)',
-    value: '#121212',
-  },
-  'darkred': {
-    name: '🔴 Rojo Oscuro',
-    value: '#1a0d0d',
-  },
-  'darkpurple': {
-    name: '🟣 Morado Oscuro',
-    value: '#0d0a1a',
-  },
-  'darkblue': {
-    name: '🔵 Azul Oscuro',
-    value: '#0a0d1a',
-  },
-  'darkgreen': {
-    name: '🟢 Verde Oscuro',
-    value: '#0a1a0d',
-  },
-  'white': {
-    name: '⚪ Blanco',
-    value: '#f5f5f5',
-  }
+  'dark': { name: '🌑 Negro (Predeterminado)', value: '#121212' },
+  'darkred': { name: '🔴 Rojo Oscuro', value: '#1a0d0d' },
+  'darkpurple': { name: '🟣 Morado Oscuro', value: '#0d0a1a' },
+  'darkblue': { name: '🔵 Azul Oscuro', value: '#0a0d1a' },
+  'darkgreen': { name: '🟢 Verde Oscuro', value: '#0a1a0d' },
+  'white': { name: '⚪ Blanco', value: '#f5f5f5' }
 };
 
 class ThemeManager {
   constructor() {
     this.currentTheme = this.loadTheme();
+    this.ensureStyleTag();
     this.applyTheme(this.currentTheme);
+    this.watchForChanges();
   }
 
   loadTheme() {
@@ -45,7 +29,7 @@ class ThemeManager {
         return saved;
       }
     } catch (e) {
-      console.warn('[Theme] Error loading theme:', e);
+      console.warn('[THEME] Error loading:', e);
     }
     return 'dark';
   }
@@ -58,110 +42,111 @@ class ThemeManager {
         return true;
       }
     } catch (e) {
-      console.warn('[Theme] Error saving theme:', e);
+      console.warn('[THEME] Error saving:', e);
     }
     return false;
+  }
+
+  ensureStyleTag() {
+    if (!document.getElementById('houston-theme-override')) {
+      const style = document.createElement('style');
+      style.id = 'houston-theme-override';
+      style.textContent = '';
+      document.head.appendChild(style);
+    }
   }
 
   applyTheme(themeName = null) {
     const theme = themeName || this.currentTheme;
     if (!AVAILABLE_THEMES[theme]) {
-      console.warn('[Theme] Unknown theme:', theme);
+      console.warn('[THEME] Unknown theme:', theme);
       return false;
     }
 
+    const color = AVAILABLE_THEMES[theme].value;
+    console.log(`[THEME] 🎨 Aplicando: ${theme} → ${color}`);
+
     try {
-      const themeData = AVAILABLE_THEMES[theme];
-      const color = themeData.value;
-
-      console.log(`[Theme] Applying theme: ${theme} → ${color}`);
-
-      // 1. Aplicar a CSS variables en root
+      // 1. CSS Variables en root
       const root = document.documentElement;
-      root.style.setProperty('--bg-void', color);
-      root.style.setProperty('--theme-color', color);
+      root.style.setProperty('--bg-void', color, 'important');
+      root.style.setProperty('--theme-color', color, 'important');
+      root.style.setProperty('--bg-panel', color, 'important');
 
-      // 2. Aplicar a body background
+      // 2. Body
       document.body.style.backgroundColor = color;
       document.body.style.background = color;
 
-      // 3. Aplicar a head (si existe)
-      const head = document.head;
-      if (head) {
-        head.style.backgroundColor = color;
+      // 3. HTML
+      document.documentElement.style.backgroundColor = color;
+
+      // 4. Crear CSS !important que SIEMPRE gane
+      const styleTag = document.getElementById('houston-theme-override');
+      if (styleTag) {
+        styleTag.textContent = `
+          :root {
+            --bg-void: ${color} !important;
+            --theme-color: ${color} !important;
+            --bg-panel: ${color} !important;
+            --bg-card: ${color} !important;
+            --bg-hover: ${color} !important;
+          }
+          html, body {
+            background: ${color} !important;
+            background-color: ${color} !important;
+          }
+          main, .main, .container, .page, .content {
+            background: ${color} !important;
+            background-color: ${color} !important;
+          }
+          [style*="background: #121212"],
+          [style*="background:#121212"],
+          [style*="background-color: #121212"],
+          [style*="background-color:#121212"] {
+            background: ${color} !important;
+            background-color: ${color} !important;
+          }
+        `;
       }
 
-      // 4. Aplicar a main/article/section que tengan bg #121212
-      const updateElement = (el) => {
-        if (!el) return;
-        
-        // Verificar computed background
-        const computed = window.getComputedStyle(el);
-        const bgColor = computed.backgroundColor;
-        
-        // Si es #121212 (rgb(18, 18, 18)), cambiar
-        if (bgColor === 'rgb(18, 18, 18)' || bgColor === '#121212') {
-          el.style.backgroundColor = color;
-          el.style.background = color;
-        }
-        
-        // Si tiene atributo style con #121212
-        if (el.style.backgroundColor === 'rgb(18, 18, 18)') {
-          el.style.backgroundColor = color;
-        }
-        if (el.getAttribute('style') && el.getAttribute('style').includes('#121212')) {
-          const newStyle = el.getAttribute('style').replace(/#121212/g, color);
+      // 5. Cambiar todos los elementos que tengan #121212 en style inline
+      const allElements = document.querySelectorAll('*');
+      allElements.forEach(el => {
+        const style = el.getAttribute('style');
+        if (style && (style.includes('#121212') || style.includes('rgb(18, 18, 18)'))) {
+          const newStyle = style
+            .replace(/#121212/g, color)
+            .replace(/rgb\(18,\s*18,\s*18\)/g, color);
           el.setAttribute('style', newStyle);
-        }
-      };
-
-      // Aplicar a elementos principales
-      const selectors = [
-        'body', 'main', 'article', 'section', '.container', 
-        '.page', '.content', '.wrapper', '.tablet-main', 
-        '.panel', '.dashboard', '#main', '[class*="bg-"]'
-      ];
-
-      selectors.forEach(selector => {
-        try {
-          const elements = document.querySelectorAll(selector);
-          elements.forEach(updateElement);
-        } catch (e) {
-          // Ignorar selectores inválidos
         }
       });
 
-      // 5. Crear/actualizar <style> tag para override global
-      let styleTag = document.getElementById('theme-style-override');
-      if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = 'theme-style-override';
-        document.head.appendChild(styleTag);
-      }
-
-      styleTag.textContent = `
-        :root { --bg-void: ${color} !important; --theme-color: ${color} !important; }
-        body { background: ${color} !important; background-color: ${color} !important; }
-        body::before { background-color: ${color} !important; }
-        main { background: ${color} !important; }
-        .tablet-main { background: ${color} !important; }
-        .container { background: ${color} !important; }
-        [style*="#121212"] { background-color: ${color} !important; background: ${color} !important; }
-      `;
-
       this.currentTheme = theme;
-      console.log(`[Theme] ✓ Theme applied successfully`);
+      console.log(`[THEME] ✅ Tema aplicado correctamente`);
       return true;
     } catch (e) {
-      console.error('[Theme] Error applying theme:', e);
+      console.error('[THEME] Error applying:', e);
       return false;
     }
+  }
+
+  watchForChanges() {
+    // Re-aplicar tema cuando hay cambios en el DOM
+    const observer = new MutationObserver(() => {
+      // Cada 500ms, asegurarse de que el tema está aplicado
+      this.applyTheme(this.currentTheme);
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      childList: true
+    });
   }
 
   setTheme(themeName) {
     if (this.saveTheme(themeName)) {
       this.applyTheme(themeName);
-      // NO reload - cambio en tiempo real
       return true;
     }
     return false;
@@ -196,15 +181,9 @@ if (document.readyState === 'loading') {
   themeManager.applyTheme();
 }
 
-// Re-aplicar cuando hay cambios de contenido
-const observer = new MutationObserver(() => {
-  // Aplicar tema cada vez que hay cambios en el DOM
-  themeManager.applyTheme();
-});
-
-observer.observe(document.body, {
-  childList: true,
-  subtree: true,
-  attributes: true,
-  attributeFilter: ['style']
-});
+// Aplicar cada 1 segundo para asegurar que persiste
+setInterval(() => {
+  if (themeManager && themeManager.currentTheme !== 'dark') {
+    themeManager.applyTheme();
+  }
+}, 1000);
