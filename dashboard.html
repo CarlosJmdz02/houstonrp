@@ -2255,6 +2255,12 @@
   window.selectTheme = function(themeName) {
     if (themeManager && themeManager.setTheme) {
       themeManager.setTheme(themeName);
+      // Cerrar modal después de seleccionar
+      setTimeout(() => {
+        window.closeThemeModal();
+        // Mostrar confirmación
+        alert(`✅ Tema cambiado a: ${themeName}`);
+      }, 300);
     }
   };
   
