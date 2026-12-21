@@ -694,14 +694,26 @@ async function hrpStartShift(discordId, username, department) {
       if (dn) displayName = dn;
     } catch (_) {}
 
+    // Obtener el Roblox ID del usuario desde la tabla characters
+    let robloxId = '';
+    try {
+      const chars = await supaSelect("characters", "roblox_id", 
+        { user_discord: `eq.${discordId}`, limit: "1" });
+      if (chars && chars.length > 0 && chars[0].roblox_id) {
+        robloxId = chars[0].roblox_id;
+      }
+    } catch (_) {}
+
     const data = await supaInsert("police_shift_sessions", {
       discord_id: discordId,
       username: displayName,
       status: "active",
       department: department || 'hpd',
       status_code: '10-8',
-      // Nota: last_heartbeat y verified_in_server fueron removidos
-      // porque no existen en la tabla actual. Se agregarán en migración futura.
+      roblox_id: robloxId,
+      last_heartbeat: new Date().toISOString(),
+      last_server_check: new Date().toISOString(),
+      notified_abandoned: false
     });
     return data?.[0] || null;
   } catch (err) {
@@ -860,6 +872,23 @@ async function hrpGetUserAvatars(discordIds) {
   } catch (err) {
     console.error("Get user avatars error:", err);
     return {};
+  }
+}
+
+// =============================
+// 🔵 SHIFT HEARTBEAT TRACKING
+// =============================
+// Actualiza el heartbeat del turno actual para mantenerlo vivo
+async function hrpUpdateShiftHeartbeat(shiftId) {
+  try {
+    if (!shiftId) return false;
+    await supaUpdate("police_shift_sessions", {
+      last_heartbeat: new Date().toISOString(),
+    }, { id: `eq.${shiftId}` });
+    return true;
+  } catch (err) {
+    console.error("Update heartbeat error:", err);
+    return false;
   }
 }
 
@@ -1112,6 +1141,40 @@ async function hrpCheckManageAccess(discordId) {
     }
   }
 
+  return false;
+}
+
+// =============================
+// 🔵 SPECIAL ACCESS CHECK (by Discord ID)
+// =============================
+// Permite restricciones especiales de acceso por discord_id.
+// Puedes agregar discord_ids específicos aquí para acceso exclusivo a ciertas páginas.
+// Ejemplo: const SPECIAL_ACCESS_USERS = { 'developer_panel': ['123456789', 'otra_id_aqui'] };
+const SPECIAL_ACCESS_USERS = {
+  'developer': [
+    // Agregar aquí los discord_ids que tengan acceso exclusivo a developer.html
+    // Formato: 'DISCORD_ID_HERE'
+  ],
+  'mod_panel': [
+    // Agregar aquí los discord_ids que tengan acceso exclusivo a mod-panel.html
+  ]
+};
+
+async function hrpCheckSpecialAccess(discordId, accessLevel) {
+  if (!discordId || !accessLevel) return false;
+  
+  // Permitir a usuarios en el array especial
+  const allowedUsers = SPECIAL_ACCESS_USERS[accessLevel] || [];
+  if (allowedUsers.includes(discordId)) return true;
+  
+  // También permitir si tienen el rol de Dev
+  try {
+    const devMember = await supaSingle("police_members", "discord_id",
+      { discord_id: `eq.${discordId}`, role_id: `eq.${discordDevRoleId}` }
+    );
+    if (devMember) return true;
+  } catch (_) {}
+  
   return false;
 }
 
