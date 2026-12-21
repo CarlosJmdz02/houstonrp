@@ -835,13 +835,13 @@
  opacity: 0; visibility: hidden; transition: opacity 0.28s ease, visibility 0.28s ease; z-index: 400;
  }
  .drawer-overlay.active { opacity: 1; visibility: visible; }
-   .drawer {
-   position: fixed; top: 50%; left: 50%; bottom: auto; width: min(540px, 92vw); max-height: 85vh;
-   background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px;
-   box-shadow: 0 20px 60px rgba(0,0,0,0.55);
-   transform: translate(-50%, -50%) scale(0.95); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s;
-   z-index: 401; display: flex; flex-direction: column; opacity: 0; pointer-events: none; overflow: hidden;
-   }
+    .drawer {
+    position: fixed; top: 50%; left: 50%; bottom: auto; width: min(820px, 92vw); max-height: 90vh;
+    background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    transform: translate(-50%, -50%) scale(0.95); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s;
+    z-index: 401; display: flex; flex-direction: column; opacity: 0; pointer-events: none; overflow: hidden;
+    }
    .drawer.active { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
   .drawer.wide { width: min(980px, 96vw); max-height: 90vh; }
  .drawer-head {
@@ -868,8 +868,8 @@
   .drawer-close:hover { border-color: var(--accent-red); color: var(--accent-red); background: rgba(239,68,68,0.1); }
   .drawer-btn-fullscreen:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(56,189,248,0.1); }
   .drawer-close svg, .drawer-btn-fullscreen svg { width: 16px; height: 16px; }
-  .drawer-body { flex: 1; overflow: auto; display: flex; flex-direction: column; min-height: 400px; }
-  .drawer-body iframe { flex: 1; width: 100%; min-height: 400px; border: 0; background: var(--bg-deep); }
+   .drawer-body { flex: 1; overflow: auto; display: flex; flex-direction: column; min-height: 550px; }
+   .drawer-body iframe { flex: 1; width: 100%; min-height: 550px; border: 0; background: var(--bg-deep); }
 
   @media (max-width: 640px) {
   .drawer { width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow-y: auto; }
@@ -2163,9 +2163,11 @@
  let startShiftInProgress = false;
  let currentStatusCode = null;
 
- const MAX_SHIFT_SECONDS = 10 * 60 * 60; // 10 horas (límite firme por turno)
- const PRESENCE_FAIL_THRESHOLD = 3; // 3 chequeos seguidos sin estar en ER:LC = fin de turno
- const PAYROLL_DEPTS = ['hpd', 'hcso', 'tph'];
+  const MAX_SHIFT_SECONDS = 10 * 60 * 60; // 10 horas (límite firme por turno)
+  const PRESENCE_FAIL_THRESHOLD = 8; // 8 chequeos (40 segundos) sin estar en ER:LC = fin de turno
+  const PAYROLL_DEPTS = ['hpd', 'hcso', 'tph'];
+  const SHIFT_HOURS_WARNING = 6 * 60 * 60; // 6 horas = mostrar advertencia
+  const SHIFT_ABANDONED_TIMEOUT = 5 * 60 * 1000; // 5 minutos para apagar turno vía Discord
  let presenceInterval = null;
  let presenceFailCount = 0;
  let presenceTeamFailCount = 0;
@@ -2174,14 +2176,19 @@
   let panicInterval = null;
   let processedPanics = new Set();
 
-  // ── ANTI-FARMEO: Verificación de heartbeat en servidor ──
-  let serverHeartbeatVerifier = null; // setInterval para verificar heartbeat cada 60s
-  const HEARTBEAT_TIMEOUT = 2 * 60 * 1000; // 2 minutos sin heartbeat = fraude
+   // ── ANTI-FARMEO: Verificación de heartbeat en servidor ──
+   let serverHeartbeatVerifier = null; // setInterval para verificar heartbeat cada 60s
+   const HEARTBEAT_TIMEOUT = 2 * 60 * 1000; // 2 minutos sin heartbeat = fraude
 
- // ── BODYCAM (emisor) ──
- let bodycamServer = null; // { peerId, stop() } de HRPBC.startServer
- let bodycamStream = null; // MediaStream de la cámara
- let bodycamStarting = false;
+  // ── ABANDONED SHIFT CHECKER: Detectar turnos no apagados ──
+  let abandonedShiftChecker = null; // setInterval para revisar turnos viejos cada minuto
+  let lastAbandonedNotifyTime = {}; // Rastrear última vez que notificamos por Discord (1 vez por día)
+  let shiftHoursWarningShown = false; // Para mostrar aviso de 6 horas solo una vez
+
+  // ── BODYCAM (emisor) ──
+  let bodycamServer = null; // { peerId, stop() } de HRPBC.startServer
+  let bodycamStream = null; // MediaStream de la cámara
+  let bodycamStarting = false;
 
  // ── AUDIO ──
  const audioCentral = new Audio('audios/central.mp3');
@@ -2616,25 +2623,37 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  return null;
  }
 
- async function checkRobloxPresence() {
- if (!robloxId) return { inServer: false, team: null };
- try {
- const res = await fetch(`${API_BASE}/api/erlc/check/${robloxId}`);
- if (!res.ok) throw new Error(`HTTP ${res.status}`);
- const data = await res.json();
- return { inServer: data.inServer === true, team: data.team || null };
- } catch {
- try {
- const res = await fetch(`/.netlify/functions/erlc-check/${robloxId}`);
- if (res.status === 503) return { inServer: null, team: null };
- if (!res.ok) return { inServer: null, team: null };
- const data = await res.json();
- return { inServer: data.inServer === true, team: data.team || null };
- } catch {
- return { inServer: null, team: null };
- }
- }
- }
+  async function checkRobloxPresence() {
+  if (!robloxId) return { inServer: false, team: null };
+  try {
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), 5000);
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/erlc/check/${robloxId}`, { signal: ctrl.signal });
+    clearTimeout(timeout);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return { inServer: data.inServer === true, team: data.team || null };
+  } catch (e1) {
+    try {
+      const res = await fetch(`/.netlify/functions/erlc-check/${robloxId}`, { signal: ctrl.signal });
+      clearTimeout(timeout);
+      // Si la API no está disponible (503), no penalizar
+      if (res.status === 503 || res.status === 504) return { inServer: null, team: null };
+      if (!res.ok) return { inServer: null, team: null };
+      const data = await res.json();
+      return { inServer: data.inServer === true, team: data.team || null };
+    } catch {
+      clearTimeout(timeout);
+      // Error de red o timeout = no confirmar que estén offline
+      return { inServer: null, team: null };
+    }
+  }
+  } catch {
+  return { inServer: null, team: null };
+  }
+  }
 
  async function requireRobloxPresence() {
  if (!robloxId) {
@@ -2701,54 +2720,134 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  }
  }
 
-  // ── PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) ──
-  function startPresencePolling() {
-  stopPresencePolling();
+   // ── PRESENCIA EN ER:LC (auto-fin al salir del servidor / cambiar dispositivo) ──
+   function startPresencePolling() {
+   stopPresencePolling();
+   presenceFailCount = 0;
+   presenceTeamFailCount = 0;
+   startServerHeartbeatVerifier(); // Iniciar verificador de anti-farmeo
+   startAbandonedShiftChecker(); // Iniciar detector de turnos olvidados
+   presenceInterval = setInterval(async () => {
+  if (!currentShift) { stopPresencePolling(); return; }
+  if (!robloxId) {
+  try { await getRobloxId(); } catch (_) {}
+  if (!robloxId) return; // sin Roblox vinculado no podemos verificar
+  }
+  const result = await checkRobloxPresence();
+  if (result.inServer === null) {
+  // API no disponible: no penalizar. Si no sabemos, asumimos que sí está.
   presenceFailCount = 0;
   presenceTeamFailCount = 0;
-  startServerHeartbeatVerifier(); // Iniciar verificador de anti-farmeo
-  presenceInterval = setInterval(async () => {
- if (!currentShift) { stopPresencePolling(); return; }
- if (!robloxId) {
- try { await getRobloxId(); } catch (_) {}
- if (!robloxId) return; // sin Roblox vinculado no podemos verificar
- }
- const result = await checkRobloxPresence();
- if (result.inServer === null) {
- presenceFailCount = 0; // API no disponible: no penalizar
- presenceTeamFailCount = 0;
- } else if (result.inServer === false) {
- presenceFailCount++;
- presenceTeamFailCount = 0;
- if (presenceFailCount >= PRESENCE_FAIL_THRESHOLD) {
- _autoEndShiftServerLeft();
- }
- } else {
- // Estás en el servidor: también exigimos seguir en el equipo del
- // departamento del turno activo (salir del departamento = fin de turno).
- presenceFailCount = 0;
- const requiredTeam = DEPT_TEAM_MAP[currentShift.department];
- if (requiredTeam && (!result.team || result.team !== requiredTeam)) {
- presenceTeamFailCount++;
- if (presenceTeamFailCount >= PRESENCE_FAIL_THRESHOLD) {
- _autoEndShiftLeftDept(result.team || 'otro', requiredTeam);
- }
- } else {
- presenceTeamFailCount = 0;
- }
- }
- }, 5000);
- }
-
-  function stopPresencePolling() {
-  if (presenceInterval) {
-  clearInterval(presenceInterval);
-  presenceInterval = null;
+  } else if (result.inServer === false) {
+  // Usuario definitivamente offline
+  presenceFailCount++;
+  presenceTeamFailCount = 0;
+  console.log(`[Presence] Offline detectado (${presenceFailCount}/${PRESENCE_FAIL_THRESHOLD})`);
+  if (presenceFailCount >= PRESENCE_FAIL_THRESHOLD) {
+  _autoEndShiftServerLeft();
   }
-  stopServerHeartbeatVerifier(); // Detener verificador de anti-farmeo
+  } else {
+  // Estás en el servidor: también exigimos seguir en el equipo del
+  // departamento del turno activo (salir del departamento = fin de turno).
+  presenceFailCount = 0;
+  const requiredTeam = DEPT_TEAM_MAP[currentShift.department];
+  if (requiredTeam && (!result.team || result.team !== requiredTeam)) {
+  presenceTeamFailCount++;
+  console.log(`[Presence] Team mismatch (${presenceTeamFailCount}/${PRESENCE_FAIL_THRESHOLD})`);
+  if (presenceTeamFailCount >= PRESENCE_FAIL_THRESHOLD) {
+  _autoEndShiftLeftDept(result.team || 'otro', requiredTeam);
+  }
+  } else {
+  presenceTeamFailCount = 0;
+  }
+  }
+  }, 5000);
+   }
+
+   function stopPresencePolling() {
+   if (presenceInterval) {
+   clearInterval(presenceInterval);
+   presenceInterval = null;
+   }
+   stopServerHeartbeatVerifier(); // Detener verificador de anti-farmeo
+   stopAbandonedShiftChecker(); // Detener checker de turnos olvidados
+   }
+
+  // ── DETECTOR DE TURNOS ABANDONADOS (6+ horas sin apagar) ──
+  function startAbandonedShiftChecker() {
+  stopAbandonedShiftChecker();
+  shiftHoursWarningShown = false;
+  abandonedShiftChecker = setInterval(async () => {
+    if (!currentShift || !shiftStartTime) {
+      stopAbandonedShiftChecker();
+      return;
+    }
+    
+    const now = Date.now();
+    const startMs = new Date(currentShift.start_time).getTime();
+    let elapsed = Math.max(0, Math.floor((now - startMs) / 1000) - (breakAccumulated || 0));
+    if (breakStartTime) elapsed -= Math.floor((now - breakStartTime) / 1000);
+    if (elapsed < 0) elapsed = 0;
+
+    // Mostrar advertencia si llegó a 6 horas (una sola vez)
+    if (elapsed >= SHIFT_HOURS_WARNING && !shiftHoursWarningShown) {
+      shiftHoursWarningShown = true;
+      console.warn('[Shift Warning] 6+ hours detected - showing warning');
+      showToast('⏰ ATENCIÓN: Tu turno ha superado 6 horas. Se recomienda apagarlo pronto. Si no lo apagas en 5 minutos, recibirás una notificación por Discord.', 'warn');
+    }
+
+    // Notificar por Discord si tiene 6+ horas y aún no tiene turno apagado
+    const sixHoursPlusFive = SHIFT_HOURS_WARNING + SHIFT_ABANDONED_TIMEOUT;
+    if (elapsed >= sixHoursPlusFive) {
+      const lastNotify = lastAbandonedNotifyTime[currentShift.id] || 0;
+      const hoursSinceNotify = (now - lastNotify) / (60 * 60 * 1000);
+      
+      // Notificar solo si no lo hemos hecho en las últimas 24 horas
+      if (hoursSinceNotify >= 24) {
+        lastAbandonedNotifyTime[currentShift.id] = now;
+        try {
+          // Intentar enviar notificación por Discord
+          await notifyAbandonedShiftViaDiscord(currentShift.id, currentShift.username);
+        } catch (err) {
+          console.warn('[Shift Notify] Error notifying Discord:', err);
+        }
+      }
+    }
+  }, 60000); // Verificar cada minuto
   }
 
- // ── AUTO-FIN DE TURNO (corte limpio con horas correctas) ──
+  function stopAbandonedShiftChecker() {
+  if (abandonedShiftChecker) {
+    clearInterval(abandonedShiftChecker);
+    abandonedShiftChecker = null;
+  }
+  }
+
+  // ── Enviar notificación de turno abandonado por Discord ──
+  async function notifyAbandonedShiftViaDiscord(shiftId, username) {
+  if (!userId) return;
+  
+  try {
+    const response = await fetch('/.netlify/functions/notify-abandoned-shift', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        discord_id: userId,
+        username: username,
+        shift_id: shiftId,
+        mdt_url: 'https://houstonrp.netlify.app/mdt'
+      })
+    });
+    
+    if (!response.ok) {
+      console.warn('[Shift Notify] API returned:', response.status);
+    }
+  } catch (err) {
+    console.warn('[Shift Notify] Failed to notify:', err.message);
+  }
+  }
+
+  // ── AUTO-FIN DE TURNO (corte limpio con horas correctas) ──
  async function _autoEndShift(finalStatus, reason) {
  if (_autoEndRunning || !currentShift) return;
  _autoEndRunning = true;
@@ -2855,15 +2954,16 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
       return;
     }
 
-     // Heartbeat válido - actualizar el timestamp
-     try {
-        // NOTA: last_heartbeat y verified_in_server fueron removidos
-        // porque no existen en la tabla actual.
-        // El heartbeat se agregará en migración futura.
-       console.log('[Anti-Farmeo] Verificación OK - Heartbeat actualizado');
-     } catch (err) {
-       console.warn('[Anti-Farmeo] Error actualizando heartbeat:', err);
-     }
+      // Heartbeat válido - actualizar el timestamp
+      try {
+        await supaUpdate('police_shift_sessions', {
+          last_heartbeat: new Date().toISOString(),
+          last_server_check: new Date().toISOString()
+        }, { id: `eq.${session.id}` });
+        console.log('[Anti-Farmeo] Verificación OK - Heartbeat actualizado');
+      } catch (err) {
+        console.warn('[Anti-Farmeo] Error actualizando heartbeat:', err);
+      }
    } catch (err) {
      console.error('[Anti-Farmeo] Error en verificación de servidor:', err);
    }
@@ -3020,23 +3120,27 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  });
  }
 
- window.selectStatusCode = async function(code) {
- if (!currentShift) { showToast('Inicia un turno para cambiar el Código', 'warn'); return; }
- if (code === '10-100') {
- handlePanic();
- return;
- }
- if (currentStatusCode === code) currentStatusCode = null;
- else currentStatusCode = code;
- highlightActiveCode();
- updateCurrentCodeDisplay();
- try {
- await supaUpdate('police_shift_sessions', { status_code: currentStatusCode || null }, { id: `eq.${currentShift.id}` });
- if (currentShift) currentShift.status_code = currentStatusCode;
- } catch (e) {
- console.warn('Failed to update status code:', e);
- }
- };
+  window.selectStatusCode = async function(code) {
+  if (!currentShift) { showToast('Inicia un turno para cambiar el Código', 'warn'); return; }
+  if (code === '10-100') {
+  handlePanic();
+  return;
+  }
+  if (currentStatusCode === code) currentStatusCode = null;
+  else currentStatusCode = code;
+  highlightActiveCode();
+  updateCurrentCodeDisplay();
+  try {
+  // Actualizar el código de estado Y el heartbeat para evitar falso positivo de fraude
+  await supaUpdate('police_shift_sessions', { 
+    status_code: currentStatusCode || null,
+    last_heartbeat: new Date().toISOString()
+  }, { id: `eq.${currentShift.id}` });
+  if (currentShift) currentShift.status_code = currentStatusCode;
+  } catch (e) {
+  console.warn('Failed to update status code:', e);
+  }
+  };
 
  window.handlePanic = async function() {
  if (!currentShift) { showToast('Inicia un turno antes de enviar pánico', 'warn'); return; }
@@ -4605,22 +4709,35 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  return map;
  }
 
- async function loadOnlineOfficers() {
- const list = $('on-duty-list');
- const countEl = $('on-duty-count');
- const lastEl = $('on-duty-last');
- if (!list) return;
- try {
- const rows = await supaSelect('police_shift_sessions', 'id,discord_id,username,department,status,start_time,status_code,bodycam_active', { or: '(status.eq.active,status.eq.break)', order: 'start_time.asc', limit: '100' }).catch(() => []);
- const listRows = rows || [];
- if (listRows.length === 0) {
- const emptyHtml = '<div class="on-duty-empty">Sin oficiales en servicio</div>';
- if (list._lastHtml !== emptyHtml) { list._lastHtml = emptyHtml; list.innerHTML = emptyHtml; }
- if (countEl) countEl.textContent = '0';
- if (lastEl) lastEl.textContent = 'Sin servicio activo';
- return;
- }
- listRows.forEach(o => { onDutyStatus[o.username || o.discord_id] = o; });
+  async function loadOnlineOfficers() {
+  const list = $('on-duty-list');
+  const countEl = $('on-duty-count');
+  const lastEl = $('on-duty-last');
+  if (!list) return;
+  try {
+  const rows = await supaSelect('police_shift_sessions', 'id,discord_id,username,department,status,start_time,status_code,bodycam_active,last_heartbeat', { or: '(status.eq.active,status.eq.break)', order: 'start_time.asc', limit: '100' }).catch(() => []);
+  let listRows = rows || [];
+  
+  // Filtrar oficiales cuyo heartbeat sea muy antiguo (más de 15 minutos)
+  const HEARTBEAT_TIMEOUT_MINUTES = 15;
+  const now = Date.now();
+  const timeoutMs = HEARTBEAT_TIMEOUT_MINUTES * 60 * 1000;
+  
+  listRows = listRows.filter(o => {
+    const lastHB = o.last_heartbeat ? new Date(o.last_heartbeat).getTime() : new Date(o.start_time).getTime();
+    const timeSince = now - lastHB;
+    // Si el heartbeat es muy antiguo, NO mostrar en la lista (posible fraude)
+    return timeSince <= timeoutMs;
+  });
+  
+  if (listRows.length === 0) {
+  const emptyHtml = '<div class="on-duty-empty">Sin oficiales en servicio</div>';
+  if (list._lastHtml !== emptyHtml) { list._lastHtml = emptyHtml; list.innerHTML = emptyHtml; }
+  if (countEl) countEl.textContent = '0';
+  if (lastEl) lastEl.textContent = 'Sin servicio activo';
+  return;
+  }
+  listRows.forEach(o => { onDutyStatus[o.username || o.discord_id] = o; });
  const ids = listRows.map(r => r.discord_id).filter(Boolean);
  let charNameByDiscord = {};
  if (ids.length) {
