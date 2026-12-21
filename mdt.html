@@ -416,10 +416,12 @@
  .badge-pending { background: rgba(251,191,36,0.12); color: var(--accent-amber); border: 1px solid rgba(251,191,36,0.3); }
  .badge-expired { background: rgba(239,68,68,0.12); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.3); }
 
- @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
- .fade-in { animation: fadeIn 0.3s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.3s ease both; }
+  
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
 
- /* ═══ OPERATIONS MODULES ═══ */
+  /* ═══ OPERATIONS MODULES ═══ */
  .mods-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 16px; }
  .mods-head .page-eyebrow { margin-bottom: 0; }
 
@@ -836,14 +838,14 @@
  }
  .drawer-overlay.active { opacity: 1; visibility: visible; }
     .drawer {
-    position: fixed; top: 50%; left: 50%; bottom: auto; width: min(820px, 92vw); max-height: 90vh;
+    position: fixed; top: 50%; left: 50%; bottom: auto; width: min(1100px, 95vw); max-height: 92vh;
     background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.55);
     transform: translate(-50%, -50%) scale(0.95); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s;
     z-index: 401; display: flex; flex-direction: column; opacity: 0; pointer-events: none; overflow: hidden;
     }
    .drawer.active { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
-  .drawer.wide { width: min(980px, 96vw); max-height: 90vh; }
+  .drawer.wide { width: min(1200px, 97vw); max-height: 92vh; }
  .drawer-head {
  display: flex; align-items: center; gap: 12px; padding: 14px 18px;
  background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(59,130,246,0.08));
@@ -868,8 +870,8 @@
   .drawer-close:hover { border-color: var(--accent-red); color: var(--accent-red); background: rgba(239,68,68,0.1); }
   .drawer-btn-fullscreen:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(56,189,248,0.1); }
   .drawer-close svg, .drawer-btn-fullscreen svg { width: 16px; height: 16px; }
-   .drawer-body { flex: 1; overflow: auto; display: flex; flex-direction: column; min-height: 550px; }
-   .drawer-body iframe { flex: 1; width: 100%; min-height: 550px; border: 0; background: var(--bg-deep); }
+   .drawer-body { flex: 1; overflow: auto; display: flex; flex-direction: column; min-height: 650px; }
+   .drawer-body iframe { flex: 1; width: 100%; min-height: 650px; border: 0; background: var(--bg-deep); }
 
   @media (max-width: 640px) {
   .drawer { width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow-y: auto; }
@@ -3024,14 +3026,15 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  if (bcSrcIdle) bcSrcIdle.disabled = true;
  if (lbStart) lbStart.disabled = false;
  if (lbEnd) lbEnd.disabled = true;
- if (lbStatus) lbStatus.textContent = 'Sin turno activo. Elige tu departamento e inicia el turno para registrar horas.';
- currentStatusCode = null;
- updateCurrentCodeDisplay();
- highlightActiveCode();
- updateRoleLabel();
- return;
- }
- if (currentShift.status === 'break') {
+  if (lbStatus) lbStatus.textContent = 'Sin turno activo. Elige tu departamento e inicia el turno para registrar horas.';
+  currentStatusCode = null;
+  updateCurrentCodeDisplay();
+  highlightActiveCode();
+  updateRoleLabel();
+  buildCodeGrid(); // Ocultar códigos cuando no hay turno
+  return;
+  }
+  if (currentShift.status === 'break') {
  dot.className = 'cs-dot break';
  status.className = 'cs-status break';
  status.textContent = 'En descanso';
@@ -3051,13 +3054,14 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  if (lbStart) lbStart.disabled = true;
  if (lbEnd) lbEnd.disabled = false;
  if (lbStatus) lbStatus.textContent = 'Turno activo • ' + (DEPT_NAMES[currentShift.department] || currentShift.department) + ' • ' + (currentShift.status === 'break' ? 'En descanso' : 'En servicio');
- currentStatusCode = currentShift.status_code || null;
- updateCurrentCodeDisplay();
- highlightActiveCode();
- updateRoleLabel();
- }
+  currentStatusCode = currentShift.status_code || null;
+  updateCurrentCodeDisplay();
+  highlightActiveCode();
+  updateRoleLabel();
+  buildCodeGrid(); // Mostrar códigos cuando hay turno activo
+  }
 
- // ── TIMER ──
+  // ── TIMER ──
  function startTimer() {
  if (timerInterval) clearInterval(timerInterval);
  timerInterval = setInterval(updateTimer, 1000);
@@ -3084,17 +3088,28 @@ try { return decodeURIComponent(String(s || '')) } catch (_) { return String(s |
  }
 
  // ── 10-CODE UI (updates the same status_code column) ──
- function buildCodeGrid() {
- const grid = $('code-grid');
- if (!grid) return;
- grid.innerHTML = TEN_CODES.map(c => `
- <button class="code-chip" data-code="${c.code}" onclick="selectStatusCode('${c.code}')" style="--dot:${c.color};">
- <span class="cd-dot" style="background:${c.color};box-shadow:0 0 6px ${c.color};"></span>
- <span>${c.code}</span>
- <span class="cd-text">${c.label}</span>
- </button>
- `).join('');
- }
+  function buildCodeGrid() {
+  const grid = $('code-grid');
+  const bar = $('codes-bar');
+  if (!grid) return;
+  
+  // Si no hay turno activo, ocultar los códigos
+  if (!currentShift) {
+    grid.innerHTML = '';
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+  
+  // Si hay turno, mostrar los códigos con animación
+  if (bar) bar.style.display = 'block';
+  grid.innerHTML = TEN_CODES.map(c => `
+  <button class="code-chip" data-code="${c.code}" onclick="selectStatusCode('${c.code}')" style="--dot:${c.color}; animation: slideIn 0.3s ease;">
+  <span class="cd-dot" style="background:${c.color};box-shadow:0 0 6px ${c.color};"></span>
+  <span>${c.code}</span>
+  <span class="cd-text">${c.label}</span>
+  </button>
+  `).join('');
+  }
 
  function updateCurrentCodeDisplay() {
  const el = $('code-current');

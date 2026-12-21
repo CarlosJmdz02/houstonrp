@@ -1281,6 +1281,24 @@
   </div>
 </div>
 
+<!-- MODAL TERMINAR TURNO SIN REGISTRO -->
+<div id="endShiftNoRecordModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-title">🗑️ Terminar Turno Sin Registro</div>
+    <p style="color: var(--accent-red); margin-bottom: 15px; font-size: 14px; font-weight: 600;">
+      ⚠️ ADVERTENCIA: Las horas NO serán registradas
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
+      ¿Deseas terminar el turno de <strong id="endShiftNoRecordOfficialName"></strong> <strong>sin registrar las horas</strong>? 
+      Esta acción es apropiada para casos de fraude o horas robadas detectadas.
+    </p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal('endShiftNoRecordModal')">Cancelar</button>
+      <button class="btn-confirm" style="background: #ff6b6b;" onclick="confirmEndShiftNoRecord()">Sí, Terminar Sin Registro</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL DESPEDIR OFICIAL -->
 <div id="fireModal" class="modal">
   <div class="modal-content">
@@ -2162,8 +2180,9 @@ function renderActiveShifts() {
       <td>${s.department}</td>
       <td><span class="hours">${timeStr}</span></td>
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">${startTime.toLocaleTimeString('es-ES')}</td>
-      <td>
+      <td style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button class="btn btn-end" onclick="openEndShiftModal(${s.index}, '${s.character_name.replace(/'/g, "\\'")}')">Terminar Turno</button>
+        <button class="btn" style="background: #ff6b6b; border-color: #ff6b6b;" onclick="openEndShiftNoRecordModal(${s.index}, '${s.character_name.replace(/'/g, "\\'")}')" title="Terminar sin registrar horas">🗑️ Sin Registro</button>
       </td>
     </tr>
   `}).join('');
@@ -2732,6 +2751,37 @@ async function confirmEndShift() {
     } else {
       alert('❌ Error al terminar el turno');
     }
+   } catch (e) {
+     console.error('Error:', e);
+     alert('❌ Error: ' + e.message);
+   }
+ }
+
+// ── TERMINAR TURNO SIN REGISTRO ──
+function openEndShiftNoRecordModal(idx, name) {
+  const shift = activeShifts[idx - 1];
+  if (!shift) return;
+  
+  currentOfficer = shift;
+  document.getElementById('endShiftNoRecordOfficialName').textContent = name;
+  document.getElementById('endShiftNoRecordModal').classList.add('active');
+}
+
+async function confirmEndShiftNoRecord() {
+  if (!currentOfficer || !currentOfficer.id) return;
+  
+  try {
+    // Terminar el turno pero sin registrar las horas (total_seconds = 0)
+    // Esto marca el turno como completado pero sin sumar tiempo
+    await supaUpdate('police_shift_sessions', {
+      status: 'completed',
+      end_time: new Date().toISOString(),
+      total_seconds: 0  // ← Las horas NO se registran
+    }, { id: `eq.${currentOfficer.id}` });
+    
+    alert('✅ Turno terminado sin registrar horas');
+    closeModal('endShiftNoRecordModal');
+    loadActiveShifts();
   } catch (e) {
     console.error('Error:', e);
     alert('❌ Error: ' + e.message);

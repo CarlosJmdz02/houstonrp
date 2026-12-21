@@ -1381,8 +1381,9 @@
       <button class="rb-btn" onclick="hrpForceReauth()">Reconectar Discord</button>
     </div>
 
-     <div class="page-header">
+     <div class="page-header" style="display: flex; align-items: center; justify-content: space-between;">
        <div class="page-title">Perfil de tu <span>Personaje</span></div>
+       <button class="btn-theme-selector" onclick="openThemeModal()" style="background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #3b6fb6; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; transition: all 0.3s ease;">🎨 Cambiar Tema</button>
      </div>
 
     <!-- PAGO DE OFICIALES: dos botones —
@@ -2239,7 +2240,119 @@
   // Send report now and schedule for every 24 hours
   sendHoursReportToDiscord();
   setInterval(sendHoursReportToDiscord, 86400000); // 24 horas
+  
+  // ── THEME SELECTOR ──
+  window.openThemeModal = function() {
+    const modal = document.getElementById('theme-modal') || createThemeModal();
+    modal.style.display = 'flex';
+  };
+  
+  window.closeThemeModal = function() {
+    const modal = document.getElementById('theme-modal');
+    if (modal) modal.style.display = 'none';
+  };
+  
+  window.selectTheme = function(themeName) {
+    if (themeManager && themeManager.setTheme) {
+      themeManager.setTheme(themeName);
+    }
+  };
+  
+  function createThemeModal() {
+    const modal = document.createElement('div');
+    modal.id = 'theme-modal';
+    modal.style.cssText = `
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 2000;
+    `;
+    
+    const content = document.createElement('div');
+    content.style.cssText = `
+      background: #1a1a1a; border: 1px solid #333;
+      border-radius: 12px; padding: 30px;
+      max-width: 500px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    `;
+    
+    const title = document.createElement('h2');
+    title.textContent = '🎨 Selector de Tema';
+    title.style.cssText = `
+      color: #e4e7ee; font-size: 20px; margin-bottom: 20px;
+      font-family: Rajdhani, sans-serif; font-weight: 700;
+    `;
+    
+    const desc = document.createElement('p');
+    desc.textContent = 'Elige el color de fondo que prefieras. Este color se aplicará a toda la web y se guardará automáticamente.';
+    desc.style.cssText = `
+      color: #8a93a7; font-size: 13px; margin-bottom: 20px; line-height: 1.6;
+    `;
+    
+    const grid = document.createElement('div');
+    grid.style.cssText = `
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;
+    `;
+    
+    // Crear botones de temas
+    if (window.themeManager) {
+      const themes = window.themeManager.getAvailableThemes();
+      const currentTheme = window.themeManager.getCurrentThemeName();
+      
+      themes.forEach(theme => {
+        const btn = document.createElement('button');
+        const isSelected = theme.key === currentTheme;
+        btn.style.cssText = `
+          padding: 12px; border-radius: 8px; border: 2px solid ${isSelected ? '#3b6fb6' : '#333'};
+          background: ${theme.value}; cursor: pointer; font-family: Inter, sans-serif;
+          font-size: 12px; font-weight: 600; color: #e4e7ee;
+          transition: all 0.3s ease; box-shadow: ${isSelected ? '0 0 16px rgba(59,130,246,0.4)' : 'none'};
+        `;
+        btn.innerHTML = `${theme.name} ${isSelected ? '✓' : ''}`;
+        btn.onmouseover = () => {
+          btn.style.borderColor = '#3b6fb6';
+        };
+        btn.onmouseout = () => {
+          if (!isSelected) btn.style.borderColor = '#333';
+        };
+        btn.onclick = () => window.selectTheme(theme.key);
+        grid.appendChild(btn);
+      });
+    }
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = 'Cerrar';
+    closeBtn.style.cssText = `
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      background: rgba(59,130,246,0.15); color: #3b6fb6; cursor: pointer;
+      font-family: Inter, sans-serif; font-size: 13px; font-weight: 600;
+      transition: all 0.3s ease;
+    `;
+    closeBtn.onmouseover = () => {
+      closeBtn.style.background = 'rgba(59,130,246,0.25)';
+    };
+    closeBtn.onmouseout = () => {
+      closeBtn.style.background = 'rgba(59,130,246,0.15)';
+    };
+    closeBtn.onclick = window.closeThemeModal;
+    
+    content.appendChild(title);
+    content.appendChild(desc);
+    content.appendChild(grid);
+    content.appendChild(closeBtn);
+    modal.appendChild(content);
+    
+    // Cerrar al hacer click fuera
+    modal.onclick = (e) => {
+      if (e.target === modal) window.closeThemeModal();
+    };
+    
+    document.body.appendChild(modal);
+    return modal;
+  }
 </script>
+
+<script src="assets/theme-manager.js"></script>
 
 </body>
 </html>
