@@ -715,11 +715,13 @@ async function hrpStartShift(discordId, username, department) {
       notified_abandoned: false
     });
     return data?.[0] || null;
-  } catch (err) {
-    console.error("Start shift error:", err);
-    return null;
-  }
-}
+   } catch (err) {
+     console.error("Start shift error:", err);
+     return null;
+   }
+ }
+
+ // ⚡ FIX DEPLOYED: last_server_check field removed - v2.0
 
 async function hrpStartBreak(shiftId) {
   try {
