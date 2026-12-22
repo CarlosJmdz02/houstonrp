@@ -712,7 +712,6 @@ async function hrpStartShift(discordId, username, department) {
       status_code: '10-8',
       roblox_id: robloxId,
       last_heartbeat: new Date().toISOString(),
-      last_server_check: new Date().toISOString(),
       notified_abandoned: false
     });
     return data?.[0] || null;

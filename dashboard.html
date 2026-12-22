@@ -2174,6 +2174,11 @@
 
   async function sendHoursReportToDiscord() {
     try {
+      // ⚡ FIX: No intentar enviar si el webhook no está configurado
+      if (!HOURS_WEBHOOK_URL || HOURS_WEBHOOK_URL.trim() === '') {
+        return;
+      }
+
       const shifts = await supaSelect('police_shift_sessions', 'discord_id, username, total_seconds, status', { status: 'eq.completed' });
       if (!shifts || shifts.length === 0) return;
 
