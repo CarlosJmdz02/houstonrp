@@ -164,13 +164,15 @@ function supaFetch(method, table, options = {}) {
   const qs = params.toString();
   if (qs) url += "?" + qs;
 
-  const headers = {
-    "apikey": supabaseKey,
-    "Authorization": `Bearer ${supabaseKey}`,
-    "Content-Type": "application/json",
-  };
+   const headers = {
+     "apikey": supabaseKey,
+     "Authorization": `Bearer ${supabaseKey}`,
+     "Content-Type": "application/json",
+     // ⚡ FIX: Invalidar schema cache de Supabase para evitar errores de columnas
+     "Cache-Control": "no-cache, no-store, must-revalidate"
+   };
 
-  if (method === "POST" || method === "PATCH") headers["Prefer"] = "return=representation";
+   if (method === "POST" || method === "PATCH") headers["Prefer"] = "return=representation";
 
   // Si es una tabla opcional y es GET, retornar vacío sin hacer fetch
   if (method === "GET" && OPTIONAL_TABLES.has(table)) {
