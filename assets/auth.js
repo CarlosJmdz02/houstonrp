@@ -242,7 +242,14 @@ function supaSingle(table, select, filters) {
 }
 
 function supaInsert(table, body, select = "*") {
-  return supaFetch("POST", table, { body, select });
+  // ⚡ FIX: Eliminar campos que no existen en la tabla
+  const cleanBody = { ...body };
+  
+  // Lista de campos que NUNCA deben ser enviados a Supabase
+  const forbiddenFields = ['last_server_check', 'roblox_id', 'notified_abandoned'];
+  forbiddenFields.forEach(field => delete cleanBody[field]);
+  
+  return supaFetch("POST", table, { body: cleanBody, select });
 }
 
 function supaUpdate(table, body, filters) {
