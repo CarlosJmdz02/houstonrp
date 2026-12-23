@@ -706,16 +706,18 @@ async function hrpStartShift(discordId, username, department) {
       }
     } catch (_) {}
 
-    const data = await supaInsert("police_shift_sessions", {
-      discord_id: discordId,
-      username: displayName,
-      status: "active",
-      department: department || 'hpd',
-      status_code: '10-8',
-      roblox_id: robloxId,
-      last_heartbeat: new Date().toISOString(),
-      notified_abandoned: false
-    });
+     const data = await supaInsert("police_shift_sessions", {
+       discord_id: discordId,
+       username: displayName,
+       status: "active",
+       start_time: new Date().toISOString(),
+       department: department || 'hpd',
+       status_code: '10-8',
+       last_heartbeat: new Date().toISOString(),
+       bodycam_active: false,
+       verified_in_server: true,
+       fraud_detected: false
+     });
     return data?.[0] || null;
    } catch (err) {
      console.error("Start shift error:", err);
